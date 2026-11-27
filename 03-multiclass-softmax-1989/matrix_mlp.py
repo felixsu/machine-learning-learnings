@@ -51,6 +51,69 @@ def cross_entropy_loss(probs, y):
     return float(-np.mean(np.log(np.clip(true_probs, 1e-12, 1.0))))
 
 
+class LinearMatrixSoftmax:
+    """No hidden layer (`D` inputs -> `K` classes): one weight template per class."""
+
+    def __init__(self, n_inputs, n_classes, learning_rate=0.5, seed=1):
+        rng = np.random.default_rng(seed)
+        self.n_inputs = n_inputs
+        self.n_classes = n_classes
+        self.w_out = rng.normal(0.0, 1.0 / np.sqrt(n_inputs), size=(n_inputs, n_classes))
+        self.b_out = np.zeros(n_classes, dtype=np.float64)
+        self.learning_rate = float(learning_rate)
+
+    def forward_with_sums(self, X):
+        X_arr = np.asarray(X, dtype=np.float64)
+        z_out = X_arr @ self.w_out + self.b_out
+        probs = softmax(z_out)
+        return None, None, z_out, probs
+
+    def forward(self, X):
+        _, _, _, probs = self.forward_with_sums(X)
+        return None, probs
+
+    def predict(self, X):
+        _, probs = self.forward(X)
+        return np.argmax(probs, axis=-1)
+
+    def loss(self, X, y):
+        _, probs = self.forward(X)
+        return cross_entropy_loss(probs, y)
+
+    def accuracy(self, X, y):
+        return float(np.mean(self.predict(X) == np.asarray(y)))
+
+    def train_batch(self, X_batch, y_batch):
+        X_arr = np.asarray(X_batch, dtype=np.float64)
+        B = len(X_arr)
+        _, probs = self.forward(X_arr)
+        targets = one_hot(y_batch, self.n_classes)
+        loss = cross_entropy_loss(probs, y_batch)
+        delta_out = (probs - targets) / B
+        self.w_out -= self.learning_rate * (X_arr.T @ delta_out)
+        self.b_out -= self.learning_rate * np.sum(delta_out, axis=0)
+        return {"loss": loss, "probs": probs, "delta_out": delta_out}
+
+    def train(self, X, y, epochs=150, batch_size=16, shuffle_seed=1, on_epoch=None):
+        X_arr = np.asarray(X, dtype=np.float64)
+        y_arr = np.asarray(y, dtype=np.int64)
+        rng = np.random.default_rng(shuffle_seed) if shuffle_seed is not None else None
+        n = len(X_arr)
+        history = []
+        for ep in range(1, epochs + 1):
+            order = rng.permutation(n) if rng is not None else np.arange(n)
+            total_loss = 0.0
+            for start in range(0, n, batch_size):
+                ids = order[start:start + batch_size]
+                info = self.train_batch(X_arr[ids], y_arr[ids])
+                total_loss += info["loss"] * len(ids)
+            avg_loss = total_loss / n
+            history.append(avg_loss)
+            if on_epoch:
+                on_epoch(ep, avg_loss, self)
+        return history
+
+
 class MatrixSoftmaxNetwork:
     """
     Shapes for a mini-batch of B examples, D inputs, H hidden neurons, K classes:
@@ -154,18 +217,21 @@ class MatrixSoftmaxNetwork:
             "grad_w_hidden": grad_w_hidden,
         }
 
-    def train(self, X, y, epochs=200, batch_size=16, shuffle_seed=1):
+    def train(self, X, y, epochs=200, batch_size=16, shuffle_seed=1, on_epoch=None):
         X_arr = np.asarray(X, dtype=np.float64)
         y_arr = np.asarray(y, dtype=np.int64)
         rng = np.random.default_rng(shuffle_seed) if shuffle_seed is not None else None
         n = len(X_arr)
         history = []
-        for _ in range(epochs):
+        for ep in range(1, epochs + 1):
             order = rng.permutation(n) if rng is not None else np.arange(n)
             total_loss = 0.0
             for start in range(0, n, batch_size):
                 ids = order[start:start + batch_size]
                 info = self.train_batch(X_arr[ids], y_arr[ids])
                 total_loss += info["loss"] * len(ids)
-            history.append(total_loss / n)
+            avg_loss = total_loss / n
+            history.append(avg_loss)
+            if on_epoch:
+                on_epoch(ep, avg_loss, self)
         return history

@@ -278,21 +278,36 @@ To see why hidden layers are essential for general multi-class shapes, run
 
 ---
 
-## 8. Stepping from 2D plots to unrolled image pixels (`tiny_grid_bridge.py`)
+## 8. The Mental Flip: from 2D lines to pixel stencils (`tiny_grid_bridge.py`)
 
-How do we go from plotting 2D points `(x, y)` to feeding **pictures** into the
-exact same network? In three gentle steps:
+Here is the biggest question people ask before starting Lesson 04:
+> *"With 2 inputs I could see each neuron as a dividing line on a 2D chart. At
+> 15 inputs — or 784 pixels in MNIST — nobody can picture a 784-dimensional room!
+> Do I just have to accept high-dimensional inputs on blind mathematical faith?"*
 
-1. **`2` inputs (`train_iris.py`):** `[petal_length, petal_width]` → we can plot
-   every flower on a flat 2D chart (`39` weights).
-2. **`4` inputs (`train_iris.py --all-features`):**
-   `[sepal_length, sepal_width, petal_length, petal_width]` → we can't draw 4
-   axes on flat paper anymore, yet **zero lines of `SoftmaxNetwork` change**,
-   and training accuracy rises to **`98.3%`** (`51` weights), evaluated via the
-   exact same `3 × 3` confusion matrix!
-3. **`15` inputs (`python3 tiny_grid_bridge.py`):** a tiny `3 × 5` grayscale
-   picture of digits `0`, `1`, or `2` is simply **unrolled row by row** into 15
-   input numbers `x[0..14]`:
+**No!** Trying to picture a dividing line in 784D space is what makes it feel
+abstract. Once you pass 2 or 3 inputs, **swap the mental picture** from a
+*dividing line* to a **transparent stencil (scorecard)**:
+
+```mermaid
+flowchart LR
+    L2D["2 inputs (x, y)<br/>Picture: dividing line<br/>on a 2D map"] --> FLIP["Same formula:<br/>z = sum(w[i] * x[i]) + b"]
+    FLIP --> STEN["15 or 784 inputs<br/>Picture: weight stencil<br/>laid over the input!"]
+```
+
+Because a neuron has **one weight per input**, you arrange its weights in the
+**exact same shape** as the input (`3 × 5` here, `28 × 28` in Lesson 04), lay
+that stencil on top of the drawing, and multiply overlapping squares!
+
+### Three gentle steps from 2 inputs to images
+
+1. **`2` inputs (`train_iris.py`):** `[petal_length, petal_width]` → plotted on
+   a flat 2D chart (`39` weights).
+2. **`4` inputs (`train_iris.py --all-features`):** all 4 flower measurements →
+   zero lines of `SoftmaxNetwork` change, training accuracy rises to **`98.3%`**
+   (`51` weights), and the `3 × 3` confusion matrix still summarises everything.
+3. **`15` inputs (`python3 tiny_grid_bridge.py`):** a `3 × 5` picture of digits
+   `0`, `1`, or `2` is **unrolled row by row** into 15 input numbers `x[0..14]`:
 
 ```txt
       |######|   -->   x[ 0.. 2] = [1, 1, 1]
@@ -302,24 +317,54 @@ exact same network? In three gentle steps:
       |######|   -->   x[12..14] = [1, 1, 1]
 ```
 
-Feeding those 15 numbers into `MatrixSoftmaxNetwork(15, 6, 3)` (`117` weights)
-scores **`100.0%`** on 60 unseen smudged test grids! And because hidden neuron
-`j` has `15` input weights (one per pixel), reshaping its column back into a
-`3 × 5` rectangle reveals the exact stroke it learned to spot:
+Feeding 180 smudged `3 × 5` grids into `MatrixSoftmaxNetwork(15, 6, 3)` (`117`
+weights) reaches **`99.4%` train / `98.3%` unseen test accuracy** (`59 / 60`).
+Reshaping each hidden neuron's 15 weights back into a `3 × 5` card shows the 6
+stencils it invented:
 
 ![Six 3x5 hidden stroke detectors learned by tiny_grid_bridge.py](images/tiny_grid_strokes.svg)
 
-Look at what `h6` and `h4` taught themselves:
-- **`h6`** puts positive blue weights on the middle-left and middle-right bars
-  and negative red weight in the dead centre (a hollow middle!) → votes
-  **`+4.08` for `"0"`** and **`−3.93` against `"2"`**.
-- **`h4`** looks for top-right + middle + bottom-left ink → votes **`+2.52` for
-  `"2"`** and **`−2.75` against `"1"`**.
+- **`h6`** puts positive blue weights on the left and right edges and negative
+  red weight in the middle (a hollow centre!) → votes **`+4.74` for `"0"`** and
+  **`−4.67` against `"2"`**.
+- **`h4`** looks for top-right + middle + bottom-left ink → votes **`+2.86` for
+  `"2"`** and **`−3.10` against `"1"`**.
 
-Now look ahead at [Lesson 04 (MNIST)](../../04-handwritten-digits-1998/docs/HOW_IT_WORKS.md):
-it is **this exact same program**, simply expanding the canvas from `3 × 5 = 15`
-pixels (`117` weights) to `28 × 28 = 784` pixels (`79,510` weights) and `10`
-digits!
+### Watch one stencil score digit `"2"` cell by cell (`--trace`)
+
+Run `python3 tiny_grid_bridge.py --trace` (or open **Part 2** of Module 03's
+interactive Demo) to watch neuron `h4` score digit `"2"` with **zero 15D
+geometry** — just 15 tiny multiplications:
+
+```txt
+   Row |  Input pixel x[r,c]   x   Neuron h4 weight w[r,c]   =   Cell score w*x
+   ----+--------------------+-----------------------------+------------------------
+    0  |  [   1     1     1]    x   [ +0.71   -0.01   +0.94]   =   [ +0.71   -0.01   +0.94]
+    1  |  [   0     0     1]    x   [ -1.38   -1.14   +1.24]   =   [ -0.00   -0.00   +1.24]
+    2  |  [   1     1     1]    x   [ +1.12   -0.11   +0.70]   =   [ +1.12   -0.11   +0.70]
+    3  |  [   1     0     0]    x   [ +1.02   -1.33   -0.12]   =   [ +1.02   -0.00   -0.00]
+    4  |  [   1     1     1]    x   [ +0.04   -0.06   -0.31]   =   [ +0.04   -0.06   -0.31]
+```
+
+Look at **Row 1** and **Row 3**:
+- On **Row 1**, `"2"` is blank on the left (`0, 0`) and inked on the right (`1`).
+  Had you drawn a `"0"`, its left-edge ink would have hit `−1.38` (a penalty!).
+  `"2"` dodges the `−1.38` trap (`0 × −1.38 = 0`) and collects **`+1.24`** on the right!
+- On **Row 3**, `"2"`'s bottom-left stroke hits **`+1.02`** while dodging `"1"`'s
+  centre-column penalty (`−1.33`).
+- Adding all 15 squares gives **`+5.2778`**, plus bias `−0.2452` = **`+5.0327`**,
+  so `sigmoid(+5.0327) = 0.9935` (`h4` fires strongly!) and softmax predicts
+  **digit `2` with `99.98%` confidence**!
+
+### Bonus preview of Lesson 04: overfitting when weights outnumber examples
+
+What if we train all **`117` weights** on only **`6` smudged grids** (`2` per
+digit: `python3 tiny_grid_bridge.py --train-size 6 --no-svg`)?
+- Training accuracy hits **`100.0%`** (`6 / 6`), while unseen test accuracy drops
+  from `98.3%` to **`93.3%`**! With more weights (`117`) than examples (`6`), the
+  stencils memorise random smudges of those 6 drawings — a miniature preview of
+  **overfitting** in [Lesson 04 (MNIST)](../../04-handwritten-digits-1998/docs/HOW_IT_WORKS.md),
+  where `79,510` weights meet `28 × 28` handwriting!
 
 ---
 

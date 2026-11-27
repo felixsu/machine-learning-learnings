@@ -8,6 +8,7 @@ import NetworkDiagram, { type NetEdge, type NetNode } from "../../viz/NetworkDia
 import Playback, { usePlayback } from "../../viz/Playback";
 import WeightTable from "../../viz/WeightTable";
 import { ControlsPanel, Panel, numOrUndefined } from "../common";
+import TinyGridBridgeView from "./TinyGridBridgeView";
 
 interface Form {
   dataset: "iris" | "zones";
@@ -24,6 +25,11 @@ const CLASS_VARS = ["var(--c0)", "var(--c1)", "var(--c2)"];
 
 export default function SoftmaxDemo({ moduleId }: { moduleId: string }) {
   const uid = useId();
+  const [part, setPart] = useState<"plane" | "grid">(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("part") === "grid" ? "grid" : "plane",
+  );
+  const planeTabRef = useRef<HTMLButtonElement>(null);
+  const gridTabRef = useRef<HTMLButtonElement>(null);
   const [form, setForm] = useState<Form>({
     dataset: "iris",
     lossMode: "cross_entropy",
@@ -77,102 +83,153 @@ export default function SoftmaxDemo({ moduleId }: { moduleId: string }) {
   const set = (key: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
+  const onTabKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = part === "plane" ? "grid" : "plane";
+      (next === "plane" ? planeTabRef : gridTabRef).current?.focus();
+    }
+  };
+
   return (
-    <div className="demo-layout">
-      <ControlsPanel
-        title="Multi-class softmax & mini-batches"
-        hint={
-          <>
-            2 inputs → hidden layer → 3 competing outputs. Compare <code>batch_size = 1</code> (jittery) vs{" "}
-            <code>16</code> (smooth), or switch to <b>Three Concentric Zones</b> with <code>hidden = 0</code> vs{" "}
-            <code>8</code>.
-          </>
-        }
-        onTrain={() => train(form)}
-        loading={loading}
-        error={error}
+    <div>
+      <div
+        className="demo-part-tabs"
+        role="tablist"
+        aria-label="Module 03 interactive stages"
+        onKeyDown={onTabKeyDown}
+        {...({ focusgroup: "tablist nomemory" } as Record<string, string>)}
       >
-        <label className="field" htmlFor={`${uid}-dataset`}>
-          <span>Dataset</span>
-          <select
-            id={`${uid}-dataset`}
-            value={form.dataset}
-            onChange={(e) =>
-              setForm((f) => ({
-                ...f,
-                dataset: e.target.value as "iris" | "zones",
-                hidden: "",
-                lr: "",
-                epochs: "",
-              }))
-            }
-          >
-            <option value="iris">All 3 Iris species (150 flowers)</option>
-            <option value="zones">3 concentric zones (240 points)</option>
-          </select>
-        </label>
+        <button
+          ref={planeTabRef}
+          type="button"
+          role="tab"
+          id={`${uid}-tab-plane`}
+          aria-selected={part === "plane"}
+          tabIndex={part === "plane" ? 0 : -1}
+          onClick={() => setPart("plane")}
+          {...(part === "plane" ? ({ focusgroupstart: "" } as Record<string, string>) : {})}
+        >
+          Part 1 · 2D Dividing Lines (2 inputs: Iris &amp; Zones)
+        </button>
+        <button
+          ref={gridTabRef}
+          type="button"
+          role="tab"
+          id={`${uid}-tab-grid`}
+          aria-selected={part === "grid"}
+          tabIndex={part === "grid" ? 0 : -1}
+          onClick={() => setPart("grid")}
+          {...(part === "grid" ? ({ focusgroupstart: "" } as Record<string, string>) : {})}
+        >
+          Part 2 · 3 × 5 Pixel Stencils (15 inputs → Module 04 bridge)
+        </button>
+      </div>
 
-        <label className="field" htmlFor={`${uid}-loss`}>
-          <span>Output &amp; loss rule</span>
-          <select id={`${uid}-loss`} value={form.lossMode} onChange={set("lossMode")}>
-            <option value="cross_entropy">Softmax + Cross-Entropy (prob − target)</option>
-            <option value="mse">Sigmoid + Squared Error (Lesson 02 style)</option>
-          </select>
-        </label>
+      <div role="tabpanel" aria-labelledby={`${uid}-tab-plane`} hidden={part !== "plane"}>
+        <div className="part-panel-inner">
+          <div className="demo-layout">
+            <ControlsPanel
+              title="Multi-class softmax & mini-batches"
+              hint={
+                <>
+                  2 inputs → hidden layer → 3 competing outputs. Compare <code>batch_size = 1</code> (jittery) vs{" "}
+                  <code>16</code> (smooth), or switch to <b>Three Concentric Zones</b> with <code>hidden = 0</code> vs{" "}
+                  <code>8</code>.
+                </>
+              }
+              onTrain={() => train(form)}
+              loading={loading}
+              error={error}
+            >
+              <label className="field" htmlFor={`${uid}-dataset`}>
+                <span>Dataset</span>
+                <select
+                  id={`${uid}-dataset`}
+                  value={form.dataset}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      dataset: e.target.value as "iris" | "zones",
+                      hidden: "",
+                      lr: "",
+                      epochs: "",
+                    }))
+                  }
+                >
+                  <option value="iris">All 3 Iris species (150 flowers)</option>
+                  <option value="zones">3 concentric zones (240 points)</option>
+                </select>
+              </label>
 
-        <label className="field" htmlFor={`${uid}-batch`}>
-          <span>Mini-batch size (B)</span>
-          <select id={`${uid}-batch`} value={form.batchSize} onChange={set("batchSize")}>
-            <option value="1">1 (online — 1 example per update)</option>
-            <option value="4">4 (tiny inspectable mini-batch)</option>
-            <option value="16">16 (default mini-batch)</option>
-            <option value="120">120 (large / full-pass batch)</option>
-          </select>
-        </label>
+              <label className="field" htmlFor={`${uid}-loss`}>
+                <span>Output &amp; loss rule</span>
+                <select id={`${uid}-loss`} value={form.lossMode} onChange={set("lossMode")}>
+                  <option value="cross_entropy">Softmax + Cross-Entropy (prob − target)</option>
+                  <option value="mse">Sigmoid + Squared Error (Lesson 02 style)</option>
+                </select>
+              </label>
 
-        <label className="field" htmlFor={`${uid}-hidden`}>
-          <span>Hidden neurons (0 = linear baseline)</span>
-          <input
-            id={`${uid}-hidden`}
-            type="number"
-            min="0"
-            max="12"
-            value={form.hidden}
-            onChange={set("hidden")}
-            placeholder="default"
-          />
-        </label>
+              <label className="field" htmlFor={`${uid}-batch`}>
+                <span>Mini-batch size (B)</span>
+                <select id={`${uid}-batch`} value={form.batchSize} onChange={set("batchSize")}>
+                  <option value="1">1 (online — 1 example per update)</option>
+                  <option value="4">4 (tiny inspectable mini-batch)</option>
+                  <option value="16">16 (default mini-batch)</option>
+                  <option value="120">120 (large / full-pass batch)</option>
+                </select>
+              </label>
 
-        <label className="field" htmlFor={`${uid}-init`}>
-          <span>Starting weight scale</span>
-          <select id={`${uid}-init`} value={form.initMode} onChange={set("initMode")}>
-            <option value="scaled">Scaled 1/√n (healthy slopes)</option>
-            <option value="wide">Wide uniform(−3, +3) (saturates!)</option>
-          </select>
-        </label>
+              <label className="field" htmlFor={`${uid}-hidden`}>
+                <span>Hidden neurons (0 = linear baseline)</span>
+                <input
+                  id={`${uid}-hidden`}
+                  type="number"
+                  min="0"
+                  max="12"
+                  value={form.hidden}
+                  onChange={set("hidden")}
+                  placeholder="default"
+                />
+              </label>
 
-        <label className="field" htmlFor={`${uid}-lr`}>
-          <span>Learning rate</span>
-          <input id={`${uid}-lr`} type="number" step="any" min="0.001" max="5" value={form.lr} onChange={set("lr")} />
-        </label>
+              <label className="field" htmlFor={`${uid}-init`}>
+                <span>Starting weight scale</span>
+                <select id={`${uid}-init`} value={form.initMode} onChange={set("initMode")}>
+                  <option value="scaled">Scaled 1/√n (healthy slopes)</option>
+                  <option value="wide">Wide uniform(−3, +3) (saturates!)</option>
+                </select>
+              </label>
 
-        <label className="field" htmlFor={`${uid}-epochs`}>
-          <span>Epochs</span>
-          <input id={`${uid}-epochs`} type="number" min="1" max="1500" value={form.epochs} onChange={set("epochs")} />
-        </label>
+              <label className="field" htmlFor={`${uid}-lr`}>
+                <span>Learning rate</span>
+                <input id={`${uid}-lr`} type="number" step="any" min="0.001" max="5" value={form.lr} onChange={set("lr")} />
+              </label>
 
-        <label className="field" htmlFor={`${uid}-seed`}>
-          <span>Random seed</span>
-          <input id={`${uid}-seed`} type="number" min="0" value={form.seed} onChange={set("seed")} />
-        </label>
-      </ControlsPanel>
+              <label className="field" htmlFor={`${uid}-epochs`}>
+                <span>Epochs</span>
+                <input id={`${uid}-epochs`} type="number" min="1" max="1500" value={form.epochs} onChange={set("epochs")} />
+              </label>
 
-      <div className="demo-main">
-        {trace ? (
-          <SoftmaxView key={JSON.stringify(trace.params)} moduleId={moduleId} trace={trace} />
-        ) : (
-          <p className="status-line">Training…</p>
-        )}
+              <label className="field" htmlFor={`${uid}-seed`}>
+                <span>Random seed</span>
+                <input id={`${uid}-seed`} type="number" min="0" value={form.seed} onChange={set("seed")} />
+              </label>
+            </ControlsPanel>
+
+            <div className="demo-main">
+              {trace ? (
+                <SoftmaxView key={JSON.stringify(trace.params)} moduleId={moduleId} trace={trace} />
+              ) : (
+                <p className="status-line">Training…</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div role="tabpanel" aria-labelledby={`${uid}-tab-grid`} hidden={part !== "grid"}>
+        <div className="part-panel-inner">{part === "grid" && <TinyGridBridgeView moduleId={moduleId} />}</div>
       </div>
     </div>
   );

@@ -213,6 +213,43 @@ export interface SoftmaxStepDetail {
   }[];
 }
 
+export interface TinyGridSnapshot {
+  epoch: number;
+  trainLoss: number;
+  testLoss: number;
+  trainAccuracy: number;
+  testAccuracy: number;
+  confusion: number[][];
+  wHidden: number[][];
+  bHidden: number[];
+  wOut: number[][];
+  bOut: number[];
+}
+
+export interface TinyGridTrace {
+  kind: "tiny_grid";
+  params: {
+    hidden: number;
+    train_size: 6 | 18 | 60 | 180;
+    batch_size: 6 | 16 | 60;
+    lr: number;
+    epochs: number;
+    seed: number;
+  };
+  hidden: number;
+  trainSize: number;
+  testSize: number;
+  effectiveBatchSize: number;
+  parameterCount: number;
+  prototypes: number[][];
+  samples: {
+    testIndex: number;
+    label: number;
+    pixels: number[];
+  }[];
+  snapshots: TinyGridSnapshot[];
+}
+
 // ---- background jobs + lesson 04 -------------------------------------------
 export interface JobStatus {
   jobId: string;
@@ -341,6 +378,8 @@ export const api = {
     request<MlpStepDetail>(`/api/modules/${id}/demo/step`, post({ params, i })),
   softmaxStep: (id: string, params: object, i: number) =>
     request<SoftmaxStepDetail>(`/api/modules/${id}/demo/step`, post({ params, i })),
+  softmaxGrid: (id: string, params: object) =>
+    request<TinyGridTrace>(`/api/modules/${id}/demo/grid`, post(params)),
   startJob: (id: string, params: object) =>
     request<JobStatus>(`/api/modules/${id}/demo/jobs`, post(params)),
   jobStatus: (id: string, jobId: string) =>

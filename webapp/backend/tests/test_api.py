@@ -230,6 +230,31 @@ def test_softmax_validates_params(body, status):
     assert client.post("/api/modules/03/demo/trace", json=body).status_code == status
 
 
+def test_softmax_tiny_grid_bridge_and_overfitting():
+    res = client.post("/api/modules/03/demo/grid", json={})
+    assert res.status_code == 200
+    g = res.json()
+    assert g["kind"] == "tiny_grid"
+    assert g["parameterCount"] == 117
+    assert len(g["snapshots"]) == 151
+    assert round(g["snapshots"][-1]["testAccuracy"], 4) == round(59 / 60, 4)
+    assert len(g["prototypes"]) == 3 and len(g["prototypes"][0]) == 15
+    assert len(g["samples"]) == 12
+
+    # Linear baseline (hidden = 0 -> 48 weights: 3 whole-digit 3x5 templates)
+    lin = client.post("/api/modules/03/demo/grid", json={"hidden": 0}).json()
+    assert lin["parameterCount"] == 48 and lin["snapshots"][-1]["wHidden"] == []
+
+    # Mini-scale overfitting: 117 weights trained on just 6 grids memorise train (1.0) while test lags
+    overfit = client.post("/api/modules/03/demo/grid", json={"train_size": 6, "epochs": 150}).json()
+    assert overfit["snapshots"][-1]["trainAccuracy"] == 1.0
+    assert overfit["snapshots"][-1]["testAccuracy"] < 0.95
+
+    # Invalid params & non-grid modules
+    assert client.post("/api/modules/03/demo/grid", json={"train_size": 999}).status_code == 422
+    assert client.post("/api/modules/02/demo/grid", json={}).status_code == 404
+
+
 # ------------------------------------------------------------- lesson 04 ---
 
 def _run_job_to_completion(module_id: str, **params) -> tuple[dict, dict]:

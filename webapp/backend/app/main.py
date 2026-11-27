@@ -70,6 +70,12 @@ def _cached_trace(demo_key, params_json):
     return json.dumps(demo.trace(demo.Params.model_validate_json(params_json)), separators=(",", ":"))
 
 
+@lru_cache(maxsize=32)
+def _cached_grid_trace(demo_key, params_json):
+    demo = DEMOS[demo_key]
+    return json.dumps(demo.grid_trace(demo.GridParams.model_validate_json(params_json)), separators=(",", ":"))
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True}
@@ -128,6 +134,18 @@ def demo_step(module_id: str, body: dict = Body(default_factory=dict)):
     request = _parse(demo.StepRequest, body)
     try:
         return demo.step_detail(request.params, request.i)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/modules/{module_id}/demo/grid")
+def demo_grid(module_id: str, body: dict = Body(default_factory=dict)):
+    demo_key, demo = _demo_for(module_id)
+    if not hasattr(demo, "grid_trace"):
+        raise HTTPException(status_code=404, detail="this demo has no grid bridge mode")
+    params = _parse(demo.GridParams, body)
+    try:
+        return Response(_cached_grid_trace(demo_key, params.model_dump_json()), media_type="application/json")
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 

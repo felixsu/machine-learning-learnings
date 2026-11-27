@@ -5,7 +5,7 @@ import softmaxFixture from "./__fixtures__/softmax_forward.json";
 import { forwardLinear, forwardMlp } from "./digits";
 import { docDir, joinPath, resolveLink, slugify } from "./links";
 import { forward, unflatten } from "./mlp";
-import { forwardSoftmax, unflattenSoftmax } from "./softmax";
+import { forwardSoftmax, forwardTinyGrid, stencilOverlap, unflattenSoftmax } from "./softmax";
 
 const modules = [
   { id: "01", folder: "01-perceptron-1958" },
@@ -46,6 +46,44 @@ describe("forward pass matches lesson 03 softmax_mlp.py", () => {
       }
     });
   }
+});
+
+describe("3x5 stencil overlap and tiny grid forward pass", () => {
+  it("computes cell-by-cell dot product and sigmoid activation", () => {
+    const px = [1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1];
+    const w = [0.5, 0, 1.0, -1.0, -1.0, 1.0, 0.5, 0, 0.5, 1.0, -1.0, 0, 0, 0, -0.5];
+    const res = stencilOverlap(px, w, -0.5, true);
+    // Active cells: 0.5 + 0 + 1.0 + 1.0 + 0.5 + 0 + 0.5 + 1.0 + 0 + 0 - 0.5 = 4.0
+    expect(res.dotSum).toBeCloseTo(4.0, 12);
+    expect(res.z).toBeCloseTo(3.5, 12);
+    expect(res.activation).toBeCloseTo(1 / (1 + Math.exp(-3.5)), 12);
+  });
+
+  it("produces softmax probabilities summing to 1 in both linear and hidden modes", () => {
+    const px = [1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1];
+    const lin = forwardTinyGrid(
+      { wHidden: [], bHidden: [], wOut: Array.from({ length: 15 }, (_, i) => [i * 0.01, -i * 0.02, 0.05]), bOut: [0.1, -0.1, 0] },
+      px,
+      0,
+    );
+    expect(lin.probs.reduce((a, b) => a + b, 0)).toBeCloseTo(1.0, 12);
+
+    const mlp = forwardTinyGrid(
+      {
+        wHidden: Array.from({ length: 15 }, (_, i) => [0.1 * (i % 3), -0.1 * (i % 2)]),
+        bHidden: [0.2, -0.3],
+        wOut: [
+          [1.2, -0.5, 0.1],
+          [-0.8, 1.4, 0.3],
+        ],
+        bOut: [0, 0.1, -0.1],
+      },
+      px,
+      2,
+    );
+    expect(mlp.hiddenActs).toHaveLength(2);
+    expect(mlp.probs.reduce((a, b) => a + b, 0)).toBeCloseTo(1.0, 12);
+  });
 });
 
 describe("forward pass matches lesson 04 network.py", () => {

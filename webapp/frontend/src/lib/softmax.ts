@@ -62,3 +62,66 @@ export function forwardSoftmax(
   const probs = lossMode === "cross_entropy" ? softmax(zOut) : zOut.map(sigmoid);
   return { hidden: hiddenActs, zOut, probs };
 }
+
+/** Compute cell-by-cell `pixel * weight` overlap for a 15-pixel (3x5) stencil. */
+export function stencilOverlap(
+  pixels: ArrayLike<number>,
+  weights: ArrayLike<number>,
+  bias: number,
+  applySigmoid = true,
+): { products: number[]; dotSum: number; z: number; activation: number } {
+  const products: number[] = [];
+  let dotSum = 0;
+  for (let i = 0; i < 15; i++) {
+    const p = pixels[i] * weights[i];
+    products.push(p);
+    dotSum += p;
+  }
+  const z = dotSum + bias;
+  return {
+    products,
+    dotSum,
+    z,
+    activation: applySigmoid ? sigmoid(z) : z,
+  };
+}
+
+/** Run the 15-input (3x5 grid) forward pass on a snapshot from `/api/modules/03/demo/grid`. */
+export function forwardTinyGrid(
+  snap: { wHidden: number[][]; bHidden: number[]; wOut: number[][]; bOut: number[] },
+  pixels: ArrayLike<number>,
+  hidden: number,
+): { zHidden: number[]; hiddenActs: number[]; zOut: number[]; probs: number[] } {
+  if (hidden === 0) {
+    // Linear 15 -> 3: wOut has shape [15][3]
+    const zOut = [snap.bOut[0], snap.bOut[1], snap.bOut[2]];
+    for (let i = 0; i < 15; i++) {
+      const px = pixels[i];
+      for (let c = 0; c < 3; c++) {
+        zOut[c] += px * snap.wOut[i][c];
+      }
+    }
+    return { zHidden: [], hiddenActs: [], zOut, probs: softmax(zOut) };
+  }
+
+  // Multi-layer 15 -> H -> 3: wHidden is [15][H], wOut is [H][3]
+  const zHidden = new Array<number>(hidden);
+  const hiddenActs = new Array<number>(hidden);
+  for (let j = 0; j < hidden; j++) {
+    let z = snap.bHidden[j];
+    for (let i = 0; i < 15; i++) {
+      z += pixels[i] * snap.wHidden[i][j];
+    }
+    zHidden[j] = z;
+    hiddenActs[j] = sigmoid(z);
+  }
+
+  const zOut = [snap.bOut[0], snap.bOut[1], snap.bOut[2]];
+  for (let j = 0; j < hidden; j++) {
+    const hj = hiddenActs[j];
+    for (let c = 0; c < 3; c++) {
+      zOut[c] += hj * snap.wOut[j][c];
+    }
+  }
+  return { zHidden, hiddenActs, zOut, probs: softmax(zOut) };
+}

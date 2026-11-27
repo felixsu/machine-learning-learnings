@@ -57,10 +57,12 @@ python3 train_iris.py --trace            # every number in mini-batch #1 + numer
 python3 train_iris.py --compare-losses   # watch sigmoid + squared error stall for 40+ epochs
 python3 train_zones.py                   # 3-ring bullseye: linear (29.2%) vs 8 hidden neurons (91.7%)
 
-# Step 2: Loops -> NumPy matrices, 1/sqrt(n) weight scaling & tiny 3x5 pixel grids
+# Step 2: Loops -> NumPy matrices, 1/sqrt(n) weight scaling & tiny 3x5 pixel stencils
 python3 compare_loops_and_matrices.py    # side-by-side 4-flower batch: loops == matrices to 1e-16
 python3 weight_scaling_demo.py           # watch unscaled sigmoids freeze at 784 inputs vs 1/sqrt(n)
-python3 tiny_grid_bridge.py              # unroll 3x5 ASCII digits (15 inputs, 117 weights -> 100%)
+python3 tiny_grid_bridge.py              # unroll 3x5 ASCII digits (15 inputs, 117 weights -> 98.3%)
+python3 tiny_grid_bridge.py --trace      # see 15-input dot products as 3x5 cell-by-cell stencil overlap!
+python3 tiny_grid_bridge.py --train-size 6 --no-svg   # preview overfitting (100% train vs 93.3% test)
 ```
 
 ## What you'll see
@@ -87,9 +89,10 @@ python3 tiny_grid_bridge.py              # unroll 3x5 ASCII digits (15 inputs, 1
 ![Linear wedges vs hidden-layer rings on three concentric zones](docs/images/zones_territories.svg)
 
 - **`tiny_grid_bridge.py`** unrolls `3 × 5` (`15`-pixel) drawings of `0`, `1`,
-  and `2` into flat lists of 15 numbers and trains `MatrixSoftmaxNetwork(15, 6, 3)`
-  (`117` weights → **100.0%** test accuracy), reshaping the 6 hidden neurons back
-  into `3 × 5` stroke maps right before Lesson 04's `28 × 28` MNIST!
+  and `2` into flat lists of 15 numbers, trains `MatrixSoftmaxNetwork(15, 6, 3)`
+  (`117` weights → **98.3%** unseen test accuracy), and with `--trace` shows how
+  a 15-input dot product is simply **laying a `3 × 5` weight stencil directly
+  over the ink** — also interactive in **Part 2** of the web demo!
 
 ## Reading order
 

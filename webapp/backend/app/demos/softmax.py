@@ -48,6 +48,15 @@ class StepRequest(BaseModel):
     i: int = Field(ge=1)
 
 
+class GridParams(BaseModel):
+    hidden: int = Field(default=6, ge=0, le=12)
+    train_size: Literal[6, 18, 60, 180] = 180
+    batch_size: Literal[6, 16, 60] = 16
+    lr: float = Field(default=0.5, gt=0, le=5.0)
+    epochs: int = Field(default=150, ge=1, le=400)
+    seed: int = Field(default=1, ge=0, le=1_000_000)
+
+
 def _load_data(p: Params, lesson):
     if p.dataset == "iris":
         rows = lesson.load_csv(lesson_path(FOLDER, "data", "iris_all_three.csv"))
@@ -322,4 +331,88 @@ def step_detail(p: Params, i: int):
         "batchLossAfter": found["batch_loss_after"],
         "probsAfter": found["probs_after_0"],
         "batchPreview": preview,
+    }
+
+
+def grid_trace(p: GridParams):
+    """Train the 15-input (3x5 pixel grid) bridge network and record epoch snapshots."""
+    import numpy as np
+
+    plain_lesson = load(FOLDER, "softmax_mlp.py")
+    mat_lesson = load(FOLDER, "matrix_mlp.py")
+    grid_lesson = load(FOLDER, "tiny_grid_bridge.py")
+
+    (X_train_full, y_train_full), (X_test, y_test) = grid_lesson.make_tiny_dataset()
+    X_train, y_train = grid_lesson.select_train_subset(X_train_full, y_train_full, p.train_size)
+    eff_batch = min(p.batch_size, len(X_train))
+
+    is_linear = p.hidden == 0
+    model = (
+        mat_lesson.LinearMatrixSoftmax(15, 3, learning_rate=p.lr, seed=p.seed)
+        if is_linear
+        else mat_lesson.MatrixSoftmaxNetwork(15, p.hidden, 3, learning_rate=p.lr, seed=p.seed)
+    )
+
+    def snap(epoch_num: int):
+        tr_loss = round(model.loss(X_train, y_train), 6)
+        te_loss = round(model.loss(X_test, y_test), 6)
+        tr_acc = round(model.accuracy(X_train, y_train), 6)
+        te_preds = [int(v) for v in model.predict(X_test)]
+        te_acc = round(model.accuracy(X_test, y_test), 6)
+        cm = plain_lesson.confusion_matrix([int(v) for v in y_test], te_preds, 3)
+        return {
+            "epoch": epoch_num,
+            "trainLoss": tr_loss,
+            "testLoss": te_loss,
+            "trainAccuracy": tr_acc,
+            "testAccuracy": te_acc,
+            "confusion": cm,
+            "wHidden": [] if is_linear else np.round(model.w_hidden, 5).tolist(),
+            "bHidden": [] if is_linear else np.round(model.b_hidden, 5).tolist(),
+            "wOut": np.round(model.w_out, 5).tolist(),
+            "bOut": np.round(model.b_out, 5).tolist(),
+        }
+
+    snapshots = [snap(0)]
+
+    def on_epoch(ep, _avg_loss, _m):
+        snapshots.append(snap(ep))
+
+    model.train(
+        X_train,
+        y_train,
+        epochs=p.epochs,
+        batch_size=eff_batch,
+        shuffle_seed=p.seed,
+        on_epoch=on_epoch,
+    )
+
+    # Pick 4 unseen test samples per digit (prioritising any misclassified ones so users can inspect them)
+    final_preds = model.predict(X_test)
+    samples = []
+    for d in (0, 1, 2):
+        ids_d = [i for i in range(len(y_test)) if int(y_test[i]) == d]
+        wrong_d = [i for i in ids_d if int(final_preds[i]) != d]
+        right_d = [i for i in ids_d if int(final_preds[i]) == d]
+        for idx in (wrong_d + right_d)[:4]:
+            samples.append({
+                "testIndex": int(idx),
+                "label": int(y_test[idx]),
+                "pixels": np.round(X_test[idx], 2).tolist(),
+            })
+
+    n_params = 15 * 3 + 3 if is_linear else 15 * p.hidden + p.hidden + p.hidden * 3 + 3
+    prototypes = [grid_lesson.rows_to_vec(grid_lesson.PROTOTYPES[d]).tolist() for d in (0, 1, 2)]
+
+    return {
+        "kind": "tiny_grid",
+        "params": p.model_dump(),
+        "hidden": p.hidden,
+        "trainSize": int(len(X_train)),
+        "testSize": int(len(X_test)),
+        "effectiveBatchSize": int(eff_batch),
+        "parameterCount": int(n_params),
+        "prototypes": prototypes,
+        "samples": samples,
+        "snapshots": snapshots,
     }
