@@ -9,6 +9,11 @@ weakness of the lesson before it.
 > (or 04, 05a ...). The details for each lesson are below. When a lesson is
 > finished, update its row in the progress table.
 
+> **Web app:** every finished lesson is also available as an interactive web
+> page (History, How it works, and a demo where you step through training one
+> weight update at a time). Run `docker compose up --build` and open
+> http://localhost:8080. See [webapp/README.md](webapp/README.md).
+
 ---
 
 ## Progress
@@ -90,12 +95,28 @@ NN-topic-year/
 - Link back to the previous lesson and forward to the next one, and update the
   progress table above.
 
+**Web app** (see [webapp/README.md](webapp/README.md) for the step-by-step guide)
+- Set the lesson's entry in `curriculum.json` to `"status": "done"`, with its
+  `folder` and a `demo` key. The History and How it works tabs then come
+  straight from the lesson's markdown, including its Mermaid diagrams and images.
+- Add a trace builder in `webapp/backend/app/demos/` that **imports the
+  lesson's own Python file** (via `lesson_loader.load`) and records the weights
+  at every iteration. Never re-implement the algorithm in the web app.
+- Add a demo page in `webapp/frontend/src/demos/` built from the shared
+  components in `src/viz` (playback, plane plot, network diagram, weight table,
+  charts) and register it in `src/demos/registry.ts`.
+- Add backend tests that reproduce the numbers in the lesson's docs.
+- Lessons whose training takes longer than a few seconds (03 onwards) need
+  background training jobs with progress updates, and cached results on a
+  Docker volume. Design this when building lesson 03.
+
 **Definition of done (every lesson)**
 - [ ] All scripts run with default options on a fresh checkout
 - [ ] README, HISTORY.md and HOW_IT_WORKS.md written, with Mermaid diagrams validated
 - [ ] All numbers in the docs verified against real output
 - [ ] Exercises at the end of HOW_IT_WORKS.md, each one tested
 - [ ] Previous lesson links forward to this one; progress table updated
+- [ ] Web app: curriculum entry, trace builder + tests, demo page; checked in the browser in light and dark mode
 
 ---
 

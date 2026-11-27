@@ -1,0 +1,116 @@
+# Learning web app
+
+An interactive website for the lessons in this repository. Every finished
+module (see [curriculum.json](../curriculum.json) and
+[LEARNING_PLAN.md](../LEARNING_PLAN.md)) gets four tabs:
+
+| Tab | Content |
+|-----|---------|
+| **Overview** | The lesson's `README.md` |
+| **History** | `docs/HISTORY.md`, with its Mermaid timeline and diagrams |
+| **How it works** | `docs/HOW_IT_WORKS.md`, with diagrams, images and links to the code |
+| **Demo** | Train the model in the browser and step through it one weight update at a time |
+
+Planned modules (03 onwards) appear on the home page and link to their section
+of the learning plan.
+
+## Run it
+
+You need Docker. From the repository root:
+
+```bash
+docker compose up --build
+```
+
+Open **http://localhost:8080**. Stop it with `Ctrl+C`, or `docker compose down`
+if it runs in the background (`-d`).
+
+The repository is mounted read-only into the backend container, so edits to
+lesson markdown, images or data show up on the next page load without a
+rebuild. Changes to the web app's own code need `--build`.
+
+## What the demos show
+
+The demos run the **lessons' own Python code** (`01-perceptron-1958/perceptron.py`,
+`02-multilayer-backprop-1986/mlp.py`), so every number matches the docs and
+the command-line scripts.
+
+- **Playback:** play, pause, step forward or back one iteration or one epoch,
+  change the speed, or drag the slider. Keyboard: ← → for one step, Shift+← →
+  for an epoch, Space to play or pause.
+- **Plane plot:** the data points, the example used in the current step, and the
+  model's lines (the perceptron's decision line, or each hidden neuron's line),
+  plus the region where the model answers 1.
+- **Network diagram:** one edge per weight. Thickness shows the weight's size and
+  colour its sign. Edges changed by the current step glow.
+- **Weight table:** every weight before and after the current step, with the change.
+- **Step inspector:** the update written out with real numbers, exactly like the
+  docs (e.g. `w1: 0.1394 + 0.1 × (−1) × 4.5 = −0.3106`). For lesson 02 it shows the
+  full forward pass and backpropagation of that step.
+- **Charts:** every weight over time, and mistakes (lesson 01) or loss (lesson 02)
+  per epoch. Click a chart to jump there.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B["Browser<br/>React app"] -->|"/ and /api"| N["frontend container<br/>nginx :8080"]
+    N -->|"/api"| A["backend container<br/>FastAPI :8000"]
+    A -->|"reads markdown, images, data"| R[("repository<br/>mounted read-only")]
+    A -->|"imports and runs"| L["perceptron.py, mlp.py<br/>(the lessons' own code)"]
+```
+
+- **No database.** The content is the repository's markdown, and a demo result
+  depends only on its parameters, so the backend keeps an in-memory cache of
+  recent results.
+- **Backend** (`backend/`): FastAPI. `app/content.py` serves the curriculum,
+  markdown and lesson files (only from inside a lesson folder, and only `.svg .png
+  .py .csv .md`). `app/demos/*.py` turn a training run into a **trace**: the
+  weights after every iteration.
+- **Frontend** (`frontend/`): React + TypeScript + Vite. `src/components/Markdown.tsx`
+  renders the lesson docs, including Mermaid. It rewrites GitHub-style relative
+  links, so `../mlp.py` opens the code viewer and `images/x.svg` loads from the API.
+  `src/viz/` holds the shared visualisation components, and `src/demos/` the
+  per-lesson demo pages.
+
+### API
+
+| Endpoint | Returns |
+|----------|---------|
+| `GET /api/modules` | `curriculum.json` |
+| `GET /api/modules/{id}/docs/{README,HISTORY,HOW_IT_WORKS}` | the markdown |
+| `GET /api/modules/{id}/files/{path}` | an image, code or data file from the lesson folder |
+| `GET /api/plan` | `LEARNING_PLAN.md` |
+| `POST /api/modules/{id}/demo/trace` | a training trace for the given parameters (`{}` = the lesson's defaults) |
+| `POST /api/modules/02/demo/step` | every number of one learning step: `{"params": {...}, "i": 1}` |
+
+## Develop without Docker
+
+```bash
+# backend (from webapp/backend)
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/uvicorn app.main:app --reload --port 8000
+
+# frontend (from webapp/frontend), in a second terminal
+npm install
+npm run dev          # http://localhost:5173, forwards /api to :8000
+```
+
+Tests:
+
+```bash
+cd webapp/backend && .venv/bin/python -m pytest   # API + numbers match the lesson docs
+cd webapp/frontend && npm test                    # link rewriting, forward pass matches Python
+```
+
+## Adding a new module's demo
+
+1. In `curriculum.json`, set the module's `folder`, `"status": "done"` and a `demo` key.
+2. Backend: add `app/demos/<demo>.py` with a pydantic `Params` model and a
+   `trace(params)` function. Load the lesson's code with
+   `lesson_loader.load(folder, "file.py")` and record the state at every
+   iteration through the lesson's training callbacks. Register it in `DEMOS` in
+   `app/main.py`, and add tests that reproduce numbers from the lesson's docs.
+3. Frontend: add `src/demos/<demo>/<Name>Demo.tsx`, built from the components in
+   `src/viz`, and register it in `src/demos/registry.ts`.
+4. Check it in the browser in light and dark mode.

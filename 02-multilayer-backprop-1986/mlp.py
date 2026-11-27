@@ -175,11 +175,15 @@ class NeuralNetwork:
         return {"hidden": hidden, "out": out, "loss": loss,
                 "delta_out": delta_out, "delta_hidden": delta_hidden}
 
-    def train(self, X, y, epochs=1000, shuffle_seed=None, on_epoch=None):
+    def train(self, X, y, epochs=1000, shuffle_seed=None, on_epoch=None, on_step=None):
         """Returns the average loss of every epoch.
 
         shuffle_seed: if given, visit the examples in a new random order
         every epoch (usually helps on bigger datasets).
+        on_epoch(epoch, average_loss): optional, called after every epoch.
+        on_step(epoch, k, info, network): optional, called after every single
+        weight update. k is the example's index in X, and info is the dict
+        returned by train_step (hidden outputs, output, loss, deltas).
         """
         rng = random.Random(shuffle_seed)
         order = list(range(len(X)))
@@ -187,7 +191,12 @@ class NeuralNetwork:
         for epoch in range(1, epochs + 1):
             if shuffle_seed is not None:
                 rng.shuffle(order)
-            total = sum(self.train_step(X[k], y[k])["loss"] for k in order)
+            total = 0
+            for k in order:
+                info = self.train_step(X[k], y[k])
+                total += info["loss"]
+                if on_step:
+                    on_step(epoch, k, info, self)
             history.append(total / len(X))
             if on_epoch:
                 on_epoch(epoch, history[-1])

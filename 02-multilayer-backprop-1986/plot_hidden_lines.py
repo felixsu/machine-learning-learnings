@@ -364,8 +364,8 @@ def make_svgs(name, snaps, cfg, X, y, out_dir):
     # 1) One small panel per hidden neuron ---------------------------------
     cols = min(3, n_hidden)
     rows_n = math.ceil(n_hidden / cols)
-    s, gap, top, left = 230, 52, 92, 34
-    width = left + cols * (s + gap) - gap + 26
+    s, gap, top, left = 230, 64, 92, 34
+    width = left + cols * (s + gap) - gap + 90   # room for the last column's subtitle
     height = top + rows_n * (s + 72) + 10
     body = []
     for j in range(n_hidden):

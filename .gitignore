@@ -8,3 +8,9 @@ __pycache__/
 
 # Large downloaded datasets (lesson 03+ download these via scripts)
 *.gz
+
+# Web app
+node_modules/
+dist/
+.pytest_cache/
+*.tsbuildinfo

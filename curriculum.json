@@ -1,0 +1,76 @@
+{
+  "title": "How Machine Learning Was Invented",
+  "repoUrl": "https://github.com/felixsu/machine-learning-learnings/blob/main",
+  "modules": [
+    {
+      "id": "01",
+      "folder": "01-perceptron-1958",
+      "title": "The Perceptron",
+      "year": "1958",
+      "status": "done",
+      "demo": "perceptron",
+      "summary": "The first machine that learned from examples: one neuron, one straight line, and a rule for learning from mistakes.",
+      "planSection": null
+    },
+    {
+      "id": "02",
+      "folder": "02-multilayer-backprop-1986",
+      "title": "Multi-layer networks & backpropagation",
+      "year": "1986",
+      "status": "done",
+      "demo": "mlp",
+      "summary": "Hidden layers plus backpropagation finally solve XOR, and the hidden neurons invent their own features.",
+      "planSection": null
+    },
+    {
+      "id": "03",
+      "folder": null,
+      "title": "Handwritten digit recognition",
+      "year": "1989–1998",
+      "status": "planned",
+      "demo": null,
+      "summary": "Real images: 28×28 pixels in, the digit 0–9 out, trained on 60,000 MNIST examples.",
+      "planSection": "Lesson 03: Handwritten digit recognition (1989–1998)"
+    },
+    {
+      "id": "04",
+      "folder": null,
+      "title": "Convolutional neural networks",
+      "year": "1989–1998",
+      "status": "planned",
+      "demo": null,
+      "summary": "Small filters that scan the image, so the network sees strokes and shapes instead of single pixels.",
+      "planSection": "Lesson 04: Convolutional neural networks (1989–1998)"
+    },
+    {
+      "id": "05a",
+      "folder": null,
+      "title": "Recurrent networks",
+      "year": "1990–1997",
+      "status": "planned",
+      "demo": null,
+      "summary": "Networks with memory read text one character at a time (RNN and LSTM).",
+      "planSection": "05a: Recurrent networks (1990–1997)"
+    },
+    {
+      "id": "05b",
+      "folder": null,
+      "title": "Word embeddings",
+      "year": "2013",
+      "status": "planned",
+      "demo": null,
+      "summary": "Words become vectors, so similar words sit close together (word2vec).",
+      "planSection": "05b: Word embeddings (2013)"
+    },
+    {
+      "id": "05c",
+      "folder": null,
+      "title": "Attention & the Transformer",
+      "year": "2017",
+      "status": "planned",
+      "demo": null,
+      "summary": "Every token looks at every other token: the architecture behind ChatGPT and Claude.",
+      "planSection": "05c: Attention and the Transformer (2017)"
+    }
+  ]
+}

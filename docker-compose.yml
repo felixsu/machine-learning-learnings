@@ -1,0 +1,22 @@
+# Learning web app: `docker compose up --build`, then open http://localhost:8080
+name: ml-history
+
+services:
+  backend:
+    build: ./webapp/backend
+    environment:
+      CONTENT_ROOT: /content
+    volumes:
+      # The repository is the content: lesson docs, data and code, read-only.
+      - ./:/content:ro
+    restart: unless-stopped
+
+  frontend:
+    build: ./webapp/frontend
+    ports:
+      # Only reachable from this computer. Use "8080:80" to share it on your network.
+      - "127.0.0.1:8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped

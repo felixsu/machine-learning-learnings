@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="572" height="404" viewBox="0 0 572 404" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="404" viewBox="0 0 648 404" role="img" aria-labelledby="t d">
 <title id="t">Each hidden neuron is one straight line (xor, 2 hidden neurons)</title>
 <desc id="d">2 small plots, one per hidden neuron, each showing the neuron's line and the side where it fires.</desc>
 
@@ -24,7 +24,7 @@
               paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
     .legend { font: 12px system-ui, sans-serif; fill: var(--ink2); }
   </style>
-<rect class="bg" width="572" height="404"/>
+<rect class="bg" width="648" height="404"/>
 <text class="title" x="20" y="28">Each hidden neuron is one straight line (xor, 2 hidden neurons)</text>
 <text class="subtitle" x="20" y="47">Tinted side: where the neuron fires (output &gt; 0.5). The line is where it is exactly 0.5.</text>
 <rect class="bg" x="34" y="92" width="230" height="230"/>
@@ -43,20 +43,20 @@
 <text class="tick" x="29" y="153.0" text-anchor="end">1</text>
 <text class="ptitle" x="34" y="70">h1: fires on the upper left side</text>
 <text class="psub" x="34" y="85">-6.11·x +5.93·y -3.30 = 0 · votes 1 (+9.42)</text>
-<rect class="bg" x="316" y="92" width="230" height="230"/>
-<clipPath id="n1"><rect x="316" y="92" width="230" height="230"/></clipPath><g clip-path="url(#n1)">
-<polygon points="378.0,322.0 546.0,322.0 546.0,159.5" style="fill:var(--c1); fill-opacity:0.14"/>
-<circle class="pt-out" cx="373.5" cy="264.5" r="6"/>
-<circle class="pt-in" cx="373.5" cy="149.5" r="6"/>
-<circle class="pt-in" cx="488.5" cy="264.5" r="6"/>
-<circle class="pt-out" cx="488.5" cy="149.5" r="6"/>
-<line x1="546.0" y1="159.5" x2="378.0" y2="322.0" style="stroke:var(--c1); stroke-width:2.2; stroke-linecap:round"><title>h2: +5.84·x -6.04·y -3.24 = 0, votes 1 (+9.44)</title></line>
+<rect class="bg" x="328" y="92" width="230" height="230"/>
+<clipPath id="n1"><rect x="328" y="92" width="230" height="230"/></clipPath><g clip-path="url(#n1)">
+<polygon points="390.0,322.0 558.0,322.0 558.0,159.5" style="fill:var(--c1); fill-opacity:0.14"/>
+<circle class="pt-out" cx="385.5" cy="264.5" r="6"/>
+<circle class="pt-in" cx="385.5" cy="149.5" r="6"/>
+<circle class="pt-in" cx="500.5" cy="264.5" r="6"/>
+<circle class="pt-out" cx="500.5" cy="149.5" r="6"/>
+<line x1="558.0" y1="159.5" x2="390.0" y2="322.0" style="stroke:var(--c1); stroke-width:2.2; stroke-linecap:round"><title>h2: +5.84·x -6.04·y -3.24 = 0, votes 1 (+9.44)</title></line>
 </g>
-<rect class="frame" x="316" y="92" width="230" height="230"/>
-<text class="tick" x="373.5" y="335" text-anchor="middle">0</text>
-<text class="tick" x="311" y="268.0" text-anchor="end">0</text>
-<text class="tick" x="488.5" y="335" text-anchor="middle">1</text>
-<text class="tick" x="311" y="153.0" text-anchor="end">1</text>
-<text class="ptitle" x="316" y="70">h2: fires on the lower right side</text>
-<text class="psub" x="316" y="85">+5.84·x -6.04·y -3.24 = 0 · votes 1 (+9.44)</text>
+<rect class="frame" x="328" y="92" width="230" height="230"/>
+<text class="tick" x="385.5" y="335" text-anchor="middle">0</text>
+<text class="tick" x="323" y="268.0" text-anchor="end">0</text>
+<text class="tick" x="500.5" y="335" text-anchor="middle">1</text>
+<text class="tick" x="323" y="153.0" text-anchor="end">1</text>
+<text class="ptitle" x="328" y="70">h2: fires on the lower right side</text>
+<text class="psub" x="328" y="85">+5.84·x -6.04·y -3.24 = 0 · votes 1 (+9.44)</text>
 </svg>
