@@ -44,13 +44,13 @@
     },
     {
       "id": "05",
-      "folder": null,
+      "folder": "05-convolutional-networks-1998",
       "title": "Convolutional neural networks",
       "year": "1989–1998",
-      "status": "planned",
-      "demo": null,
+      "status": "done",
+      "demo": "cnn",
       "summary": "Small filters that scan the image, so the network sees strokes and shapes instead of single pixels.",
-      "planSection": "Lesson 05: Convolutional neural networks (1989–1998)"
+      "planSection": null
     },
     {
       "id": "06a",

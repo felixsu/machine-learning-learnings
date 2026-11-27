@@ -20,11 +20,11 @@ def trace(module_id, **params):
 def test_lists_all_modules_from_curriculum():
     modules = client.get("/api/modules").json()["modules"]
     assert [m["id"] for m in modules] == ["01", "02", "03", "04", "05", "06a", "06b", "06c"]
-    assert [m["status"] for m in modules[:4]] == ["done", "done", "done", "done"]
-    assert modules[4]["status"] == "planned"
+    assert [m["status"] for m in modules[:5]] == ["done", "done", "done", "done", "done"]
+    assert modules[5]["status"] == "planned"
 
 
-@pytest.mark.parametrize("module_id", ["01", "02", "03", "04"])
+@pytest.mark.parametrize("module_id", ["01", "02", "03", "04", "05"])
 @pytest.mark.parametrize("name", ["README", "HISTORY", "HOW_IT_WORKS"])
 def test_serves_lesson_markdown(module_id, name):
     response = client.get(f"/api/modules/{module_id}/docs/{name}")
@@ -42,6 +42,11 @@ def test_serves_lesson_markdown(module_id, name):
     "/api/modules/03/files/docs/images/tiny_grid_strokes.svg",
     "/api/modules/04/files/docs/images/confusion_matrix.svg",
     "/api/modules/04/files/docs/images/hidden_strokes.svg",
+    "/api/modules/05/files/docs/images/hand_filters.svg",
+    "/api/modules/05/files/docs/images/learned_filters.svg",
+    "/api/modules/05/files/docs/images/feature_hierarchy.svg",
+    "/api/modules/05/files/docs/images/confusion_matrix.svg",
+    "/api/modules/05/files/docs/images/shift_comparison.svg",
 ])
 def test_serves_doc_images_as_svg(url):
     response = client.get(url)
@@ -59,7 +64,7 @@ def test_serves_learning_plan():
     assert "Learning Plan" in client.get("/api/plan").json()["markdown"]
 
 
-@pytest.mark.parametrize("module_id", ["03", "04"])
+@pytest.mark.parametrize("module_id", ["03", "04", "05"])
 @pytest.mark.parametrize("path", [
     "../LEARNING_PLAN.md",
     "docs/../../curriculum.json",
@@ -67,6 +72,7 @@ def test_serves_learning_plan():
     "../02-multilayer-backprop-1986/mlp.py",
     "/etc/passwd",
     "data/trained_model.npz",
+    "data/trained_cnn.npz",
     "data/train-images-idx3-ubyte",
     "data/train-images-idx3-ubyte.gz",
 ])
@@ -75,9 +81,9 @@ def test_file_endpoint_stays_inside_the_lesson_folder_and_allowlist(module_id, p
 
 
 def test_planned_module_has_no_docs_or_demo():
-    assert client.get("/api/modules/05/docs/HISTORY").status_code == 404
-    assert client.post("/api/modules/05/demo/trace", json={}).status_code == 404
-    assert client.post("/api/modules/05/demo/jobs", json={}).status_code == 404
+    assert client.get("/api/modules/06a/docs/HISTORY").status_code == 404
+    assert client.post("/api/modules/06a/demo/trace", json={}).status_code == 404
+    assert client.post("/api/modules/06a/demo/jobs", json={}).status_code == 404
 
 
 # ------------------------------------------------------------- lesson 01 ---
@@ -346,3 +352,60 @@ def test_digits_job_id_rejects_traversal_and_missing(bad_job_id):
 ])
 def test_digits_rejects_invalid_or_excessive_params(body, status):
     assert client.post("/api/modules/04/demo/jobs", json=body).status_code == status
+
+
+# ------------------------------------------------------------- lesson 05 ---
+
+def test_cnn_worked_step_epoch_1_and_cache_match_docs(tmp_path, monkeypatch):
+    monkeypatch.setenv("CACHE_DIR", str(tmp_path))
+
+    # 1 epoch on full 60,000 MNIST verifies workedStep + epoch 0/1 numbers published in HOW_IT_WORKS.md
+    job1, data = _run_job_to_completion("05", train_size=60000, epochs=1, lr=0.05, batch_size=64, seed=1)
+    assert job1["cached"] is False
+    assert data["kind"] == "cnn"
+    assert data["parameterCount"] == 5142
+    assert data["mlpParameterCount"] == 79510
+    assert data["layerParams"] == {"conv1": 156, "conv2": 2416, "fc": 2570, "total": 5142}
+    assert len(data["handFilters"]) == 4
+    assert len(data["snapshots"]) == 2
+    assert [pt["dx"] for pt in data["shiftCurve"]] == [-4, -3, -2, -1, 0, 1, 2, 3, 4]
+
+    # Epoch 0 & Epoch 1 metrics from HOW_IT_WORKS.md section 8
+    s0, s1 = data["snapshots"]
+    assert round(s0["testLoss"], 4) == 2.3387
+    assert round(s0["testAccuracy"], 4) == 0.0921
+    assert round(s1["trainLoss"], 4) == 0.3192
+    assert round(s1["testLoss"], 4) == 0.1050
+    assert round(s1["trainAccuracy"], 4) == 0.9646
+    assert round(s1["testAccuracy"], 4) == 0.9685
+
+    # Worked step numbers from HOW_IT_WORKS.md section 7 (`train_cnn.py --trace`)
+    ws = data["workedStep"]
+    assert ws["imageIndex"] == 45002 and ws["target"] == 1 and ws["nonZeroPixels"] == 76
+    assert (ws["patchRow"], ws["patchCol"]) == (11, 13)
+    assert ws["dotSum"] == 0.8409 and ws["reluVal"] == 0.8409
+    assert (ws["poolRow"], ws["poolCol"]) == (5, 6) and ws["poolVal"] == 0.8409
+    assert ws["conv1ActivePct"] == 14.6 and ws["conv2ActivePct"] == 46.8
+    assert ws["zOut"][1] == -0.1210 and ws["probsBefore"][1] == 0.1013
+    assert ws["blame"][1] == -0.8987
+    assert ws["lossBefore"] == 2.2894 and ws["lossAfter"] == 2.1638
+    assert ws["batchLossBefore"] == 2.3396 and ws["batchLossAfter"] == 2.2379
+
+    # Repeat submission must return immediately from persistent cache
+    repeat = client.post(
+        "/api/modules/05/demo/jobs",
+        json={"train_size": 60000, "epochs": 1, "lr": 0.05, "batch_size": 64, "seed": 1},
+    ).json()
+    assert repeat["status"] == "done" and repeat["cached"] is True
+    assert repeat["jobId"] == job1["jobId"]
+
+
+@pytest.mark.parametrize("body, status", [
+    ({"train_size": 10}, 422),
+    ({"epochs": 50}, 422),
+    ({"lr": 0}, 422),
+    ({"batch_size": 4}, 422),
+    ({"epochs": 20, "train_size": 60000}, 400),
+])
+def test_cnn_rejects_invalid_or_excessive_params(body, status):
+    assert client.post("/api/modules/05/demo/jobs", json=body).status_code == status

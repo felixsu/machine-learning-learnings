@@ -1,0 +1,6 @@
+# Core from-scratch CNN (cnn.py, hand_filters.py, train_cnn.py, inspect_maps.py, shift_test.py)
+numpy>=1.24
+
+# Optional: only needed if you want to run train_lenet_pytorch.py to compare
+# our from-scratch NumPy CNN with PyTorch's automatic differentiation (autograd):
+#   pip install torch

@@ -125,5 +125,5 @@ update:    w_out    -= lr * (H.T @ delta_out)
 
 ## Next lesson
 
-05 — Convolutional neural networks (1989–1998): small sliding filters so the network
-recognises strokes wherever they appear. See [LEARNING_PLAN.md](../LEARNING_PLAN.md).
+[05 — Convolutional neural networks (1989–1998)](../05-convolutional-networks-1998/README.md): small sliding filters so the network
+recognises strokes wherever they appear.

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import cnnFixture from "./__fixtures__/cnn_forward.json";
 import digitsFixture from "./__fixtures__/digits_forward.json";
 import fixture from "./__fixtures__/mlp_forward.json";
 import softmaxFixture from "./__fixtures__/softmax_forward.json";
+import { forwardCnn, inspectPatch5x5, shiftPixels28 } from "./cnn";
 import { forwardLinear, forwardMlp } from "./digits";
 import { docDir, joinPath, resolveLink, slugify } from "./links";
 import { forward, unflatten } from "./mlp";
@@ -12,7 +14,8 @@ const modules = [
   { id: "02", folder: "02-multilayer-backprop-1986" },
   { id: "03", folder: "03-multiclass-softmax-1989" },
   { id: "04", folder: "04-handwritten-digits-1998" },
-  { id: "05", folder: null },
+  { id: "05", folder: "05-convolutional-networks-1998" },
+  { id: "06a", folder: null },
 ];
 
 describe("forward pass matches lesson 02 mlp.py", () => {
@@ -103,10 +106,70 @@ describe("forward pass matches lesson 04 network.py", () => {
   });
 });
 
+describe("forward pass matches lesson 05 cnn.py", () => {
+  it("matches TinyLeNet conv1, pool1, conv2, pool2, logits, and softmax to 12 decimals", () => {
+    const f = cnnFixture as {
+      x: number[];
+      conv1W: number[][][][];
+      conv1B: number[];
+      conv2W: number[][][][];
+      conv2B: number[];
+      fcW: number[][];
+      fcB: number[];
+      z1: number[][][];
+      a1: number[][][];
+      p1: number[][][];
+      z2: number[][][];
+      a2: number[][][];
+      p2: number[][][];
+      zOut: number[];
+      probs: number[];
+    };
+    const model = {
+      c1: 6,
+      c2: 16,
+      kSize: 5,
+      conv1W: Float64Array.from(f.conv1W.flat(3)),
+      conv1B: Float64Array.from(f.conv1B),
+      conv2W: Float64Array.from(f.conv2W.flat(3)),
+      conv2B: Float64Array.from(f.conv2B),
+      fcW: Float64Array.from(f.fcW.flat()),
+      fcB: Float64Array.from(f.fcB),
+    };
+    const got = forwardCnn(model, f.x);
+
+    const flatA1 = f.a1.flat(2);
+    const flatP1 = f.p1.flat(2);
+    const flatA2 = f.a2.flat(2);
+    const flatP2 = f.p2.flat(2);
+
+    flatA1.forEach((v, i) => expect(got.a1[i]).toBeCloseTo(v, 12));
+    flatP1.forEach((v, i) => expect(got.p1[i]).toBeCloseTo(v, 12));
+    flatA2.forEach((v, i) => expect(got.a2[i]).toBeCloseTo(v, 12));
+    flatP2.forEach((v, i) => expect(got.p2[i]).toBeCloseTo(v, 12));
+    f.zOut.forEach((v, i) => expect(got.zOut[i]).toBeCloseTo(v, 12));
+    f.probs.forEach((v, i) => expect(got.probs[i]).toBeCloseTo(v, 12));
+
+    // Also verify inspectPatch5x5 agrees with conv1 output at (r=10, c=12)
+    const patch = inspectPatch5x5(f.x, f.conv1W[0][0].flat(), f.conv1B[0], 10, 12);
+    expect(patch.z).toBeCloseTo(f.z1[0][10][12], 12);
+    expect(patch.relu).toBeCloseTo(f.a1[0][10][12], 12);
+  });
+
+  it("shifts 28x28 pixels with zero padding", () => {
+    const px = new Float64Array(784);
+    px[5 * 28 + 10] = 0.8;
+    const shifted = shiftPixels28(px, 3, -2);
+    expect(shifted[3 * 28 + 13]).toBeCloseTo(0.8, 12);
+    expect(shifted[5 * 28 + 10]).toBe(0);
+  });
+});
+
 describe("link rewriting", () => {
   const howItWorks02 = docDir("02-multilayer-backprop-1986", "docs/HOW_IT_WORKS.md");
   const howItWorks03 = docDir("03-multiclass-softmax-1989", "docs/HOW_IT_WORKS.md");
   const howItWorks04 = docDir("04-handwritten-digits-1998", "docs/HOW_IT_WORKS.md");
+  const howItWorks05 = docDir("05-convolutional-networks-1998", "docs/HOW_IT_WORKS.md");
 
   it("joins and normalises paths", () => {
     expect(joinPath("a/b", "../c")).toBe("a/c");
@@ -117,6 +180,7 @@ describe("link rewriting", () => {
     expect(resolveLink("../mlp.py", howItWorks02, modules)).toEqual({ kind: "route", to: "/m/02/code/mlp.py" });
     expect(resolveLink("../softmax_mlp.py", howItWorks03, modules)).toEqual({ kind: "route", to: "/m/03/code/softmax_mlp.py" });
     expect(resolveLink("../my_digit.txt", howItWorks04, modules)).toEqual({ kind: "route", to: "/m/04/code/my_digit.txt" });
+    expect(resolveLink("../cnn.py", howItWorks05, modules)).toEqual({ kind: "route", to: "/m/05/code/cnn.py" });
   });
 
   it("maps images to the files API", () => {
@@ -127,6 +191,10 @@ describe("link rewriting", () => {
     expect(resolveLink("images/iris_territories.svg", howItWorks03, modules)).toEqual({
       kind: "asset",
       url: "/api/modules/03/files/docs/images/iris_territories.svg",
+    });
+    expect(resolveLink("images/hand_filters.svg", howItWorks05, modules)).toEqual({
+      kind: "asset",
+      url: "/api/modules/05/files/docs/images/hand_filters.svg",
     });
   });
 

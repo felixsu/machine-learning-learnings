@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import CnnDemo from "./cnn/CnnDemo";
 import DigitsDemo from "./digits/DigitsDemo";
 import MlpDemo from "./mlp/MlpDemo";
 import PerceptronDemo from "./perceptron/PerceptronDemo";
@@ -14,4 +15,5 @@ export const DEMOS: Record<string, ComponentType<{ moduleId: string }>> = {
   mlp: MlpDemo,
   softmax: SoftmaxDemo,
   digits: DigitsDemo,
+  cnn: CnnDemo,
 };

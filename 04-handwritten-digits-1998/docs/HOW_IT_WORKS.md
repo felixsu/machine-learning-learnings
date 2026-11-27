@@ -383,4 +383,4 @@ LeCun invented **Convolutional Neural Networks (Lesson 05)**.
    hidden activations in `--trace` (`0.0000` and `1.0000`!) and see how much
    slower epoch 1 learns before changing it back.
 
-Continue to Lesson 05 in the [learning plan](../../LEARNING_PLAN.md).
+Continue to [Lesson 05: Convolutional neural networks](../../05-convolutional-networks-1998/README.md) (or view the full [learning plan](../../LEARNING_PLAN.md)).

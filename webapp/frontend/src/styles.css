@@ -412,3 +412,121 @@ progress.job-progress::-moz-progress-bar {
   font: 600 10.5px/1 var(--mono);
 }
 .sample-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ------------------------------------------- lesson 05 cnn explorer -- */
+.canvas-overlay-wrap { position: relative; display: inline-block; flex: none; }
+.rf-box {
+  position: absolute;
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  pointer-events: none;
+  border-radius: 2px;
+}
+.interactive-fmap { cursor: crosshair; touch-action: none; }
+.rf-cell {
+  position: absolute;
+  outline: 2px solid var(--c1);
+  background: color-mix(in srgb, var(--c1) 35%, transparent);
+  pointer-events: none;
+}
+
+.shift-controls {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 8px;
+}
+.shift-slider {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+.shift-slider b { color: var(--text-primary); font-family: var(--mono); }
+.shift-slider input[type="range"] { width: 100%; accent-color: var(--accent); }
+.shift-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+.shift-presets .btn { padding: 4px 10px; font-size: 13px; }
+
+.param-compare {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.param-bar-row {
+  display: grid;
+  grid-template-columns: 108px 1fr 56px;
+  align-items: center;
+  gap: 8px;
+}
+.param-bar-row b { text-align: right; font-family: var(--mono); }
+
+.cnn-filter-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(186px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cnn-filter-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-0);
+  cursor: pointer;
+  text-align: center;
+}
+.cnn-filter-card:hover { border-color: var(--accent); }
+.cnn-filter-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+.cnn-filter-trio { display: flex; align-items: center; gap: 6px; }
+
+.patch-inspector {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-0);
+}
+.patch-math-body { flex: 1; min-width: 260px; }
+.patch-grids { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.numeric-grid-5x5 { display: grid; grid-template-columns: repeat(5, 36px); gap: 2px; }
+.num-cell-5 {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font: 600 9.5px/1 var(--mono);
+}
+
+.layer2-section {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.layer2-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.layer2-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+.cnn-chart-stack { display: grid; gap: 16px; }

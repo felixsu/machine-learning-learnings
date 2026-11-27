@@ -33,7 +33,7 @@ rebuild. Changes to the web app's own code need `--build`.
 
 The demos run the **lessons' own Python code** (`01-perceptron-1958/perceptron.py`,
 `02-multilayer-backprop-1986/mlp.py`, `03-multiclass-softmax-1989/softmax_mlp.py`,
-`04-handwritten-digits-1998/network.py`),
+`04-handwritten-digits-1998/network.py`, `05-convolutional-networks-1998/cnn.py`),
 so every number matches the docs and the command-line scripts.
 
 - **Playback:** play, pause, step forward or back one iteration or one epoch,

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 380" role="img" aria-label="CNN vs MLP accuracy when MNIST test digits are shifted sideways">
+<style>
+  svg {
+    --surface: #fcfcfb; --canvas: #f6f5f2; --border: #dddcd6;
+    --ink: #0b0b0b; --muted: #52514e; --c0: #2a78d6; --c1: #eb6834;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    svg {
+      --surface: #1a1a19; --canvas: #121211; --border: #353532;
+      --ink: #f0efec; --muted: #c3c2b7; --c0: #3987e5; --c1: #d95926;
+    }
+  }
+  .title { font-size: 16px; font-weight: 700; fill: var(--ink); }
+  .sub { font-size: 12.5px; fill: var(--muted); }
+  .axis { font-size: 12px; font-weight: 600; fill: var(--muted); }
+  .tick { font-size: 11px; fill: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .grid { stroke: var(--border); stroke-width: 1; }
+  .zero { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .hi { fill: var(--c0); fill-opacity: 0.08; }
+  .line-cnn { fill: none; stroke: var(--c0); stroke-width: 2.8; }
+  .line-mlp { fill: none; stroke: var(--c1); stroke-width: 2.4; stroke-dasharray: 7 4; }
+  .dot-cnn { fill: var(--c0); }
+  .dot-mlp { fill: var(--c1); }
+  .val-cnn { font-size: 11px; font-weight: 700; fill: var(--c0); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .val-mlp { font-size: 11px; font-weight: 700; fill: var(--c1); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .leg-bg { fill: var(--canvas); stroke: var(--border); stroke-width: 1; }
+  .leg { font-size: 12px; fill: var(--ink); }
+</style>
+<text class="title" x="74" y="28">The Shift Test: Lesson 05 CNN vs Lesson 04 MLP on shifted test digits</text>
+<text class="sub" x="74" y="48">Both models trained on standard centered MNIST only. Shaded columns highlight the ±3 pixel shift test.</text>
+<rect class="hi" x="135.5" y="74" width="36" height="244" rx="4"/>
+<rect class="hi" x="612.5" y="74" width="36" height="244" rx="4"/>
+<line class="grid" x1="74" y1="318.0" x2="710" y2="318.0"/>
+<text class="tick" x="64" y="322.0" text-anchor="end">0%</text>
+<line class="grid" x1="74" y1="269.2" x2="710" y2="269.2"/>
+<text class="tick" x="64" y="273.2" text-anchor="end">20%</text>
+<line class="grid" x1="74" y1="220.4" x2="710" y2="220.4"/>
+<text class="tick" x="64" y="224.4" text-anchor="end">40%</text>
+<line class="grid" x1="74" y1="171.6" x2="710" y2="171.6"/>
+<text class="tick" x="64" y="175.6" text-anchor="end">60%</text>
+<line class="grid" x1="74" y1="122.8" x2="710" y2="122.8"/>
+<text class="tick" x="64" y="126.8" text-anchor="end">80%</text>
+<line class="grid" x1="74" y1="74.0" x2="710" y2="74.0"/>
+<text class="tick" x="64" y="78.0" text-anchor="end">100%</text>
+<line class="grid" x1="74.0" y1="74" x2="74.0" y2="318"/>
+<text class="tick" x="74.0" y="338" text-anchor="middle">-4 px</text>
+<line class="grid" x1="153.5" y1="74" x2="153.5" y2="318"/>
+<text class="tick" x="153.5" y="338" text-anchor="middle">-3 px</text>
+<line class="grid" x1="233.0" y1="74" x2="233.0" y2="318"/>
+<text class="tick" x="233.0" y="338" text-anchor="middle">-2 px</text>
+<line class="grid" x1="312.5" y1="74" x2="312.5" y2="318"/>
+<text class="tick" x="312.5" y="338" text-anchor="middle">-1 px</text>
+<line class="zero" x1="392.0" y1="74" x2="392.0" y2="318"/>
+<text class="tick" x="392.0" y="338" text-anchor="middle">0 px</text>
+<line class="grid" x1="471.5" y1="74" x2="471.5" y2="318"/>
+<text class="tick" x="471.5" y="338" text-anchor="middle">+1 px</text>
+<line class="grid" x1="551.0" y1="74" x2="551.0" y2="318"/>
+<text class="tick" x="551.0" y="338" text-anchor="middle">+2 px</text>
+<line class="grid" x1="630.5" y1="74" x2="630.5" y2="318"/>
+<text class="tick" x="630.5" y="338" text-anchor="middle">+3 px</text>
+<line class="grid" x1="710.0" y1="74" x2="710.0" y2="318"/>
+<text class="tick" x="710.0" y="338" text-anchor="middle">+4 px</text>
+<polyline class="line-mlp" points="74.0,221.0 153.5,176.7 233.0,121.4 312.5,85.4 392.0,79.2 471.5,83.8 551.0,116.8 630.5,177.1 710.0,231.3"/>
+<polyline class="line-cnn" points="74.0,155.3 153.5,114.9 233.0,88.2 312.5,79.4 392.0,77.6 471.5,78.4 551.0,84.3 630.5,101.9 710.0,149.0"/>
+<circle class="dot-mlp" cx="74.0" cy="221.0" r="4.5"/>
+<circle class="dot-cnn" cx="74.0" cy="155.3" r="4.5"/>
+<circle class="dot-mlp" cx="153.5" cy="176.7" r="4.5"/>
+<circle class="dot-cnn" cx="153.5" cy="114.9" r="4.5"/>
+<text class="val-cnn" x="153.5" y="104.9" text-anchor="middle">83.2%</text>
+<text class="val-mlp" x="153.5" y="194.7" text-anchor="middle">57.9%</text>
+<circle class="dot-mlp" cx="233.0" cy="121.4" r="4.5"/>
+<circle class="dot-cnn" cx="233.0" cy="88.2" r="4.5"/>
+<circle class="dot-mlp" cx="312.5" cy="85.4" r="4.5"/>
+<circle class="dot-cnn" cx="312.5" cy="79.4" r="4.5"/>
+<circle class="dot-mlp" cx="392.0" cy="79.2" r="4.5"/>
+<circle class="dot-cnn" cx="392.0" cy="77.6" r="4.5"/>
+<text class="val-cnn" x="392.0" y="67.6" text-anchor="middle">98.5%</text>
+<text class="val-mlp" x="392.0" y="97.2" text-anchor="middle">97.9%</text>
+<circle class="dot-mlp" cx="471.5" cy="83.8" r="4.5"/>
+<circle class="dot-cnn" cx="471.5" cy="78.4" r="4.5"/>
+<circle class="dot-mlp" cx="551.0" cy="116.8" r="4.5"/>
+<circle class="dot-cnn" cx="551.0" cy="84.3" r="4.5"/>
+<circle class="dot-mlp" cx="630.5" cy="177.1" r="4.5"/>
+<circle class="dot-cnn" cx="630.5" cy="101.9" r="4.5"/>
+<text class="val-cnn" x="630.5" y="91.9" text-anchor="middle">88.6%</text>
+<text class="val-mlp" x="630.5" y="195.1" text-anchor="middle">57.7%</text>
+<circle class="dot-mlp" cx="710.0" cy="231.3" r="4.5"/>
+<circle class="dot-cnn" cx="710.0" cy="149.0" r="4.5"/>
+<text class="axis" x="392.0" y="366" text-anchor="middle">Horizontal shift applied to all 10,000 MNIST test digits</text>
+<text class="axis" transform="translate(20,196.0) rotate(-90)" text-anchor="middle">Test accuracy (%)</text>
+<rect class="leg-bg" x="90" y="266" width="295" height="44" rx="6"/>
+<line class="line-cnn" x1="100" y1="280" x2="124" y2="280"/>
+<text class="leg" x="132" y="284">Lesson 05 CNN (5,142 weights)</text>
+<line class="line-mlp" x1="100" y1="298" x2="124" y2="298"/>
+<text class="leg" x="132" y="302">Lesson 04 MLP (79,510 weights)</text>
+</svg>

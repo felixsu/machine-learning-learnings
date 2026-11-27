@@ -341,6 +341,95 @@ export interface DigitsTrace {
   workedStep: DigitsWorkedStep;
 }
 
+// ---- lesson 05 (convolutional neural networks) -----------------------------
+export interface CnnWeightsPacked {
+  conv1W: PackedTensor;
+  conv1B: PackedTensor;
+  conv2W: PackedTensor;
+  conv2B: PackedTensor;
+  fcW: PackedTensor;
+  fcB: PackedTensor;
+}
+
+export interface CnnSnapshot {
+  epoch: number;
+  trainLoss: number;
+  evalTrainLoss: number;
+  testLoss: number;
+  trainAccuracy: number;
+  testAccuracy: number;
+  confusion: number[][];
+  weights: CnnWeightsPacked;
+}
+
+export interface CnnHandFilter {
+  name: string;
+  short: string;
+  description: string;
+  kernel: number[]; // length 25 (5x5 row-major)
+}
+
+export interface CnnShiftPoint {
+  dx: number;
+  cnnAcc: number;
+  mlpAcc: number;
+}
+
+export interface CnnWorkedStep {
+  imageIndex: number;
+  batchSize: number;
+  target: number;
+  lr: number;
+  nonZeroPixels: number;
+  pixelsB64: string;
+  filterIndex: number;
+  patchRow: number;
+  patchCol: number;
+  patch: number[];
+  filter: number[];
+  bias: number;
+  dotSum: number;
+  zVal: number;
+  reluVal: number;
+  poolRow: number;
+  poolCol: number;
+  poolBlock: number[];
+  poolVal: number;
+  conv1ActivePct: number;
+  conv2ActivePct: number;
+  zOut: number[];
+  probsBefore: number[];
+  blame: number[];
+  lossBefore: number;
+  batchLossBefore: number;
+  probsAfter: number[];
+  lossAfter: number;
+  batchLossAfter: number;
+}
+
+export interface CnnTrace {
+  kind: "cnn";
+  params: {
+    train_size: number;
+    epochs: number;
+    lr: number;
+    batch_size: number;
+    seed: number;
+  };
+  trainSize: number;
+  testSize: number;
+  batchesPerEpoch: number;
+  totalUpdates: number;
+  parameterCount: number;
+  mlpParameterCount: number;
+  layerParams: { conv1: number; conv2: number; fc: number; total: number };
+  handFilters: CnnHandFilter[];
+  shiftCurve: CnnShiftPoint[];
+  snapshots: CnnSnapshot[];
+  samples: DigitsSample[];
+  workedStep: CnnWorkedStep;
+}
+
 // ---- fetch helpers -----------------------------------------------------------
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
