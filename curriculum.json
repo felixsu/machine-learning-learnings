@@ -24,13 +24,13 @@
     },
     {
       "id": "03",
-      "folder": null,
+      "folder": "03-handwritten-digits-1998",
       "title": "Handwritten digit recognition",
       "year": "1989–1998",
-      "status": "planned",
-      "demo": null,
+      "status": "done",
+      "demo": "digits",
       "summary": "Real images: 28×28 pixels in, the digit 0–9 out, trained on 60,000 MNIST examples.",
-      "planSection": "Lesson 03: Handwritten digit recognition (1989–1998)"
+      "planSection": null
     },
     {
       "id": "04",

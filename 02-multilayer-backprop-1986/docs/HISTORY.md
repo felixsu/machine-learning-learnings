@@ -60,7 +60,7 @@ timeline
 | 1986 | **David Rumelhart, Geoffrey Hinton & Ronald Williams** | *"Learning representations by back-propagating errors"* in **Nature**. They showed clearly that backprop works, and that **hidden neurons invent useful features on their own**. The same year, the *Parallel Distributed Processing* books spread the idea widely. |
 | 1987 | Terry Sejnowski & Charles Rosenberg | **NETtalk**, a backprop network, learns to read English text aloud. Recordings of it "babbling" and then improving became famous. |
 | 1989 | George Cybenko; Kurt Hornik et al. | The **universal approximation theorem**: one hidden layer with enough neurons can approximate *any* continuous function. |
-| 1989 | Yann LeCun et al. (Bell Labs) | Backprop learns to read **handwritten zip codes** for the US Postal Service. That's [lesson 03](../../LEARNING_PLAN.md) and lesson 04. |
+| 1989 | Yann LeCun et al. (Bell Labs) | Backprop learns to read **handwritten zip codes** for the US Postal Service. That's [lesson 03](../../03-handwritten-digits-1998/docs/HISTORY.md) and [lesson 04](../../LEARNING_PLAN.md). |
 | 1990s | | Networks with *many* layers are still hard to train (the "vanishing gradient" problem), and other methods become more popular. The full deep learning boom waits until 2012. |
 | 2018 | Hinton, LeCun & Bengio | **Turing Award**, often called the Nobel Prize of computing, "for conceptual and engineering breakthroughs that have made deep neural networks a critical component of computing". |
 | 2024 | John Hopfield & Geoffrey Hinton | **Nobel Prize in Physics** for foundational discoveries that enable machine learning with artificial neural networks. |

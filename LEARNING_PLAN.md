@@ -22,7 +22,7 @@ weakness of the lesson before it.
 |---|--------|-----|--------|--------|
 | 01 | The Perceptron | 1958 | ✅ done | [01-perceptron-1958](01-perceptron-1958/README.md) |
 | 02 | Multi-layer networks & backpropagation | 1986 | ✅ done | [02-multilayer-backprop-1986](02-multilayer-backprop-1986/README.md) |
-| 03 | Handwritten digit recognition | 1989–1998 | ⬜ planned | `03-handwritten-digits-1998` |
+| 03 | Handwritten digit recognition | 1989–1998 | ✅ done | [03-handwritten-digits-1998](03-handwritten-digits-1998/README.md) |
 | 04 | Convolutional neural networks | 1989–1998 | ⬜ planned | `04-convolutional-networks-1998` |
 | 05a | Recurrent networks: learning sequences | 1990–1997 | ⬜ planned | `05a-recurrent-networks-1997` |
 | 05b | Word embeddings: words as numbers | 2013 | ⬜ planned | `05b-word-embeddings-2013` |
@@ -41,8 +41,8 @@ flowchart LR
 
     classDef done fill:#2e7d32,color:#ffffff,stroke:#1b5e20
     classDef todo fill:#eceff1,color:#263238,stroke:#90a4ae
-    class L01,L02 done
-    class L03,L04,L05a,L05b,L05c todo
+    class L01,L02,L03 done
+    class L04,L05a,L05b,L05c todo
 ```
 
 What each lesson fixes:

@@ -1,5 +1,6 @@
 """The web app must reproduce the numbers published in the lesson docs."""
 
+import time
 import pytest
 from fastapi.testclient import TestClient
 
@@ -19,20 +20,34 @@ def trace(module_id, **params):
 def test_lists_all_modules_from_curriculum():
     modules = client.get("/api/modules").json()["modules"]
     assert [m["id"] for m in modules] == ["01", "02", "03", "04", "05a", "05b", "05c"]
-    assert [m["status"] for m in modules[:2]] == ["done", "done"]
+    assert [m["status"] for m in modules[:3]] == ["done", "done", "done"]
+    assert modules[3]["status"] == "planned"
 
 
+@pytest.mark.parametrize("module_id", ["01", "02", "03"])
 @pytest.mark.parametrize("name", ["README", "HISTORY", "HOW_IT_WORKS"])
-def test_serves_lesson_markdown(name):
-    response = client.get(f"/api/modules/02/docs/{name}")
+def test_serves_lesson_markdown(module_id, name):
+    response = client.get(f"/api/modules/{module_id}/docs/{name}")
     assert response.status_code == 200
     assert response.json()["markdown"].startswith("#")
+    assert response.headers["x-content-type-options"] == "nosniff"
 
 
-def test_serves_doc_images_as_svg():
-    response = client.get("/api/modules/02/files/docs/images/circle_all_lines.svg")
+@pytest.mark.parametrize("url", [
+    "/api/modules/02/files/docs/images/circle_all_lines.svg",
+    "/api/modules/03/files/docs/images/confusion_matrix.svg",
+    "/api/modules/03/files/docs/images/hidden_strokes.svg",
+])
+def test_serves_doc_images_as_svg(url):
+    response = client.get(url)
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("image/svg+xml")
+
+
+def test_serves_lesson_03_text_canvas():
+    response = client.get("/api/modules/03/files/my_digit.txt")
+    assert response.status_code == 200
+    assert "predict_my_digit.py" in response.text
 
 
 def test_serves_learning_plan():
@@ -45,14 +60,18 @@ def test_serves_learning_plan():
     "..%2F..%2Fcurriculum.json",
     "../02-multilayer-backprop-1986/mlp.py",
     "/etc/passwd",
+    "data/trained_model.npz",
+    "data/train-images-idx3-ubyte",
+    "data/train-images-idx3-ubyte.gz",
 ])
-def test_file_endpoint_stays_inside_the_lesson_folder(path):
-    assert client.get(f"/api/modules/01/files/{path}").status_code == 404
+def test_file_endpoint_stays_inside_the_lesson_folder_and_allowlist(path):
+    assert client.get(f"/api/modules/03/files/{path}").status_code == 404
 
 
 def test_planned_module_has_no_docs_or_demo():
-    assert client.get("/api/modules/03/docs/HISTORY").status_code == 404
-    assert client.post("/api/modules/03/demo/trace", json={}).status_code == 404
+    assert client.get("/api/modules/04/docs/HISTORY").status_code == 404
+    assert client.post("/api/modules/04/demo/trace", json={}).status_code == 404
+    assert client.post("/api/modules/04/demo/jobs", json={}).status_code == 404
 
 
 # ------------------------------------------------------------- lesson 01 ---
@@ -142,3 +161,96 @@ def test_mlp_circle_matches_train_circle():
 ])
 def test_rejects_bad_or_too_heavy_params(body, status):
     assert client.post("/api/modules/02/demo/trace", json=body).status_code == status
+
+
+# ------------------------------------------------------------- lesson 03 ---
+
+def _run_job_to_completion(module_id: str, **params) -> tuple[dict, dict]:
+    start = client.post(f"/api/modules/{module_id}/demo/jobs", json=params)
+    assert start.status_code == 200, start.text
+    job = start.json()
+    job_id = job["jobId"]
+
+    deadline = time.monotonic() + 30.0
+    while job["status"] in ("queued", "running"):
+        assert time.monotonic() < deadline, f"job {job_id} timed out: {job}"
+        time.sleep(0.05)
+        poll = client.get(f"/api/modules/{module_id}/demo/jobs/{job_id}")
+        assert poll.status_code == 200
+        job = poll.json()
+
+    assert job["status"] == "done", job
+    res = client.get(f"/api/modules/{module_id}/demo/jobs/{job_id}/result")
+    assert res.status_code == 200
+    return job, res.json()
+
+
+def test_digits_worked_step_and_background_job_cache(tmp_path, monkeypatch):
+    monkeypatch.setenv("CACHE_DIR", str(tmp_path))
+
+    # Train 1 epoch on full 60,000 MNIST so workedStep + epoch 1 match HOW_IT_WORKS.md
+    job1, data = _run_job_to_completion("03", model="mlp", hidden=100, lr=0.5, epochs=1, batch_size=64, train_size=60000, seed=1)
+    assert job1["cached"] is False
+    assert data["kind"] == "digits"
+    assert data["parameterCount"] == 79510
+    assert len(data["snapshots"]) == 2
+
+    # Epoch 0 & Epoch 1 numbers published in HOW_IT_WORKS.md section 6
+    s0, s1 = data["snapshots"]
+    assert round(s0["testLoss"], 4) == 2.3896
+    assert round(s0["testAccuracy"], 4) == 0.1135
+    assert round(s1["trainLoss"], 4) == 0.4247
+    assert round(s1["testLoss"], 4) == 0.2533
+    assert round(s1["trainAccuracy"], 4) == 0.9242
+    assert round(s1["testAccuracy"], 4) == 0.9256
+
+    # Worked step numbers published in HOW_IT_WORKS.md sections 3-5
+    ws = data["workedStep"]
+    assert ws["imageIndex"] == 45002 and ws["target"] == 1 and ws["nonZeroPixels"] == 76
+    assert ws["hiddenPreview"] == [0.5320, 0.5802, 0.4967, 0.5612, 0.4453]
+    assert ws["zOut"][1] == 0.7896
+    assert ws["probsBefore"][1] == 0.2465
+    assert ws["blame"][1] == -0.7535
+    assert ws["lossBefore"] == 1.4003
+    assert ws["batchLossBefore"] == 2.4125
+    assert ws["batchLossAfter"] == 2.2066
+
+    # Second submission with identical params must return immediately from persistent cache
+    repeat = client.post(
+        "/api/modules/03/demo/jobs",
+        json={"model": "mlp", "hidden": 100, "lr": 0.5, "epochs": 1, "batch_size": 64, "train_size": 60000, "seed": 1},
+    ).json()
+    assert repeat["status"] == "done" and repeat["cached"] is True
+    assert repeat["jobId"] == job1["jobId"]
+
+
+def test_digits_linear_baseline_matches_docs(tmp_path, monkeypatch):
+    monkeypatch.setenv("CACHE_DIR", str(tmp_path))
+    _, data = _run_job_to_completion("03", model="linear", lr=0.5, epochs=15, batch_size=64, train_size=60000, seed=1)
+    assert data["parameterCount"] == 7850
+    s0 = data["snapshots"][0]
+    s15 = data["snapshots"][-1]
+    assert round(s0["testAccuracy"], 4) == 0.1666
+    assert round(s15["trainLoss"], 4) == 0.2624
+    assert round(s15["testAccuracy"], 4) == 0.9250
+
+
+@pytest.mark.parametrize("bad_job_id", [
+    "../curriculum",
+    "0123456789abcdef/../x",
+    "not-hex-16-chars",
+    "0000000000000000",
+])
+def test_digits_job_id_rejects_traversal_and_missing(bad_job_id):
+    assert client.get(f"/api/modules/03/demo/jobs/{bad_job_id}").status_code == 404
+    assert client.get(f"/api/modules/03/demo/jobs/{bad_job_id}/result").status_code == 404
+
+
+@pytest.mark.parametrize("body, status", [
+    ({"model": "cnn"}, 422),
+    ({"hidden": 999}, 422),
+    ({"batch_size": 2}, 422),
+    ({"epochs": 40, "train_size": 60000}, 400),
+])
+def test_digits_rejects_invalid_or_excessive_params(body, status):
+    assert client.post("/api/modules/03/demo/jobs", json=body).status_code == status

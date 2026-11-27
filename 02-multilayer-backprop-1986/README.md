@@ -108,4 +108,6 @@ update:    w_out[j]    −= lr × delta_out  × h[j]
            w_h[j][i]   −= lr × delta_h[j] × x[i]
 ```
 
-Next lesson: handwritten digit recognition. See [LEARNING_PLAN.md](../LEARNING_PLAN.md).
+## Next lesson
+
+[03: Handwritten digit recognition (1989–1998)](../03-handwritten-digits-1998/README.md): real 28 × 28 images, 10 outputs with softmax, and 60,000 examples.

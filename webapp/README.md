@@ -11,7 +11,7 @@ module (see [curriculum.json](../curriculum.json) and
 | **How it works** | `docs/HOW_IT_WORKS.md`, with diagrams, images and links to the code |
 | **Demo** | Train the model in the browser and step through it one weight update at a time |
 
-Planned modules (03 onwards) appear on the home page and link to their section
+Planned modules (04 onwards) appear on the home page and link to their section
 of the learning plan.
 
 ## Run it
@@ -32,8 +32,8 @@ rebuild. Changes to the web app's own code need `--build`.
 ## What the demos show
 
 The demos run the **lessons' own Python code** (`01-perceptron-1958/perceptron.py`,
-`02-multilayer-backprop-1986/mlp.py`), so every number matches the docs and
-the command-line scripts.
+`02-multilayer-backprop-1986/mlp.py`, `03-handwritten-digits-1998/network.py`),
+so every number matches the docs and the command-line scripts.
 
 - **Playback:** play, pause, step forward or back one iteration or one epoch,
   change the speed, or drag the slider. Keyboard: ← → for one step, Shift+← →
@@ -83,6 +83,9 @@ flowchart LR
 | `GET /api/plan` | `LEARNING_PLAN.md` |
 | `POST /api/modules/{id}/demo/trace` | a training trace for the given parameters (`{}` = the lesson's defaults) |
 | `POST /api/modules/02/demo/step` | every number of one learning step: `{"params": {...}, "i": 1}` |
+| `POST /api/modules/{id}/demo/jobs` | start (or load from `/cache` volume) a background training job for Lesson 03+ |
+| `GET /api/modules/{id}/demo/jobs/{jobId}` | live progress (`epoch`, `batch`, `progress`, `message`) |
+| `GET /api/modules/{id}/demo/jobs/{jobId}/result` | the completed compressed trace from `/cache` |
 
 ## Develop without Docker
 

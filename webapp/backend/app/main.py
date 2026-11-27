@@ -2,26 +2,42 @@
 
 Content (curriculum, markdown, images) is read straight from the repository,
 and demos run the lessons' own Python code. No database is needed: every
-demo result is a deterministic function of its parameters, so a small
-in-memory cache is enough.
+demo result is a deterministic function of its parameters, cached in memory
+for tiny lessons (01-02) and on a persistent volume via `jobs.py` for heavier
+lessons (03+).
+
+TODO(security): Authentication, session cookies, CSRF tokens, and per-user
+rate-limiting/RBAC are intentionally omitted because this service is a local,
+stateless, read-only textbook viewer with no user accounts, secrets, or PII.
 """
 
 import json
 from functools import lru_cache
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from pydantic import ValidationError
 
 from . import content
-from .demos import mlp, perceptron
+from .demos import digits, mlp, perceptron
+from .jobs import JobFailed, JobNotFound, JobNotReady, jobs
 
 app = FastAPI(title="ML history learning modules")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # demo key (curriculum.json "demo" field) -> module with Params, trace() and optionally step_detail()
-DEMOS = {"perceptron": perceptron, "mlp": mlp}
+DEMOS = {"perceptron": perceptron, "mlp": mlp, "digits": digits}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
 
 
 def _not_found(exc):
@@ -33,10 +49,11 @@ def _demo_for(module_id):
         module = content.get_module(module_id)
     except content.NotFound as exc:
         raise _not_found(exc)
-    demo = DEMOS.get(module.get("demo") or "")
+    demo_key = module.get("demo") or ""
+    demo = DEMOS.get(demo_key)
     if demo is None:
         raise HTTPException(status_code=404, detail=f"module {module_id!r} has no demo yet")
-    return demo
+    return demo_key, demo
 
 
 def _parse(model, body):
@@ -95,9 +112,8 @@ def get_plan():
 
 @app.post("/api/modules/{module_id}/demo/trace")
 def demo_trace(module_id: str, body: dict = Body(default_factory=dict)):
-    demo = _demo_for(module_id)
+    demo_key, demo = _demo_for(module_id)
     params = _parse(demo.Params, body)
-    demo_key = content.get_module(module_id)["demo"]
     try:
         return Response(_cached_trace(demo_key, params.model_dump_json()), media_type="application/json")
     except ValueError as exc:
@@ -106,11 +122,57 @@ def demo_trace(module_id: str, body: dict = Body(default_factory=dict)):
 
 @app.post("/api/modules/{module_id}/demo/step")
 def demo_step(module_id: str, body: dict = Body(default_factory=dict)):
-    demo = _demo_for(module_id)
+    _, demo = _demo_for(module_id)
     if not hasattr(demo, "step_detail"):
         raise HTTPException(status_code=404, detail="this demo includes every step in its trace")
     request = _parse(demo.StepRequest, body)
     try:
         return demo.step_detail(request.params, request.i)
     except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+# ---------------------------------------------------------------------- #
+# Background training jobs + persistent volume cache (Lesson 03+)
+# ---------------------------------------------------------------------- #
+@app.post("/api/modules/{module_id}/demo/jobs")
+def start_demo_job(module_id: str, body: dict = Body(default_factory=dict)):
+    demo_key, demo = _demo_for(module_id)
+    params = _parse(demo.Params, body)
+    # Run synchronous parameter bounds checks up front if the demo validates totals
+    if demo_key == "digits" and params.epochs * params.train_size > digits.MAX_IMAGE_UPDATES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"epochs × train_size = {params.epochs * params.train_size:,} exceeds limit ({digits.MAX_IMAGE_UPDATES:,})",
+        )
+    return jobs.submit(demo_key, demo, params)
+
+
+@app.get("/api/modules/{module_id}/demo/jobs/{job_id}")
+def get_demo_job(module_id: str, job_id: str):
+    _demo_for(module_id)
+    try:
+        return jobs.status(job_id)
+    except JobNotFound as exc:
+        raise _not_found(exc)
+
+
+@app.get("/api/modules/{module_id}/demo/jobs/{job_id}/result")
+def get_demo_job_result(module_id: str, job_id: str, request: Request):
+    _demo_for(module_id)
+    try:
+        accept_enc = request.headers.get("accept-encoding", "")
+        if "gzip" in accept_enc:
+            gz_bytes = jobs.read_gzipped(job_id)
+            return Response(
+                gz_bytes,
+                media_type="application/json",
+                headers={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"},
+            )
+        return Response(jobs.read_json_bytes(job_id), media_type="application/json")
+    except JobNotFound as exc:
+        raise _not_found(exc)
+    except JobNotReady as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except JobFailed as exc:
         raise HTTPException(status_code=400, detail=str(exc))

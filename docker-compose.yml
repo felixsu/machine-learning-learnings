@@ -6,9 +6,12 @@ services:
     build: ./webapp/backend
     environment:
       CONTENT_ROOT: /content
+      CACHE_DIR: /cache
     volumes:
       # The repository is the content: lesson docs, data and code, read-only.
       - ./:/content:ro
+      # Persistent cache for background training traces and downloaded datasets (lesson 03+).
+      - demo-cache:/cache
     restart: unless-stopped
 
   frontend:
@@ -20,3 +23,6 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  demo-cache:

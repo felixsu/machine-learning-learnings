@@ -58,7 +58,7 @@ export function resolveLink(href: string, baseDir: string, modules: ModuleRef[],
     if (!repoPath.startsWith(`${m.folder}/`)) continue;
     const rest = repoPath.slice(m.folder.length + 1);
     if (TAB_FOR_DOC[rest]) return { kind: "route", to: `/m/${m.id}/${TAB_FOR_DOC[rest]}${suffix}` };
-    if (/\.(py|csv)$/.test(rest)) return { kind: "route", to: `/m/${m.id}/code/${rest}` };
+    if (/\.(py|csv|txt)$/.test(rest)) return { kind: "route", to: `/m/${m.id}/code/${rest}` };
     return { kind: "asset", url: `/api/modules/${m.id}/files/${rest}` };
   }
   // Any other file in the repo (e.g. webapp/README.md): show it on GitHub.

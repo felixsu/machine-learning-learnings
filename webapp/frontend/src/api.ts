@@ -121,6 +121,97 @@ export interface MlpStepDetail {
   outAfter: number;
 }
 
+// ---- background jobs + lesson 03 -------------------------------------------
+export interface JobStatus {
+  jobId: string;
+  status: "queued" | "running" | "done" | "failed";
+  phase: string;
+  epoch: number;
+  totalEpochs: number;
+  batch: number;
+  totalBatches: number;
+  progress: number;
+  message: string;
+  cached: boolean;
+  error: string | null;
+}
+
+export interface PackedTensor {
+  shape: number[];
+  scale: number;
+  b64: string;
+}
+
+export interface DigitsLinearPacked {
+  W: PackedTensor;
+  b: PackedTensor;
+}
+
+export interface DigitsMlpPacked {
+  wHidden: PackedTensor;
+  bHidden: PackedTensor;
+  wOut: PackedTensor;
+  bOut: PackedTensor;
+}
+
+export interface DigitsSnapshot {
+  epoch: number;
+  trainLoss: number;
+  evalTrainLoss: number;
+  testLoss: number;
+  trainAccuracy: number;
+  testAccuracy: number;
+  confusion: number[][];
+  weights: DigitsLinearPacked | DigitsMlpPacked;
+}
+
+export interface DigitsSample {
+  testIndex: number;
+  label: number;
+  pixelsB64: string;
+}
+
+export interface DigitsWorkedStep {
+  imageIndex: number;
+  batchSize: number;
+  target: number;
+  lr: number;
+  nonZeroPixels: number;
+  pixelsB64: string;
+  hiddenPreview: number[];
+  zOut: number[];
+  probsBefore: number[];
+  blame: number[];
+  lossBefore: number;
+  batchLossBefore: number;
+  probsAfter: number[];
+  lossAfter: number;
+  batchLossAfter: number;
+}
+
+export interface DigitsTrace {
+  kind: "digits";
+  params: {
+    model: "mlp" | "linear";
+    hidden: number;
+    lr: number;
+    epochs: number;
+    batch_size: number;
+    train_size: number;
+    seed: number;
+  };
+  model: "mlp" | "linear";
+  hidden: number;
+  trainSize: number;
+  testSize: number;
+  batchesPerEpoch: number;
+  totalUpdates: number;
+  parameterCount: number;
+  snapshots: DigitsSnapshot[];
+  samples: DigitsSample[];
+  workedStep: DigitsWorkedStep;
+}
+
 // ---- fetch helpers -----------------------------------------------------------
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
@@ -156,6 +247,12 @@ export const api = {
   trace: <T>(id: string, params: object) => request<T>(`/api/modules/${id}/demo/trace`, post(params)),
   mlpStep: (id: string, params: object, i: number) =>
     request<MlpStepDetail>(`/api/modules/${id}/demo/step`, post({ params, i })),
+  startJob: (id: string, params: object) =>
+    request<JobStatus>(`/api/modules/${id}/demo/jobs`, post(params)),
+  jobStatus: (id: string, jobId: string) =>
+    request<JobStatus>(`/api/modules/${id}/demo/jobs/${encodeURIComponent(jobId)}`),
+  jobResult: <T>(id: string, jobId: string) =>
+    request<T>(`/api/modules/${id}/demo/jobs/${encodeURIComponent(jobId)}/result`),
 };
 
 export function fileUrl(id: string, path: string) {

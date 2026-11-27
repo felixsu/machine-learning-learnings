@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
+import digitsFixture from "./__fixtures__/digits_forward.json";
 import fixture from "./__fixtures__/mlp_forward.json";
+import { forwardLinear, forwardMlp } from "./digits";
 import { docDir, joinPath, resolveLink, slugify } from "./links";
 import { forward, unflatten } from "./mlp";
 
 const modules = [
   { id: "01", folder: "01-perceptron-1958" },
   { id: "02", folder: "02-multilayer-backprop-1986" },
-  { id: "03", folder: null },
+  { id: "03", folder: "03-handwritten-digits-1998" },
+  { id: "04", folder: null },
 ];
 
 describe("forward pass matches lesson 02 mlp.py", () => {
@@ -23,16 +26,35 @@ describe("forward pass matches lesson 02 mlp.py", () => {
   }
 });
 
+describe("forward pass matches lesson 03 network.py", () => {
+  it("matches DigitNetwork (784 -> 8 -> 10) sigmoid + softmax", () => {
+    const m = digitsFixture.mlp;
+    const wHidden = m.wHidden.flat();
+    const wOut = m.wOut.flat();
+    const got = forwardMlp(digitsFixture.x, wHidden, m.bHidden, wOut, m.bOut, m.bHidden.length);
+    got.hidden.forEach((h, j) => expect(h).toBeCloseTo(m.hidden[j], 12));
+    got.probs.forEach((p, d) => expect(p).toBeCloseTo(m.probs[d], 12));
+  });
+
+  it("matches LinearClassifier (784 -> 10) softmax", () => {
+    const lin = digitsFixture.linear;
+    const got = forwardLinear(digitsFixture.x, lin.W.flat(), lin.b);
+    got.probs.forEach((p, d) => expect(p).toBeCloseTo(lin.probs[d], 12));
+  });
+});
+
 describe("link rewriting", () => {
   const howItWorks02 = docDir("02-multilayer-backprop-1986", "docs/HOW_IT_WORKS.md");
+  const howItWorks03 = docDir("03-handwritten-digits-1998", "docs/HOW_IT_WORKS.md");
 
   it("joins and normalises paths", () => {
     expect(joinPath("a/b", "../c")).toBe("a/c");
     expect(joinPath("a", "../../x")).toBeNull();
   });
 
-  it("maps code files to the code viewer", () => {
+  it("maps code and text files to the code viewer", () => {
     expect(resolveLink("../mlp.py", howItWorks02, modules)).toEqual({ kind: "route", to: "/m/02/code/mlp.py" });
+    expect(resolveLink("../my_digit.txt", howItWorks03, modules)).toEqual({ kind: "route", to: "/m/03/code/my_digit.txt" });
   });
 
   it("maps images to the files API", () => {

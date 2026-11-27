@@ -576,7 +576,7 @@ Reading a handwritten digit is this same problem with more inputs:
 | Outputs | 1 (yes/no) | 10 (one per digit 0–9) |
 | Algorithm | backpropagation | **the same backpropagation** |
 
-See the [learning plan](../../LEARNING_PLAN.md) for what comes next.
+Continue to [lesson 03: Handwritten digit recognition](../../03-handwritten-digits-1998/docs/HOW_IT_WORKS.md), or see the [learning plan](../../LEARNING_PLAN.md).
 
 ---
 
