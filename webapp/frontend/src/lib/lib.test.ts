@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import digitsFixture from "./__fixtures__/digits_forward.json";
 import fixture from "./__fixtures__/mlp_forward.json";
+import softmaxFixture from "./__fixtures__/softmax_forward.json";
 import { forwardLinear, forwardMlp } from "./digits";
 import { docDir, joinPath, resolveLink, slugify } from "./links";
 import { forward, unflatten } from "./mlp";
+import { forwardSoftmax, unflattenSoftmax } from "./softmax";
 
 const modules = [
   { id: "01", folder: "01-perceptron-1958" },
   { id: "02", folder: "02-multilayer-backprop-1986" },
-  { id: "03", folder: "03-handwritten-digits-1998" },
-  { id: "04", folder: null },
+  { id: "03", folder: "03-multiclass-softmax-1989" },
+  { id: "04", folder: "04-handwritten-digits-1998" },
+  { id: "05", folder: null },
 ];
 
 describe("forward pass matches lesson 02 mlp.py", () => {
@@ -26,7 +29,26 @@ describe("forward pass matches lesson 02 mlp.py", () => {
   }
 });
 
-describe("forward pass matches lesson 03 network.py", () => {
+describe("forward pass matches lesson 03 softmax_mlp.py", () => {
+  for (const c of softmaxFixture as {
+    hidden: number;
+    lossMode: "cross_entropy" | "mse";
+    flat: number[];
+    points: { x: [number, number]; hidden: number[]; zOut: number[]; probs: number[] }[];
+  }[]) {
+    it(`hidden=${c.hidden}, lossMode=${c.lossMode}`, () => {
+      const net = unflattenSoftmax(c.flat, c.hidden, 3);
+      for (const p of c.points) {
+        const got = forwardSoftmax(net, p.x, c.lossMode);
+        got.hidden.forEach((h, j) => expect(h).toBeCloseTo(p.hidden[j], 12));
+        got.zOut.forEach((z, k) => expect(z).toBeCloseTo(p.zOut[k], 12));
+        got.probs.forEach((pr, k) => expect(pr).toBeCloseTo(p.probs[k], 12));
+      }
+    });
+  }
+});
+
+describe("forward pass matches lesson 04 network.py", () => {
   it("matches DigitNetwork (784 -> 8 -> 10) sigmoid + softmax", () => {
     const m = digitsFixture.mlp;
     const wHidden = m.wHidden.flat();
@@ -45,7 +67,8 @@ describe("forward pass matches lesson 03 network.py", () => {
 
 describe("link rewriting", () => {
   const howItWorks02 = docDir("02-multilayer-backprop-1986", "docs/HOW_IT_WORKS.md");
-  const howItWorks03 = docDir("03-handwritten-digits-1998", "docs/HOW_IT_WORKS.md");
+  const howItWorks03 = docDir("03-multiclass-softmax-1989", "docs/HOW_IT_WORKS.md");
+  const howItWorks04 = docDir("04-handwritten-digits-1998", "docs/HOW_IT_WORKS.md");
 
   it("joins and normalises paths", () => {
     expect(joinPath("a/b", "../c")).toBe("a/c");
@@ -54,7 +77,8 @@ describe("link rewriting", () => {
 
   it("maps code and text files to the code viewer", () => {
     expect(resolveLink("../mlp.py", howItWorks02, modules)).toEqual({ kind: "route", to: "/m/02/code/mlp.py" });
-    expect(resolveLink("../my_digit.txt", howItWorks03, modules)).toEqual({ kind: "route", to: "/m/03/code/my_digit.txt" });
+    expect(resolveLink("../softmax_mlp.py", howItWorks03, modules)).toEqual({ kind: "route", to: "/m/03/code/softmax_mlp.py" });
+    expect(resolveLink("../my_digit.txt", howItWorks04, modules)).toEqual({ kind: "route", to: "/m/04/code/my_digit.txt" });
   });
 
   it("maps images to the files API", () => {
@@ -62,12 +86,20 @@ describe("link rewriting", () => {
       kind: "asset",
       url: "/api/modules/02/files/docs/images/circle_all_lines.svg",
     });
+    expect(resolveLink("images/iris_territories.svg", howItWorks03, modules)).toEqual({
+      kind: "asset",
+      url: "/api/modules/03/files/docs/images/iris_territories.svg",
+    });
   });
 
   it("maps docs of other lessons to tabs, keeping anchors", () => {
     expect(resolveLink("../../01-perceptron-1958/docs/HOW_IT_WORKS.md#3-x", howItWorks02, modules)).toEqual({
       kind: "route",
       to: "/m/01/how-it-works#3-x",
+    });
+    expect(resolveLink("../../03-multiclass-softmax-1989/docs/HOW_IT_WORKS.md", howItWorks04, modules)).toEqual({
+      kind: "route",
+      to: "/m/03/how-it-works",
     });
     expect(resolveLink("HISTORY.md", howItWorks02, modules)).toEqual({ kind: "route", to: "/m/02/history" });
   });
@@ -92,9 +124,9 @@ describe("link rewriting", () => {
 
 describe("slugify", () => {
   it("matches GitHub heading anchors", () => {
-    expect(slugify("Lesson 03: Handwritten digit recognition (1989–1998)")).toBe(
-      "lesson-03-handwritten-digit-recognition-19891998",
+    expect(slugify("Lesson 04: Handwritten digit recognition (1989–1998)")).toBe(
+      "lesson-04-handwritten-digit-recognition-19891998",
     );
-    expect(slugify("05a: Recurrent networks (1990–1997)")).toBe("05a-recurrent-networks-19901997");
+    expect(slugify("06a: Recurrent networks (1990–1997)")).toBe("06a-recurrent-networks-19901997");
   });
 });

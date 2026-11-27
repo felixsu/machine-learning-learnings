@@ -10,7 +10,7 @@ services:
     volumes:
       # The repository is the content: lesson docs, data and code, read-only.
       - ./:/content:ro
-      # Persistent cache for background training traces and downloaded datasets (lesson 03+).
+      # Persistent cache for background training traces and downloaded datasets (lesson 04+).
       - demo-cache:/cache
     restart: unless-stopped
 

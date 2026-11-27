@@ -2,9 +2,11 @@
 
 This guide explains everything in [`mnist_loader.py`](../mnist_loader.py) and
 [`network.py`](../network.py). It builds directly on
-[Lesson 02](../../02-multilayer-backprop-1986/docs/HOW_IT_WORKS.md): same
-forward pass, same backpropagation, scaled up from **2 inputs and 1 output** to
-**784 pixel inputs and 10 digit outputs**.
+[Lesson 03](../../03-multiclass-softmax-1989/docs/HOW_IT_WORKS.md): the **exact
+same** softmax probabilities, `prob − target` cross-entropy blame, `1/√n`
+weight scaling, and NumPy mini-batch matrices you used on 3 Iris species and
+`3 × 5` grids — now scaled up to **784 pixel inputs and 10 digit outputs** on
+60,000 real handwriting images.
 
 ---
 
@@ -26,7 +28,7 @@ For example, training image `#45002` (a handwritten `1`, shown by
 `python3 train_digits.py --trace`) is 90% blank zeros (`708` zeros and `76`
 non-zero ink pixels) running down the middle columns of the 28 × 28 grid.
 
-> **Important blind spot (fixed in Lesson 04):** unrolling 28 × 28 into a flat
+> **Important blind spot (fixed in Lesson 05):** unrolling 28 × 28 into a flat
 > list of 784 numbers throws away which pixels sit next to which! As far as this
 > network knows, pixel `#0` (top-left) and pixel `#28` (one row below it) are no
 > more related than pixel `#0` and pixel `#783` (bottom-right). It has to
@@ -143,7 +145,7 @@ When you pair **softmax** with **cross-entropy** and work through the calculus,
 the exponential and logarithm slopes **cancel each other out completely**:
 
 ```txt
-Lesson 03 (softmax + cross-entropy):   delta_out[d] = probability[d] − target[d]
+Lessons 03–04 (softmax + cross-entropy):   delta_out[d] = probability[d] − target[d]
 ```
 
 Look at the table in section 3 again:
@@ -311,7 +313,7 @@ reason we *always* hold back a test set the model never trains on.
 
 ---
 
-## 9. Why Lesson 04 is needed: the shift blind spot
+## 9. Why Lesson 05 is needed: the shift blind spot
 
 Open [`my_digit.txt`](../my_digit.txt) and run both commands:
 
@@ -329,7 +331,7 @@ Because every hidden neuron has fixed weights tied to exact pixel coordinates
 weights! MNIST hid this weakness slightly by pre-centering every digit, but real
 photos don't come pre-centered. Fixing this — by sliding small shared filters
 across the image so a stroke is recognised **wherever** it sits — is how Yann
-LeCun invented **Convolutional Neural Networks (Lesson 04)**.
+LeCun invented **Convolutional Neural Networks (Lesson 05)**.
 
 ---
 
@@ -381,4 +383,4 @@ LeCun invented **Convolutional Neural Networks (Lesson 04)**.
    hidden activations in `--trace` (`0.0000` and `1.0000`!) and see how much
    slower epoch 1 learns before changing it back.
 
-Continue to Lesson 04 in the [learning plan](../../LEARNING_PLAN.md).
+Continue to Lesson 05 in the [learning plan](../../LEARNING_PLAN.md).

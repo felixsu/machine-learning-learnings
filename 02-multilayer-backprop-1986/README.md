@@ -110,4 +110,4 @@ update:    w_out[j]    −= lr × delta_out  × h[j]
 
 ## Next lesson
 
-[03: Handwritten digit recognition (1989–1998)](../03-handwritten-digits-1998/README.md): real 28 × 28 images, 10 outputs with softmax, and 60,000 examples.
+[03: Multi-class networks, softmax & mini-batches (1987–1990)](../03-multiclass-softmax-1989/README.md): all three Iris species at once, softmax probabilities, cross-entropy blame, mini-batches, and rewriting loops as fast matrices.

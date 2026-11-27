@@ -93,7 +93,9 @@ if wrong:    w_i += learning_rate * (target - prediction) * x_i
 The Iris data comes from R. A. Fisher, *"The use of multiple measurements in
 taxonomic problems"* (1936). The measurements were collected by Edgar Anderson.
 Only the first two species (setosa and versicolor, 50 flowers each) are
-included here. Columns are in centimetres.
+included here — the third species (*virginica*) returns in
+[Lesson 03](../03-multiclass-softmax-1989/README.md) once networks learn to
+choose among multiple classes. Columns are in centimetres.
 
 ## Next lesson
 

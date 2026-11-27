@@ -1,6 +1,6 @@
-"""Training trace builder for Lesson 03 (Handwritten digit recognition).
+"""Training trace builder for Lesson 04 (Handwritten digit recognition).
 
-Imports and runs `03-handwritten-digits-1998/network.py` and `mnist_loader.py`
+Imports and runs `04-handwritten-digits-1998/network.py` and `mnist_loader.py`
 directly via `lesson_loader.load` so every loss, accuracy, confusion matrix and
 worked-step number matches the CLI scripts and docs.
 
@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field, model_validator
 from ..jobs import cache_root
 from ..lesson_loader import lesson_path, load
 
-FOLDER = "03-handwritten-digits-1998"
+FOLDER = "04-handwritten-digits-1998"
 MAX_IMAGE_UPDATES = 1_800_000  # e.g. 30 epochs × 60,000 training images
 
 

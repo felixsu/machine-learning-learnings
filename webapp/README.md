@@ -32,7 +32,8 @@ rebuild. Changes to the web app's own code need `--build`.
 ## What the demos show
 
 The demos run the **lessons' own Python code** (`01-perceptron-1958/perceptron.py`,
-`02-multilayer-backprop-1986/mlp.py`, `03-handwritten-digits-1998/network.py`),
+`02-multilayer-backprop-1986/mlp.py`, `03-multiclass-softmax-1989/softmax_mlp.py`,
+`04-handwritten-digits-1998/network.py`),
 so every number matches the docs and the command-line scripts.
 
 - **Playback:** play, pause, step forward or back one iteration or one epoch,
@@ -83,7 +84,7 @@ flowchart LR
 | `GET /api/plan` | `LEARNING_PLAN.md` |
 | `POST /api/modules/{id}/demo/trace` | a training trace for the given parameters (`{}` = the lesson's defaults) |
 | `POST /api/modules/02/demo/step` | every number of one learning step: `{"params": {...}, "i": 1}` |
-| `POST /api/modules/{id}/demo/jobs` | start (or load from `/cache` volume) a background training job for Lesson 03+ |
+| `POST /api/modules/{id}/demo/jobs` | start (or load from `/cache` volume) a background training job for Lesson 04+ |
 | `GET /api/modules/{id}/demo/jobs/{jobId}` | live progress (`epoch`, `batch`, `progress`, `message`) |
 | `GET /api/modules/{id}/demo/jobs/{jobId}/result` | the completed compressed trace from `/cache` |
 

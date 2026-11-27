@@ -24,7 +24,17 @@
     },
     {
       "id": "03",
-      "folder": "03-handwritten-digits-1998",
+      "folder": "03-multiclass-softmax-1989",
+      "title": "Multi-class networks, softmax & mini-batches",
+      "year": "1987–1990",
+      "status": "done",
+      "demo": "softmax",
+      "summary": "All three Iris species at once: softmax probabilities, cross-entropy blame, mini-batches, matrices, and unrolling tiny grids.",
+      "planSection": null
+    },
+    {
+      "id": "04",
+      "folder": "04-handwritten-digits-1998",
       "title": "Handwritten digit recognition",
       "year": "1989–1998",
       "status": "done",
@@ -33,44 +43,44 @@
       "planSection": null
     },
     {
-      "id": "04",
+      "id": "05",
       "folder": null,
       "title": "Convolutional neural networks",
       "year": "1989–1998",
       "status": "planned",
       "demo": null,
       "summary": "Small filters that scan the image, so the network sees strokes and shapes instead of single pixels.",
-      "planSection": "Lesson 04: Convolutional neural networks (1989–1998)"
+      "planSection": "Lesson 05: Convolutional neural networks (1989–1998)"
     },
     {
-      "id": "05a",
+      "id": "06a",
       "folder": null,
       "title": "Recurrent networks",
       "year": "1990–1997",
       "status": "planned",
       "demo": null,
       "summary": "Networks with memory read text one character at a time (RNN and LSTM).",
-      "planSection": "05a: Recurrent networks (1990–1997)"
+      "planSection": "06a: Recurrent networks (1990–1997)"
     },
     {
-      "id": "05b",
+      "id": "06b",
       "folder": null,
       "title": "Word embeddings",
       "year": "2013",
       "status": "planned",
       "demo": null,
       "summary": "Words become vectors, so similar words sit close together (word2vec).",
-      "planSection": "05b: Word embeddings (2013)"
+      "planSection": "06b: Word embeddings (2013)"
     },
     {
-      "id": "05c",
+      "id": "06c",
       "folder": null,
       "title": "Attention & the Transformer",
       "year": "2017",
       "status": "planned",
       "demo": null,
       "summary": "Every token looks at every other token: the architecture behind ChatGPT and Claude.",
-      "planSection": "05c: Attention and the Transformer (2017)"
+      "planSection": "06c: Attention and the Transformer (2017)"
     }
   ]
 }

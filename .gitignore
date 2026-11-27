@@ -6,7 +6,7 @@ __pycache__/
 # macOS
 .DS_Store
 
-# Large downloaded datasets and model checkpoints (lesson 03+ generate these via scripts)
+# Large downloaded datasets and model checkpoints (lesson 04+ generate these via scripts)
 *.gz
 *-ubyte
 *.npz

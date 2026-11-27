@@ -121,7 +121,99 @@ export interface MlpStepDetail {
   outAfter: number;
 }
 
-// ---- background jobs + lesson 03 -------------------------------------------
+// ---- lesson 03 (multi-class softmax & mini-batches) ------------------------
+export interface SoftmaxTrace {
+  kind: "softmax";
+  params: {
+    dataset: "iris" | "zones";
+    loss_mode: "cross_entropy" | "mse";
+    init_mode: "scaled" | "wide";
+    hidden: number;
+    batch_size: 1 | 4 | 16 | 120;
+    lr: number;
+    epochs: number;
+    seed: number;
+  };
+  inputNames: [string, string];
+  classNames: string[];
+  view: View;
+  guideRadii: number[];
+  points: Point[];
+  trainSize: number;
+  testSize: number;
+  hidden: number;
+  batchesPerEpoch: number;
+  totalUpdates: number;
+  paramNames: string[];
+  initial: number[];
+  initialStats: {
+    loss: number;
+    trainAccuracy: number;
+    testAccuracy: number;
+    confusion: number[][];
+  };
+  resolution: "step" | "epoch";
+  steps: {
+    i: number;
+    epoch: number;
+    batchIndex: number;
+    batchIds: number[];
+    batchSize: number;
+    loss: number;
+    w: number[];
+  }[];
+  epochs: {
+    epoch: number;
+    loss: number;
+    trainAccuracy: number | null;
+    testAccuracy: number | null;
+    confusion: number[][];
+    w: number[];
+  }[];
+}
+
+export interface SoftmaxWeights {
+  wHidden: number[][];
+  bHidden: number[];
+  wOut: number[][];
+  bOut: number[];
+}
+
+export interface SoftmaxStepDetail {
+  i: number;
+  epoch: number;
+  batchIndex: number;
+  batchesPerEpoch: number;
+  batchSize: number;
+  batchIds: number[];
+  k: number;
+  x: number[];
+  target: number;
+  oneHot: number[];
+  lr: number;
+  lossMode: "cross_entropy" | "mse";
+  before: SoftmaxWeights;
+  after: SoftmaxWeights;
+  hidden: number[];
+  zOut: number[];
+  probs: number[];
+  exampleLoss: number;
+  deltaOut: number[];
+  avgDeltaOut: number[];
+  deltaHidden: number[];
+  batchLossBefore: number;
+  batchLossAfter: number;
+  probsAfter: number[];
+  batchPreview: {
+    k: number;
+    x: number[];
+    target: number;
+    probs: number[];
+    deltaOut: number[];
+  }[];
+}
+
+// ---- background jobs + lesson 04 -------------------------------------------
 export interface JobStatus {
   jobId: string;
   status: "queued" | "running" | "done" | "failed";
@@ -247,6 +339,8 @@ export const api = {
   trace: <T>(id: string, params: object) => request<T>(`/api/modules/${id}/demo/trace`, post(params)),
   mlpStep: (id: string, params: object, i: number) =>
     request<MlpStepDetail>(`/api/modules/${id}/demo/step`, post({ params, i })),
+  softmaxStep: (id: string, params: object, i: number) =>
+    request<SoftmaxStepDetail>(`/api/modules/${id}/demo/step`, post({ params, i })),
   startJob: (id: string, params: object) =>
     request<JobStatus>(`/api/modules/${id}/demo/jobs`, post(params)),
   jobStatus: (id: string, jobId: string) =>

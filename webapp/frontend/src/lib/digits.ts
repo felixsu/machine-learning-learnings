@@ -1,5 +1,5 @@
-// Client-side tensor decoding, forward pass, and MNIST centring for Lesson 03.
-// Mirrors `03-handwritten-digits-1998/network.py` and `mnist_loader.py` so epoch
+// Client-side tensor decoding, forward pass, and MNIST centring for Lesson 04.
+// Mirrors `04-handwritten-digits-1998/network.py` and `mnist_loader.py` so epoch
 // scrubbing and live 28x28 digit drawing run at 60 fps in the browser.
 
 import type { DigitsLinearPacked, DigitsMlpPacked, PackedTensor } from "../api";

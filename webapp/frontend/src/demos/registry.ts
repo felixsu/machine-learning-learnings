@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import DigitsDemo from "./digits/DigitsDemo";
 import MlpDemo from "./mlp/MlpDemo";
 import PerceptronDemo from "./perceptron/PerceptronDemo";
+import SoftmaxDemo from "./softmax/SoftmaxDemo";
 
 /**
  * Demo pages by the "demo" key in curriculum.json.
@@ -11,5 +12,6 @@ import PerceptronDemo from "./perceptron/PerceptronDemo";
 export const DEMOS: Record<string, ComponentType<{ moduleId: string }>> = {
   perceptron: PerceptronDemo,
   mlp: MlpDemo,
+  softmax: SoftmaxDemo,
   digits: DigitsDemo,
 };

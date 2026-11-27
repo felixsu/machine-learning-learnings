@@ -2,8 +2,9 @@
 Handwritten Digit Recognition Network (1989-1998)
 =================================================
 
-This file is Lesson 02's `mlp.py` scaled up from toy 2-input tables to real
-28x28 handwritten digit images (MNIST). Four upgrades make that leap work:
+This file is Lesson 03's `matrix_mlp.py` (which itself vectorised Lesson 02's
+`mlp.py`) scaled up from 3 Iris species and tiny 3x5 grids to real 28x28
+handwritten digit images (MNIST). The exact same four ingredients power it:
 
   1. MATRIX FORM (vectorisation)
      Instead of Python `for` loops over 784 inputs and 100 hidden neurons,
@@ -25,7 +26,7 @@ This file is Lesson 02's `mlp.py` scaled up from toy 2-input tables to real
      sigmoid straight into its flat ends on step 1.
 
 The hidden layer still uses Lesson 02's sigmoid activation (ReLU arrives in
-Lesson 04). See docs/HOW_IT_WORKS.md for the step-by-step explanation.
+Lesson 05). See docs/HOW_IT_WORKS.md for the step-by-step explanation.
 """
 
 import numpy as np

@@ -1,24 +1,25 @@
-# 03 — Handwritten Digit Recognition (1989–1998): Real Images & MNIST
+# 04 — Handwritten Digit Recognition (1989–1998): Real Images & MNIST
 
-[Lesson 02](../02-multilayer-backprop-1986/README.md) proved that hidden layers
-and backpropagation can solve XOR and carve out curved shapes. Those were still
-**2-input toy problems** with a few hundred points. Could the same learning
-rule read **messy human handwriting** from real camera images?
+[Lesson 03](../03-multiclass-softmax-1989/README.md) upgraded backpropagation with
+**softmax**, **cross-entropy loss**, **mini-batches**, **`1/√n` weight scaling**,
+and **NumPy matrices**, finishing on a tiny `3 × 5` pixel grid. Could that
+**exact same 6-line algorithm** read **messy human handwriting** from real camera
+images?
 
 Between 1989 and 1998, **Yann LeCun** and colleagues at Bell Labs showed it
 could, reading US Postal Service zip codes and publishing **MNIST**: 70,000
 handwritten digits (`0`–`9`) that became the "hello world" of machine learning
 for two decades.
 
-This sub-project scales Lesson 02's network up to **784 pixel inputs** and
-**10 digit outputs**, rewrites the loops as fast **NumPy matrix multiplications**,
-introduces **softmax**, **cross-entropy loss** and **mini-batches**, and looks
-inside to see the stroke detectors the hidden neurons invent.
+This sub-project scales Lesson 03's matrix network up to **784 pixel inputs** and
+**10 digit outputs**, trains it on **60,000 real images**, explores **overfitting**
+and **10 × 10 confusion matrices**, and looks inside to see the stroke detectors
+the hidden neurons invent.
 
 ## Project structure
 
 ```txt
-03-handwritten-digits-1998/
+04-handwritten-digits-1998/
 ├── README.md               ← you are here
 ├── requirements.txt        ← numpy (the first lesson that needs it)
 ├── download_mnist.py       ← fetch, checksum-verify and unpack MNIST into data/
@@ -46,13 +47,13 @@ multiplications and would take hours; NumPy runs 20 passes in about 12 seconds.
 ```bash
 # From the repository root (recommended once for lessons 03+)
 python3 -m venv .venv
-.venv/bin/pip install -r 03-handwritten-digits-1998/requirements.txt
+.venv/bin/pip install -r 04-handwritten-digits-1998/requirements.txt
 ```
 
 ## Quick start
 
 ```bash
-cd 03-handwritten-digits-1998
+cd 04-handwritten-digits-1998
 
 python3 download_mnist.py          # fetch & verify 60,000 train + 10,000 test digits (~11 MB)
 python3 train_baseline.py          # no hidden layer: 92.50% test accuracy
@@ -97,17 +98,17 @@ python3 predict_my_digit.py --no-center                # see what shifting a dig
 - **`predict_my_digit.py`** reads your ASCII drawing in [`my_digit.txt`](my_digit.txt)
   (`7` at **98.92%** confidence) — and with `--no-center` reveals the plain
   network's blind spot: shift the exact same `7` up by two rows and it confidently
-  guesses `2` (**97.14%**), setting up Lesson 04's convolutional networks.
+  guesses `2` (**97.14%**), setting up Lesson 05's convolutional networks.
 
 ## Reading order
 
 1. [docs/HISTORY.md](docs/HISTORY.md): how Bell Labs read US mail in 1989 and
    why MNIST changed how machine learning research worked.
-2. [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): images as numbers, softmax,
-   cross-entropy, matrix multiplication, mini-batches, confusion matrices and
-   overfitting.
+2. [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): images as numbers, scaling
+   Lesson 03's softmax + mini-batch network to 784 inputs, stroke detectors,
+   confusion matrices and overfitting.
 3. [mnist_loader.py](mnist_loader.py) and [network.py](network.py): the code,
-   written as the direct matrix version of Lesson 02's `mlp.py`.
+   using the exact same matrix math as Lesson 03's `matrix_mlp.py`.
 4. Run the scripts above, edit [`my_digit.txt`](my_digit.txt), and try the
    exercises at the end of `HOW_IT_WORKS.md`.
 
@@ -124,5 +125,5 @@ update:    w_out    -= lr * (H.T @ delta_out)
 
 ## Next lesson
 
-Convolutional neural networks (1989–1998): small sliding filters so the network
+05 — Convolutional neural networks (1989–1998): small sliding filters so the network
 recognises strokes wherever they appear. See [LEARNING_PLAN.md](../LEARNING_PLAN.md).

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 275" role="img" aria-label="Six 3 by 5 hidden stroke detectors learned by a 117-weight softmax network">
+<style>
+  svg {
+    --surface: #fcfcfb; --canvas: #f6f5f2; --border: #d5d4ce;
+    --ink: #0b0b0b; --muted: #52514e; --pos: #2a78d6; --neg: #e34948;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    svg {
+      --surface: #1a1a19; --canvas: #121211; --border: #3a3a36;
+      --ink: #f0efec; --muted: #c3c2b7; --pos: #3987e5; --neg: #e66767;
+    }
+  }
+  .title { font-size: 15.5px; font-weight: 700; fill: var(--ink); }
+  .sub { font-size: 12.5px; fill: var(--muted); }
+  .ptitle { font-size: 13px; font-weight: 700; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .vsub { font-size: 11px; fill: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .bg { fill: var(--canvas); }
+  .frame { fill: none; stroke: var(--border); stroke-width: 1; }
+  .pos { fill: var(--pos); }
+  .neg { fill: var(--neg); }
+</style>
+<text class="title" x="36" y="26">Tiny 3×5 digit bridge (15 pixels → 6 hidden → 3 classes, 117 weights, 100.0% test accuracy)</text>
+<text class="sub" x="36" y="46">Blue = ink here votes FOR firing   ·   Red = ink here votes AGAINST firing   ·   Next stop: 28×28 MNIST in Lesson 04!</text>
+<text class="ptitle" x="69.0" y="64" text-anchor="middle">h1</text>
+<text class="vsub" x="69.0" y="79" text-anchor="middle">votes +1.5 for "2"</text>
+<rect class="bg" x="36" y="86" width="66" height="110"/>
+<rect class="pos" x="37" y="87" width="20" height="20" fill-opacity="0.25" rx="3"/>
+<rect class="pos" x="81" y="87" width="20" height="20" fill-opacity="0.15" rx="3"/>
+<rect class="neg" x="37" y="109" width="20" height="20" fill-opacity="0.14" rx="3"/>
+<rect class="neg" x="59" y="109" width="20" height="20" fill-opacity="0.48" rx="3"/>
+<rect class="pos" x="81" y="109" width="20" height="20" fill-opacity="0.39" rx="3"/>
+<rect class="pos" x="37" y="131" width="20" height="20" fill-opacity="0.17" rx="3"/>
+<rect class="neg" x="59" y="131" width="20" height="20" fill-opacity="0.22" rx="3"/>
+<rect class="pos" x="81" y="131" width="20" height="20" fill-opacity="0.28" rx="3"/>
+<rect class="pos" x="37" y="153" width="20" height="20" fill-opacity="0.31" rx="3"/>
+<rect class="neg" x="59" y="153" width="20" height="20" fill-opacity="0.27" rx="3"/>
+<rect class="pos" x="81" y="153" width="20" height="20" fill-opacity="0.21" rx="3"/>
+<rect class="neg" x="37" y="175" width="20" height="20" fill-opacity="0.10" rx="3"/>
+<rect class="frame" x="36" y="86" width="66" height="110"/>
+<text class="ptitle" x="169.0" y="64" text-anchor="middle">h2</text>
+<text class="vsub" x="169.0" y="79" text-anchor="middle">votes +2.6 for "1"</text>
+<rect class="bg" x="136" y="86" width="66" height="110"/>
+<rect class="neg" x="137" y="87" width="20" height="20" fill-opacity="0.13" rx="3"/>
+<rect class="pos" x="159" y="87" width="20" height="20" fill-opacity="0.14" rx="3"/>
+<rect class="neg" x="181" y="87" width="20" height="20" fill-opacity="0.20" rx="3"/>
+<rect class="pos" x="137" y="109" width="20" height="20" fill-opacity="0.80" rx="3"/>
+<rect class="pos" x="159" y="109" width="20" height="20" fill-opacity="0.18" rx="3"/>
+<rect class="neg" x="181" y="109" width="20" height="20" fill-opacity="0.27" rx="3"/>
+<rect class="neg" x="137" y="131" width="20" height="20" fill-opacity="0.36" rx="3"/>
+<rect class="neg" x="159" y="131" width="20" height="20" fill-opacity="0.47" rx="3"/>
+<rect class="neg" x="181" y="131" width="20" height="20" fill-opacity="0.10" rx="3"/>
+<rect class="neg" x="137" y="153" width="20" height="20" fill-opacity="0.34" rx="3"/>
+<rect class="pos" x="159" y="153" width="20" height="20" fill-opacity="0.35" rx="3"/>
+<rect class="pos" x="181" y="153" width="20" height="20" fill-opacity="0.51" rx="3"/>
+<rect class="pos" x="137" y="175" width="20" height="20" fill-opacity="0.20" rx="3"/>
+<rect class="pos" x="181" y="175" width="20" height="20" fill-opacity="0.13" rx="3"/>
+<rect class="frame" x="136" y="86" width="66" height="110"/>
+<text class="ptitle" x="269.0" y="64" text-anchor="middle">h3</text>
+<text class="vsub" x="269.0" y="79" text-anchor="middle">votes +1.4 for "1"</text>
+<rect class="bg" x="236" y="86" width="66" height="110"/>
+<rect class="neg" x="237" y="87" width="20" height="20" fill-opacity="0.13" rx="3"/>
+<rect class="pos" x="259" y="87" width="20" height="20" fill-opacity="0.09" rx="3"/>
+<rect class="neg" x="281" y="87" width="20" height="20" fill-opacity="0.20" rx="3"/>
+<rect class="pos" x="259" y="109" width="20" height="20" fill-opacity="0.19" rx="3"/>
+<rect class="neg" x="281" y="109" width="20" height="20" fill-opacity="0.19" rx="3"/>
+<rect class="neg" x="237" y="131" width="20" height="20" fill-opacity="0.13" rx="3"/>
+<rect class="pos" x="259" y="131" width="20" height="20" fill-opacity="0.21" rx="3"/>
+<rect class="neg" x="281" y="131" width="20" height="20" fill-opacity="0.14" rx="3"/>
+<rect class="neg" x="237" y="153" width="20" height="20" fill-opacity="0.08" rx="3"/>
+<rect class="pos" x="259" y="153" width="20" height="20" fill-opacity="0.15" rx="3"/>
+<rect class="neg" x="281" y="153" width="20" height="20" fill-opacity="0.31" rx="3"/>
+<rect class="pos" x="259" y="175" width="20" height="20" fill-opacity="0.12" rx="3"/>
+<rect class="frame" x="236" y="86" width="66" height="110"/>
+<text class="ptitle" x="369.0" y="64" text-anchor="middle">h4</text>
+<text class="vsub" x="369.0" y="79" text-anchor="middle">votes +2.5 for "2"</text>
+<rect class="bg" x="336" y="86" width="66" height="110"/>
+<rect class="pos" x="337" y="87" width="20" height="20" fill-opacity="0.13" rx="3"/>
+<rect class="pos" x="381" y="87" width="20" height="20" fill-opacity="0.28" rx="3"/>
+<rect class="neg" x="337" y="109" width="20" height="20" fill-opacity="0.40" rx="3"/>
+<rect class="neg" x="359" y="109" width="20" height="20" fill-opacity="0.35" rx="3"/>
+<rect class="pos" x="381" y="109" width="20" height="20" fill-opacity="0.41" rx="3"/>
+<rect class="pos" x="337" y="131" width="20" height="20" fill-opacity="0.25" rx="3"/>
+<rect class="pos" x="381" y="131" width="20" height="20" fill-opacity="0.16" rx="3"/>
+<rect class="pos" x="337" y="153" width="20" height="20" fill-opacity="0.27" rx="3"/>
+<rect class="neg" x="359" y="153" width="20" height="20" fill-opacity="0.42" rx="3"/>
+<rect class="frame" x="336" y="86" width="66" height="110"/>
+<text class="ptitle" x="469.0" y="64" text-anchor="middle">h5</text>
+<text class="vsub" x="469.0" y="79" text-anchor="middle">votes +1.7 for "2"</text>
+<rect class="bg" x="436" y="86" width="66" height="110"/>
+<rect class="pos" x="459" y="87" width="20" height="20" fill-opacity="0.10" rx="3"/>
+<rect class="neg" x="437" y="109" width="20" height="20" fill-opacity="0.40" rx="3"/>
+<rect class="pos" x="459" y="109" width="20" height="20" fill-opacity="0.15" rx="3"/>
+<rect class="neg" x="437" y="131" width="20" height="20" fill-opacity="0.13" rx="3"/>
+<rect class="pos" x="459" y="131" width="20" height="20" fill-opacity="0.70" rx="3"/>
+<rect class="neg" x="437" y="153" width="20" height="20" fill-opacity="0.15" rx="3"/>
+<rect class="pos" x="459" y="153" width="20" height="20" fill-opacity="0.20" rx="3"/>
+<rect class="neg" x="481" y="153" width="20" height="20" fill-opacity="0.45" rx="3"/>
+<rect class="pos" x="481" y="175" width="20" height="20" fill-opacity="0.16" rx="3"/>
+<rect class="frame" x="436" y="86" width="66" height="110"/>
+<text class="ptitle" x="569.0" y="64" text-anchor="middle">h6</text>
+<text class="vsub" x="569.0" y="79" text-anchor="middle">votes +4.1 for "0"</text>
+<rect class="bg" x="536" y="86" width="66" height="110"/>
+<rect class="pos" x="537" y="109" width="20" height="20" fill-opacity="0.95" rx="3"/>
+<rect class="pos" x="581" y="109" width="20" height="20" fill-opacity="0.11" rx="3"/>
+<rect class="neg" x="559" y="131" width="20" height="20" fill-opacity="1.00" rx="3"/>
+<rect class="neg" x="559" y="153" width="20" height="20" fill-opacity="0.18" rx="3"/>
+<rect class="pos" x="581" y="153" width="20" height="20" fill-opacity="0.79" rx="3"/>
+<rect class="neg" x="537" y="175" width="20" height="20" fill-opacity="0.13" rx="3"/>
+<rect class="neg" x="559" y="175" width="20" height="20" fill-opacity="0.21" rx="3"/>
+<rect class="neg" x="581" y="175" width="20" height="20" fill-opacity="0.09" rx="3"/>
+<rect class="frame" x="536" y="86" width="66" height="110"/>
+</svg>

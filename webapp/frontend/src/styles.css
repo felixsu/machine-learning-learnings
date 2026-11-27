@@ -331,7 +331,9 @@ progress.job-progress::-moz-progress-bar {
 .cm-table th.corner { font: 600 11px var(--sans); white-space: nowrap; }
 .cm-table tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--surface-2); }
 .cm-table td { padding: 0; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); text-align: center; }
-.cm-table td.zero .cm-cell-btn { color: var(--text-muted); }
+.cm-table td.zero .cm-cell-btn, .cm-table td.zero { color: var(--text-muted); }
+.cm-table td.cm-diag { background: color-mix(in oklab, var(--good) 14%, var(--surface-1)); color: var(--text-primary); }
+.cm-table td.cm-err { background: color-mix(in oklab, var(--bad) 14%, var(--surface-1)); color: var(--bad); }
 .cm-table td.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cm-cell-btn {
   display: block; width: 100%; padding: 5px 3px; border: 0; background: transparent;

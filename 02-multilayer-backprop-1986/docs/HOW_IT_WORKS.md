@@ -567,16 +567,17 @@ behind section 9's table (h1 = "x2 AND NOT x1", h2 = "x1 AND NOT x2"):
 
 ## 12. Why this matters for the next lessons
 
-Reading a handwritten digit is this same problem with more inputs:
+So far our network answers a single yes/no question (`0` or `1`) one example at
+a time in plain Python loops. Scaling up to real images takes two gentle steps:
 
-| | This lesson | Lesson 03 (handwritten digits) |
-|---|---|---|
-| Inputs | 2 numbers (x1, x2) | 784 numbers (28 × 28 pixel brightness) |
-| Hidden neurons | 2 to 6 | about 100 |
-| Outputs | 1 (yes/no) | 10 (one per digit 0–9) |
-| Algorithm | backpropagation | **the same backpropagation** |
+| | This lesson (02) | Lesson 03 (Softmax & mini-batches) | Lesson 04 (Handwritten digits) |
+|---|---|---|---|
+| Inputs | 2 numbers (x1, x2) | 2–4 flower traits, then 15-pixel grids | 784 numbers (28 × 28 pixel brightness) |
+| Hidden neurons | 2 to 6 | 6 | 100 |
+| Outputs | 1 (yes/no sigmoid) | 3 (softmax probabilities) | 10 (digits 0–9 via softmax) |
+| Algorithm | backprop (1 example, loops) | **same backprop** + cross-entropy, mini-batches & matrices | **exact same matrix backprop** at 60,000-image scale |
 
-Continue to [lesson 03: Handwritten digit recognition](../../03-handwritten-digits-1998/docs/HOW_IT_WORKS.md), or see the [learning plan](../../LEARNING_PLAN.md).
+Continue to [lesson 03: Multi-class networks, softmax & mini-batches](../../03-multiclass-softmax-1989/docs/HOW_IT_WORKS.md), or see the [learning plan](../../LEARNING_PLAN.md).
 
 ---
 
@@ -622,4 +623,4 @@ Continue to [lesson 03: Handwritten digit recognition](../../03-handwritten-digi
    when `w3·(x² + y²) + b > 0`, ignoring the small x and y weights.)
 8. Challenge: in `mlp.py`, change `NeuralNetwork` so it has **two** outputs
    (e.g. "inside" and "outside"). This is the first step towards lesson 03's
-   10 outputs.
+   multi-class softmax outputs (and lesson 04's 10 digit outputs).

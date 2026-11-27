@@ -591,7 +591,7 @@ function DigitsView({ trace, cached }: { trace: DigitsTrace; cached: boolean }) 
 
         <Panel
           title="5 · Mini-batch #1, with real numbers"
-          hint="Computed by Lesson 03's own network.py (matches `python3 train_digits.py --trace`)."
+          hint="Computed by Lesson 04's own network.py (matches `python3 train_digits.py --trace`)."
         >
           <WorkedStepPanel ws={trace.workedStep} dark={dark} />
         </Panel>

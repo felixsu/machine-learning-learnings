@@ -19,12 +19,12 @@ def trace(module_id, **params):
 
 def test_lists_all_modules_from_curriculum():
     modules = client.get("/api/modules").json()["modules"]
-    assert [m["id"] for m in modules] == ["01", "02", "03", "04", "05a", "05b", "05c"]
-    assert [m["status"] for m in modules[:3]] == ["done", "done", "done"]
-    assert modules[3]["status"] == "planned"
+    assert [m["id"] for m in modules] == ["01", "02", "03", "04", "05", "06a", "06b", "06c"]
+    assert [m["status"] for m in modules[:4]] == ["done", "done", "done", "done"]
+    assert modules[4]["status"] == "planned"
 
 
-@pytest.mark.parametrize("module_id", ["01", "02", "03"])
+@pytest.mark.parametrize("module_id", ["01", "02", "03", "04"])
 @pytest.mark.parametrize("name", ["README", "HISTORY", "HOW_IT_WORKS"])
 def test_serves_lesson_markdown(module_id, name):
     response = client.get(f"/api/modules/{module_id}/docs/{name}")
@@ -35,8 +35,13 @@ def test_serves_lesson_markdown(module_id, name):
 
 @pytest.mark.parametrize("url", [
     "/api/modules/02/files/docs/images/circle_all_lines.svg",
-    "/api/modules/03/files/docs/images/confusion_matrix.svg",
-    "/api/modules/03/files/docs/images/hidden_strokes.svg",
+    "/api/modules/03/files/docs/images/iris_territories.svg",
+    "/api/modules/03/files/docs/images/softmax_vs_mse.svg",
+    "/api/modules/03/files/docs/images/zones_territories.svg",
+    "/api/modules/03/files/docs/images/weight_scaling.svg",
+    "/api/modules/03/files/docs/images/tiny_grid_strokes.svg",
+    "/api/modules/04/files/docs/images/confusion_matrix.svg",
+    "/api/modules/04/files/docs/images/hidden_strokes.svg",
 ])
 def test_serves_doc_images_as_svg(url):
     response = client.get(url)
@@ -44,8 +49,8 @@ def test_serves_doc_images_as_svg(url):
     assert response.headers["content-type"].startswith("image/svg+xml")
 
 
-def test_serves_lesson_03_text_canvas():
-    response = client.get("/api/modules/03/files/my_digit.txt")
+def test_serves_lesson_04_text_canvas():
+    response = client.get("/api/modules/04/files/my_digit.txt")
     assert response.status_code == 200
     assert "predict_my_digit.py" in response.text
 
@@ -54,6 +59,7 @@ def test_serves_learning_plan():
     assert "Learning Plan" in client.get("/api/plan").json()["markdown"]
 
 
+@pytest.mark.parametrize("module_id", ["03", "04"])
 @pytest.mark.parametrize("path", [
     "../LEARNING_PLAN.md",
     "docs/../../curriculum.json",
@@ -64,14 +70,14 @@ def test_serves_learning_plan():
     "data/train-images-idx3-ubyte",
     "data/train-images-idx3-ubyte.gz",
 ])
-def test_file_endpoint_stays_inside_the_lesson_folder_and_allowlist(path):
-    assert client.get(f"/api/modules/03/files/{path}").status_code == 404
+def test_file_endpoint_stays_inside_the_lesson_folder_and_allowlist(module_id, path):
+    assert client.get(f"/api/modules/{module_id}/files/{path}").status_code == 404
 
 
 def test_planned_module_has_no_docs_or_demo():
-    assert client.get("/api/modules/04/docs/HISTORY").status_code == 404
-    assert client.post("/api/modules/04/demo/trace", json={}).status_code == 404
-    assert client.post("/api/modules/04/demo/jobs", json={}).status_code == 404
+    assert client.get("/api/modules/05/docs/HISTORY").status_code == 404
+    assert client.post("/api/modules/05/demo/trace", json={}).status_code == 404
+    assert client.post("/api/modules/05/demo/jobs", json={}).status_code == 404
 
 
 # ------------------------------------------------------------- lesson 01 ---
@@ -165,6 +171,67 @@ def test_rejects_bad_or_too_heavy_params(body, status):
 
 # ------------------------------------------------------------- lesson 03 ---
 
+def test_softmax_iris_trace_and_worked_step_match_docs():
+    t = trace("03", dataset="iris")
+    assert t["kind"] == "softmax"
+    assert t["resolution"] == "step"
+    assert t["batchesPerEpoch"] == 8 and t["totalUpdates"] == 3200
+    assert len(t["steps"]) == 3200 and len(t["epochs"]) == 400
+    assert len(t["paramNames"]) == len(t["initial"]) == 39
+    assert round(t["epochs"][0]["loss"], 4) == 1.1858
+    assert round(t["epochs"][-1]["loss"], 4) == 0.1432
+    assert round(t["epochs"][-1]["trainAccuracy"], 4) == round(116 / 120, 4)
+    assert round(t["epochs"][-1]["testAccuracy"], 4) == round(28 / 30, 4)
+    assert t["epochs"][-1]["confusion"] == [[11, 0, 0], [0, 10, 1], [0, 1, 7]]
+
+    # Worked step #1 matches `python3 train_iris.py --trace`
+    d = client.post("/api/modules/03/demo/step", json={"params": {"dataset": "iris"}, "i": 1}).json()
+    assert d["x"] == [1.5, 0.3] and d["target"] == 0
+    assert [round(v, 4) for v in d["zOut"]] == [0.5392, 0.2975, 0.2141]
+    assert [round(v, 4) for v in d["probs"]] == [0.3987, 0.3132, 0.2881]
+    assert round(d["exampleLoss"], 4) == 0.9194
+    assert [round(v, 4) for v in d["deltaOut"]] == [-0.6013, 0.3132, 0.2881]
+    assert [round(v, 4) for v in d["avgDeltaOut"]] == [0.3431, -0.0873, -0.2558]
+    assert round(d["batchLossBefore"], 4) == 1.3171
+    assert round(d["batchLossAfter"], 4) == 1.2416
+    assert round(d["probsAfter"][0], 4) == 0.3605
+
+
+@pytest.mark.parametrize("i", [1, 2, 8, 250, 3200])
+def test_softmax_step_detail_agrees_with_trace(i):
+    t = trace("03", dataset="iris")
+    d = client.post("/api/modules/03/demo/step", json={"params": {"dataset": "iris"}, "i": i}).json()
+    a = d["after"]
+    flat = []
+    for w, b in zip(a["wHidden"], a["bHidden"]):
+        flat += [*w, b]
+    for w, b in zip(a["wOut"], a["bOut"]):
+        flat += [*w, b]
+    assert [round(v, 6) for v in flat] == t["steps"][i - 1]["w"]
+    assert (d["epoch"], d["batchIndex"]) == (t["steps"][i - 1]["epoch"], t["steps"][i - 1]["batchIndex"])
+
+
+def test_softmax_zones_linear_vs_hidden_layer():
+    lin = trace("03", dataset="zones", hidden=0, epochs=200)
+    mlp_res = trace("03", dataset="zones", hidden=8, epochs=600)
+    assert len(lin["paramNames"]) == 9
+    assert lin["epochs"][-1]["testAccuracy"] < 0.50
+    assert round(mlp_res["epochs"][-1]["testAccuracy"], 4) == round(44 / 48, 4)
+
+
+@pytest.mark.parametrize("body, status", [
+    ({"dataset": "iris", "batch_size": 7}, 422),
+    ({"dataset": "iris", "loss_mode": "hinge"}, 422),
+    ({"dataset": "iris", "hidden": 99}, 422),
+    ({"dataset": "zones", "epochs": 2000}, 422),
+    ({"dataset": "zones", "epochs": 1500, "lr": 0.5}, 400),
+])
+def test_softmax_validates_params(body, status):
+    assert client.post("/api/modules/03/demo/trace", json=body).status_code == status
+
+
+# ------------------------------------------------------------- lesson 04 ---
+
 def _run_job_to_completion(module_id: str, **params) -> tuple[dict, dict]:
     start = client.post(f"/api/modules/{module_id}/demo/jobs", json=params)
     assert start.status_code == 200, start.text
@@ -189,7 +256,7 @@ def test_digits_worked_step_and_background_job_cache(tmp_path, monkeypatch):
     monkeypatch.setenv("CACHE_DIR", str(tmp_path))
 
     # Train 1 epoch on full 60,000 MNIST so workedStep + epoch 1 match HOW_IT_WORKS.md
-    job1, data = _run_job_to_completion("03", model="mlp", hidden=100, lr=0.5, epochs=1, batch_size=64, train_size=60000, seed=1)
+    job1, data = _run_job_to_completion("04", model="mlp", hidden=100, lr=0.5, epochs=1, batch_size=64, train_size=60000, seed=1)
     assert job1["cached"] is False
     assert data["kind"] == "digits"
     assert data["parameterCount"] == 79510
@@ -217,8 +284,8 @@ def test_digits_worked_step_and_background_job_cache(tmp_path, monkeypatch):
 
     # Second submission with identical params must return immediately from persistent cache
     repeat = client.post(
-        "/api/modules/03/demo/jobs",
-        json={"model": "mlp", "hidden": 100, "lr": 0.5, "epochs": 1, "batch_size": 64, "train_size": 60000, "seed": 1},
+        "/api/modules/04/demo/jobs",
+        json={"model": "mlp", "hidden": 100, "lr": 0.5, "epochs": 1, "batch_size": 64, "train_size=60000" if False else "train_size": 60000, "seed": 1},
     ).json()
     assert repeat["status"] == "done" and repeat["cached"] is True
     assert repeat["jobId"] == job1["jobId"]
@@ -226,7 +293,7 @@ def test_digits_worked_step_and_background_job_cache(tmp_path, monkeypatch):
 
 def test_digits_linear_baseline_matches_docs(tmp_path, monkeypatch):
     monkeypatch.setenv("CACHE_DIR", str(tmp_path))
-    _, data = _run_job_to_completion("03", model="linear", lr=0.5, epochs=15, batch_size=64, train_size=60000, seed=1)
+    _, data = _run_job_to_completion("04", model="linear", lr=0.5, epochs=15, batch_size=64, train_size=60000, seed=1)
     assert data["parameterCount"] == 7850
     s0 = data["snapshots"][0]
     s15 = data["snapshots"][-1]
@@ -242,8 +309,8 @@ def test_digits_linear_baseline_matches_docs(tmp_path, monkeypatch):
     "0000000000000000",
 ])
 def test_digits_job_id_rejects_traversal_and_missing(bad_job_id):
-    assert client.get(f"/api/modules/03/demo/jobs/{bad_job_id}").status_code == 404
-    assert client.get(f"/api/modules/03/demo/jobs/{bad_job_id}/result").status_code == 404
+    assert client.get(f"/api/modules/04/demo/jobs/{bad_job_id}").status_code == 404
+    assert client.get(f"/api/modules/04/demo/jobs/{bad_job_id}/result").status_code == 404
 
 
 @pytest.mark.parametrize("body, status", [
@@ -253,4 +320,4 @@ def test_digits_job_id_rejects_traversal_and_missing(bad_job_id):
     ({"epochs": 40, "train_size": 60000}, 400),
 ])
 def test_digits_rejects_invalid_or_excessive_params(body, status):
-    assert client.post("/api/modules/03/demo/jobs", json=body).status_code == status
+    assert client.post("/api/modules/04/demo/jobs", json=body).status_code == status

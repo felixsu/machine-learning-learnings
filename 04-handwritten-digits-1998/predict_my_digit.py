@@ -66,7 +66,7 @@ def main():
     parser.add_argument("--file", default=os.path.join(HERE, "my_digit.txt"),
                         help="path to 28x28 ASCII digit file")
     parser.add_argument("--no-center", action="store_true",
-                        help="feed raw pixels without centring (shows why CNNs are needed in Lesson 04!)")
+                        help="feed raw pixels without centring (shows why CNNs are needed in Lesson 05!)")
     args = parser.parse_args()
 
     raw_pixels = load_ascii_digit(args.file)

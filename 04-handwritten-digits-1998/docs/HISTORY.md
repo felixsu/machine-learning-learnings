@@ -1,8 +1,10 @@
 # From Zip Codes to "Hello, World": MNIST (1989–1998)
 
 [Lesson 02](../../02-multilayer-backprop-1986/docs/HISTORY.md) brought neural
-networks back to life in 1986. Backpropagation could train hidden layers on XOR,
-pronunciation tables, and small toy patterns.
+networks back to life in 1986, and
+[Lesson 03](../../03-multiclass-softmax-1989/docs/HISTORY.md) added softmax
+probabilities, cross-entropy loss and mini-batches so multi-class networks could
+train reliably.
 
 Sceptics asked a fair question: **does any of this work on messy, real-world
 data at industrial scale?**
@@ -109,7 +111,7 @@ yourself:
 - **Multi-layer network (100 hidden neurons):** **97.87%** (`213` errors)
 
 And at the end you will see the exact weakness (`predict_my_digit.py --no-center`)
-that pushed LeCun to invent **Convolutional Neural Networks** in [Lesson 04](../../LEARNING_PLAN.md).
+that pushed LeCun to invent **Convolutional Neural Networks** in [Lesson 05](../../LEARNING_PLAN.md).
 
 ---
 

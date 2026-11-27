@@ -20,14 +20,14 @@ from fastapi.responses import FileResponse, Response
 from pydantic import ValidationError
 
 from . import content
-from .demos import digits, mlp, perceptron
+from .demos import digits, mlp, perceptron, softmax
 from .jobs import JobFailed, JobNotFound, JobNotReady, jobs
 
 app = FastAPI(title="ML history learning modules")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # demo key (curriculum.json "demo" field) -> module with Params, trace() and optionally step_detail()
-DEMOS = {"perceptron": perceptron, "mlp": mlp, "digits": digits}
+DEMOS = {"perceptron": perceptron, "mlp": mlp, "softmax": softmax, "digits": digits}
 
 
 @app.middleware("http")
@@ -133,7 +133,7 @@ def demo_step(module_id: str, body: dict = Body(default_factory=dict)):
 
 
 # ---------------------------------------------------------------------- #
-# Background training jobs + persistent volume cache (Lesson 03+)
+# Background training jobs + persistent volume cache (Lesson 04+)
 # ---------------------------------------------------------------------- #
 @app.post("/api/modules/{module_id}/demo/jobs")
 def start_demo_job(module_id: str, body: dict = Body(default_factory=dict)):

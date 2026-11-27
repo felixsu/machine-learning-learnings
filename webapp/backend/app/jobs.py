@@ -1,7 +1,7 @@
-"""Background training jobs and persistent volume cache for Lesson 03+ demos.
+"""Background training jobs and persistent volume cache for Lesson 04+ demos.
 
-Lessons 01 and 02 train in milliseconds, so their traces are computed inline.
-From Lesson 03 onwards (60,000 MNIST images, CNNs, RNNs, Transformers), a run
+Lessons 01–03 train in milliseconds, so their traces are computed inline.
+From Lesson 04 onwards (60,000 MNIST images, CNNs, RNNs, Transformers), a run
 can take several seconds. This module provides:
 
   1. A bounded worker pool so training runs in the background while the UI
