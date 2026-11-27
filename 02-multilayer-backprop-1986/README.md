@@ -22,13 +22,15 @@ themselves.
 ├── hand_built_xor.py       ← step 1: XOR from 3 neurons with hand-picked weights
 ├── train_xor.py            ← step 2: the network LEARNS XOR by itself
 ├── train_circle.py         ← step 3: learn a curved boundary (inside/outside a circle)
+├── plot_hidden_lines.py    ← step 4: draw every hidden neuron as a line (terminal + SVG)
 ├── make_circle_data.py     ← script that generated data/circle.csv
 ├── data/
 │   ├── xor.csv             ← XOR truth table (same as lesson 01)
 │   └── circle.csv          ← 300 points, labelled inside (1) or outside (0) a circle
 └── docs/
     ├── HISTORY.md          ← the AI winter, and how backprop brought neural networks back
-    └── HOW_IT_WORKS.md     ← layers, sigmoid, loss, gradient descent, backprop, step by step
+    ├── HOW_IT_WORKS.md     ← layers, sigmoid, loss, gradient descent, backprop, step by step
+    └── images/             ← SVG pictures made by plot_hidden_lines.py
 ```
 
 ## Requirements
@@ -45,6 +47,7 @@ python3 hand_built_xor.py          # layers CAN do XOR, if a human picks the wei
 python3 train_xor.py               # ...and backprop finds weights by itself
 python3 train_xor.py --trace       # every number in the first learning step
 python3 train_circle.py            # a curved boundary no straight line can make
+python3 plot_hidden_lines.py       # see each hidden neuron as a straight line
 ```
 
 More experiments:
@@ -78,6 +81,12 @@ python3 train_circle.py --hidden 3 # fewer neurons, more angular boundary
         |  o            ..:#X#X###X####X###XX##XX##X:.   o    o      |
         |  ooo     o     o         ......o.o..        o         o    |
 ```
+
+**`plot_hidden_lines.py`**: with only 2 inputs, every hidden neuron is a
+straight line on the plane. This draws all six lines of the circle network and
+shows how they fence off the circle together:
+
+![The six hidden lines of the circle network](docs/images/circle_all_lines.svg)
 
 ## Reading order
 

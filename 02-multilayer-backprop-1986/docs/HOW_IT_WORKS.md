@@ -205,14 +205,14 @@ This is everything `train_step()` in [`mlp.py`](../mlp.py) does:
 
 **a) Blame at the output neuron**
 
-```
+```text
 delta_out = (out − target) × out × (1 − out)
              └─ how wrong ─┘   └─ sigmoid slope ─┘
 ```
 
 **b) Blame passed back to each hidden neuron j**
 
-```
+```text
 delta_h[j] = delta_out × w_out[j] × h[j] × (1 − h[j])
              └ blame ┘   └ how strongly ┘   └ its own slope ┘
                           j feeds the output
@@ -485,6 +485,84 @@ Each hidden neuron contributes one soft "line", and the output neuron combines
 them into a closed region. With enough hidden neurons, a network can carve out
 **any** shape. That's the **universal approximation theorem** (1989).
 
+### Seeing the hidden lines
+
+With only 2 inputs we can **draw** what every hidden neuron does. Run:
+
+```bash
+python3 plot_hidden_lines.py                 # circle: terminal plot + pictures in docs/images/
+python3 plot_hidden_lines.py --dataset xor   # the same for XOR
+```
+
+**How the inputs connect.** The circle network has just 2 inputs, x and y. The
+radius 0.7 is never given to it; it was only used to create the labels. Every
+input connects to **every** hidden neuron, each connection with its own weight
+("fully connected"):
+
+```mermaid
+flowchart LR
+    X(["x"]) --> H1(("h1")) & H2(("h2")) & H3(("h3")) & H4(("h4")) & H5(("h5")) & H6(("h6"))
+    Y(["y"]) --> H1 & H2 & H3 & H4 & H5 & H6
+    H1 & H2 & H3 & H4 & H5 & H6 --> OUT(("output"))
+```
+
+That's 2 × 6 = 12 input weights + 6 hidden biases + 6 output weights + 1
+output bias = **25 numbers** in total. You choose only *how many* hidden
+neurons there are. Training chooses every weight.
+
+**Why each hidden neuron is a line.** Hidden neuron j computes
+
+```text
+z = w_x·x + w_y·y + b        h = sigmoid(z)
+```
+
+The points where `z = 0` (so `h = 0.5`) form a **straight line**. On one side
+`z > 0` and the neuron fires, and on the other side it stays quiet. The
+weights `(w_x, w_y)` point towards the firing side, and the bigger they are,
+the sharper the switch from quiet to firing.
+
+![Each hidden neuron of the circle network drawn as a line with its firing side tinted](images/circle_each_neuron.svg)
+
+The same six neurons as numbers (`plot_hidden_lines.py` prints this table):
+
+| Neuron | Line (z = 0) | Fires on the side facing | Distance from centre | Weight to output |
+|--------|--------------|--------------------------|----------------------|------------------|
+| h1 | −8.86·x + 1.22·y − 5.06 = 0 | left | 0.57 | −8.95, votes outside |
+| h2 | +8.37·x − 2.06·y − 4.21 = 0 | right | 0.49 | −19.28, votes outside |
+| h3 | −4.77·x − 6.05·y − 3.66 = 0 | lower left | 0.47 | −24.80, votes outside |
+| h4 | +6.30·x + 7.53·y − 5.20 = 0 | upper right | 0.53 | −16.79, votes outside |
+| h5 | +3.58·x − 7.41·y + 3.67 = 0 | lower right | 0.45 | **+22.22, votes inside** |
+| h6 | +5.79·x − 7.63·y − 5.08 = 0 | lower right | 0.53 | −9.42, votes outside |
+
+Five neurons are **"edge detectors"**. Each fires when a point is past one side
+of the circle and votes "outside". h5 is the opposite: it's on for most of the
+square and votes "inside", unless a point is past its upper-left line. Nobody
+assigned these jobs. Backpropagation found them.
+
+**All lines together.** The gray area is where the whole network answers
+"inside":
+
+![All six hidden lines over the data, with the network's inside region shaded](images/circle_all_lines.svg)
+
+The six lines fence off a roughly **hexagon-shaped** region, and the gray
+area follows the true circle closely. But notice the gray edge is **not**
+exactly on the lines. The lines sit 0.45–0.57 from the centre, while the
+circle's radius is 0.7. That's because the neurons are **soft**: right on its
+line a neuron is only half on (0.5), and it takes several "outside" votes
+adding up to outweigh h5's "inside" vote. The final boundary is wherever the
+votes balance, which is a little beyond the lines.
+
+**Watching the lines move during training.** Before training the lines are
+random. Backpropagation turns and slides them until they surround the circle:
+
+![Snapshots of the hidden lines before training and after epochs 10, 50, 200 and 1000](images/circle_training.svg)
+
+**XOR, drawn the same way.** Two hidden neurons give two parallel lines. The
+band between them gets "0" and each outer side gets "1". This is the picture
+behind section 9's table (h1 = "x2 AND NOT x1", h2 = "x1 AND NOT x2"):
+
+![The two hidden lines of the XOR network and the regions where it answers 1](images/xor_all_lines.svg)
+
 ---
 
 ## 12. Why this matters for the next lessons
@@ -534,6 +612,14 @@ See the [learning plan](../../LEARNING_PLAN.md) for what comes next.
    Then try 2, 3 and 12.
 5. Edit `make_circle_data.py` to make a **ring** (label 1 if 0.4 < distance < 0.8)
    and regenerate the data. How many hidden neurons does it need?
-6. Challenge: in `mlp.py`, change `NeuralNetwork` so it has **two** outputs
+6. Run `python3 plot_hidden_lines.py --hidden 3`, then `--hidden 12`. How do
+   3 lines make a "circle"? With 12, do all the lines get a useful job?
+   (New pictures are saved with the settings in the file name, e.g.
+   `docs/images/circle_h3_s1_all_lines.svg`.)
+7. Feature engineering: give a **single neuron** a third input you calculate
+   yourself, `x² + y²` (the squared distance from the centre). How accurate is
+   it now? Its weights reveal a radius. Can you work it out? (Hint: it fires
+   when `w3·(x² + y²) + b > 0`, ignoring the small x and y weights.)
+8. Challenge: in `mlp.py`, change `NeuralNetwork` so it has **two** outputs
    (e.g. "inside" and "outside"). This is the first step towards lesson 03's
    10 outputs.

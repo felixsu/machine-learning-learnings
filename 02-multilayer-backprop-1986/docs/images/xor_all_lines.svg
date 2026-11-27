@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="889" height="570" viewBox="0 0 889 570" role="img" aria-labelledby="t d">
+<title id="t">All 2 hidden lines together (xor)</title>
+<desc id="d">All hidden neuron lines over the data, with the region where the network outputs 1 shaded.</desc>
+
+  <style>
+    svg { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#8a8984;
+           --frame:#d9d8d3; --region:#e9e7e1; --c0:#2a78d6; --c1:#eb6834; --c2:#1baf7a; --c3:#eda100; --c4:#e87ba4; --c5:#008300; }
+    @media (prefers-color-scheme: dark) {
+      svg { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8e86;
+             --frame:#3a3a37; --region:#2f2f2c; --c0:#3987e5; --c1:#d95926; --c2:#199e70; --c3:#c98500; --c4:#d55181; --c5:#0ca30c; }
+    }
+    .bg { fill: var(--surface); }
+    .frame { fill: none; stroke: var(--frame); stroke-width: 1; }
+    .region { fill: var(--region); shape-rendering: crispEdges; }
+    .truth { fill: none; stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .pt-in { fill: var(--ink); stroke: var(--surface); stroke-width: 1; }
+    .pt-out { fill: var(--surface); stroke: var(--ink2); stroke-width: 1.3; }
+    .title { font: 600 15px system-ui, sans-serif; fill: var(--ink); }
+    .subtitle { font: 12px system-ui, sans-serif; fill: var(--ink2); }
+    .ptitle { font: 600 13px system-ui, sans-serif; fill: var(--ink); }
+    .psub { font: 11.5px system-ui, sans-serif; fill: var(--ink2); }
+    .tick { font: 10.5px system-ui, sans-serif; fill: var(--muted); }
+    .label { font: 600 12px system-ui, sans-serif; fill: var(--ink);
+              paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+    .legend { font: 12px system-ui, sans-serif; fill: var(--ink2); }
+  </style>
+<rect class="bg" width="889" height="570"/>
+<text class="title" x="20" y="28">All 2 hidden lines together (xor)</text>
+<text class="subtitle" x="20" y="47">The output neuron combines the lines' votes. Gray: where the whole network answers 1.</text>
+<rect class="bg" x="40" y="70" width="470" height="470"/>
+<clipPath id="all"><rect x="40" y="70" width="470" height="470"/></clipPath><g clip-path="url(#all)">
+<rect class="region" x="40.0" y="70.0" width="329.3" height="5.5"/>
+<rect class="region" x="40.0" y="75.2" width="324.1" height="5.5"/>
+<rect class="region" x="40.0" y="80.4" width="318.9" height="5.5"/>
+<rect class="region" x="40.0" y="85.7" width="313.6" height="5.5"/>
+<rect class="region" x="40.0" y="90.9" width="313.6" height="5.5"/>
+<rect class="region" x="40.0" y="96.1" width="308.4" height="5.5"/>
+<rect class="region" x="40.0" y="101.3" width="303.2" height="5.5"/>
+<rect class="region" x="40.0" y="106.6" width="298.0" height="5.5"/>
+<rect class="region" x="40.0" y="111.8" width="292.7" height="5.5"/>
+<rect class="region" x="40.0" y="117.0" width="287.5" height="5.5"/>
+<rect class="region" x="40.0" y="122.2" width="282.3" height="5.5"/>
+<rect class="region" x="40.0" y="127.4" width="277.1" height="5.5"/>
+<rect class="region" x="40.0" y="132.7" width="271.9" height="5.5"/>
+<rect class="region" x="40.0" y="137.9" width="266.6" height="5.5"/>
+<rect class="region" x="40.0" y="143.1" width="261.4" height="5.5"/>
+<rect class="region" x="40.0" y="148.3" width="256.2" height="5.5"/>
+<rect class="region" x="40.0" y="153.6" width="251.0" height="5.5"/>
+<rect class="region" x="40.0" y="158.8" width="245.7" height="5.5"/>
+<rect class="region" x="40.0" y="164.0" width="240.5" height="5.5"/>
+<rect class="region" x="40.0" y="169.2" width="235.3" height="5.5"/>
+<rect class="region" x="40.0" y="174.4" width="230.1" height="5.5"/>
+<rect class="region" x="40.0" y="179.7" width="224.9" height="5.5"/>
+<rect class="region" x="40.0" y="184.9" width="219.6" height="5.5"/>
+<rect class="region" x="40.0" y="190.1" width="214.4" height="5.5"/>
+<rect class="region" x="40.0" y="195.3" width="209.2" height="5.5"/>
+<rect class="region" x="40.0" y="200.6" width="204.0" height="5.5"/>
+<rect class="region" x="40.0" y="205.8" width="198.7" height="5.5"/>
+<rect class="region" x="40.0" y="211.0" width="193.5" height="5.5"/>
+<rect class="region" x="504.8" y="211.0" width="5.5" height="5.5"/>
+<rect class="region" x="40.0" y="216.2" width="188.3" height="5.5"/>
+<rect class="region" x="499.6" y="216.2" width="10.7" height="5.5"/>
+<rect class="region" x="40.0" y="221.4" width="183.1" height="5.5"/>
+<rect class="region" x="494.3" y="221.4" width="16.0" height="5.5"/>
+<rect class="region" x="40.0" y="226.7" width="177.9" height="5.5"/>
+<rect class="region" x="489.1" y="226.7" width="21.2" height="5.5"/>
+<rect class="region" x="40.0" y="231.9" width="172.6" height="5.5"/>
+<rect class="region" x="483.9" y="231.9" width="26.4" height="5.5"/>
+<rect class="region" x="40.0" y="237.1" width="167.4" height="5.5"/>
+<rect class="region" x="473.4" y="237.1" width="36.9" height="5.5"/>
+<rect class="region" x="40.0" y="242.3" width="162.2" height="5.5"/>
+<rect class="region" x="468.2" y="242.3" width="42.1" height="5.5"/>
+<rect class="region" x="40.0" y="247.6" width="157.0" height="5.5"/>
+<rect class="region" x="463.0" y="247.6" width="47.3" height="5.5"/>
+<rect class="region" x="40.0" y="252.8" width="151.7" height="5.5"/>
+<rect class="region" x="457.8" y="252.8" width="52.5" height="5.5"/>
+<rect class="region" x="40.0" y="258.0" width="146.5" height="5.5"/>
+<rect class="region" x="452.6" y="258.0" width="57.7" height="5.5"/>
+<rect class="region" x="40.0" y="263.2" width="146.5" height="5.5"/>
+<rect class="region" x="447.3" y="263.2" width="63.0" height="5.5"/>
+<rect class="region" x="40.0" y="268.4" width="141.3" height="5.5"/>
+<rect class="region" x="442.1" y="268.4" width="68.2" height="5.5"/>
+<rect class="region" x="40.0" y="273.7" width="136.1" height="5.5"/>
+<rect class="region" x="436.9" y="273.7" width="73.4" height="5.5"/>
+<rect class="region" x="40.0" y="278.9" width="130.9" height="5.5"/>
+<rect class="region" x="431.7" y="278.9" width="78.6" height="5.5"/>
+<rect class="region" x="40.0" y="284.1" width="125.6" height="5.5"/>
+<rect class="region" x="426.4" y="284.1" width="83.9" height="5.5"/>
+<rect class="region" x="40.0" y="289.3" width="120.4" height="5.5"/>
+<rect class="region" x="421.2" y="289.3" width="89.1" height="5.5"/>
+<rect class="region" x="40.0" y="294.6" width="115.2" height="5.5"/>
+<rect class="region" x="416.0" y="294.6" width="94.3" height="5.5"/>
+<rect class="region" x="40.0" y="299.8" width="110.0" height="5.5"/>
+<rect class="region" x="410.8" y="299.8" width="99.5" height="5.5"/>
+<rect class="region" x="40.0" y="305.0" width="104.7" height="5.5"/>
+<rect class="region" x="405.6" y="305.0" width="104.7" height="5.5"/>
+<rect class="region" x="40.0" y="310.2" width="99.5" height="5.5"/>
+<rect class="region" x="400.3" y="310.2" width="110.0" height="5.5"/>
+<rect class="region" x="40.0" y="315.4" width="94.3" height="5.5"/>
+<rect class="region" x="395.1" y="315.4" width="115.2" height="5.5"/>
+<rect class="region" x="40.0" y="320.7" width="89.1" height="5.5"/>
+<rect class="region" x="389.9" y="320.7" width="120.4" height="5.5"/>
+<rect class="region" x="40.0" y="325.9" width="83.9" height="5.5"/>
+<rect class="region" x="384.7" y="325.9" width="125.6" height="5.5"/>
+<rect class="region" x="40.0" y="331.1" width="78.6" height="5.5"/>
+<rect class="region" x="379.4" y="331.1" width="130.9" height="5.5"/>
+<rect class="region" x="40.0" y="336.3" width="73.4" height="5.5"/>
+<rect class="region" x="374.2" y="336.3" width="136.1" height="5.5"/>
+<rect class="region" x="40.0" y="341.6" width="68.2" height="5.5"/>
+<rect class="region" x="369.0" y="341.6" width="141.3" height="5.5"/>
+<rect class="region" x="40.0" y="346.8" width="63.0" height="5.5"/>
+<rect class="region" x="363.8" y="346.8" width="146.5" height="5.5"/>
+<rect class="region" x="40.0" y="352.0" width="57.7" height="5.5"/>
+<rect class="region" x="358.6" y="352.0" width="151.7" height="5.5"/>
+<rect class="region" x="40.0" y="357.2" width="52.5" height="5.5"/>
+<rect class="region" x="353.3" y="357.2" width="157.0" height="5.5"/>
+<rect class="region" x="40.0" y="362.4" width="47.3" height="5.5"/>
+<rect class="region" x="348.1" y="362.4" width="162.2" height="5.5"/>
+<rect class="region" x="40.0" y="367.7" width="42.1" height="5.5"/>
+<rect class="region" x="342.9" y="367.7" width="167.4" height="5.5"/>
+<rect class="region" x="40.0" y="372.9" width="36.9" height="5.5"/>
+<rect class="region" x="337.7" y="372.9" width="172.6" height="5.5"/>
+<rect class="region" x="40.0" y="378.1" width="31.6" height="5.5"/>
+<rect class="region" x="332.4" y="378.1" width="177.9" height="5.5"/>
+<rect class="region" x="40.0" y="383.3" width="26.4" height="5.5"/>
+<rect class="region" x="327.2" y="383.3" width="183.1" height="5.5"/>
+<rect class="region" x="40.0" y="388.6" width="21.2" height="5.5"/>
+<rect class="region" x="316.8" y="388.6" width="193.5" height="5.5"/>
+<rect class="region" x="40.0" y="393.8" width="16.0" height="5.5"/>
+<rect class="region" x="311.6" y="393.8" width="198.7" height="5.5"/>
+<rect class="region" x="40.0" y="399.0" width="10.7" height="5.5"/>
+<rect class="region" x="306.3" y="399.0" width="204.0" height="5.5"/>
+<rect class="region" x="40.0" y="404.2" width="5.5" height="5.5"/>
+<rect class="region" x="301.1" y="404.2" width="209.2" height="5.5"/>
+<rect class="region" x="295.9" y="409.4" width="214.4" height="5.5"/>
+<rect class="region" x="290.7" y="414.7" width="219.6" height="5.5"/>
+<rect class="region" x="285.4" y="419.9" width="224.9" height="5.5"/>
+<rect class="region" x="280.2" y="425.1" width="230.1" height="5.5"/>
+<rect class="region" x="275.0" y="430.3" width="235.3" height="5.5"/>
+<rect class="region" x="269.8" y="435.6" width="240.5" height="5.5"/>
+<rect class="region" x="264.6" y="440.8" width="245.7" height="5.5"/>
+<rect class="region" x="259.3" y="446.0" width="251.0" height="5.5"/>
+<rect class="region" x="254.1" y="451.2" width="256.2" height="5.5"/>
+<rect class="region" x="248.9" y="456.4" width="261.4" height="5.5"/>
+<rect class="region" x="243.7" y="461.7" width="266.6" height="5.5"/>
+<rect class="region" x="238.4" y="466.9" width="271.9" height="5.5"/>
+<rect class="region" x="233.2" y="472.1" width="277.1" height="5.5"/>
+<rect class="region" x="228.0" y="477.3" width="282.3" height="5.5"/>
+<rect class="region" x="222.8" y="482.6" width="287.5" height="5.5"/>
+<rect class="region" x="217.6" y="487.8" width="292.7" height="5.5"/>
+<rect class="region" x="212.3" y="493.0" width="298.0" height="5.5"/>
+<rect class="region" x="207.1" y="498.2" width="303.2" height="5.5"/>
+<rect class="region" x="201.9" y="503.4" width="308.4" height="5.5"/>
+<rect class="region" x="196.7" y="508.7" width="313.6" height="5.5"/>
+<rect class="region" x="191.4" y="513.9" width="318.9" height="5.5"/>
+<rect class="region" x="186.2" y="519.1" width="324.1" height="5.5"/>
+<rect class="region" x="181.0" y="524.3" width="329.3" height="5.5"/>
+<rect class="region" x="175.8" y="529.6" width="334.5" height="5.5"/>
+<rect class="region" x="170.6" y="534.8" width="339.7" height="5.5"/>
+<circle class="pt-out" cx="157.5" cy="422.5" r="7"/>
+<circle class="pt-in" cx="157.5" cy="187.5" r="7"/>
+<circle class="pt-in" cx="392.5" cy="422.5" r="7"/>
+<circle class="pt-out" cx="392.5" cy="187.5" r="7"/>
+<line x1="40.0" y1="413.0" x2="372.7" y2="70.0" style="stroke:var(--c0); stroke-width:2.2; stroke-linecap:round"><title>h1: -6.11·x +5.93·y -3.30 = 0, votes 1 (+9.42)</title></line>
+<text class="label" x="360.2" y="86.9" text-anchor="middle">h1</text>
+<line x1="510.0" y1="207.9" x2="166.6" y2="540.0" style="stroke:var(--c1); stroke-width:2.2; stroke-linecap:round"><title>h2: +5.84·x -6.04·y -3.24 = 0, votes 1 (+9.44)</title></line>
+<text class="label" x="179.5" y="531.5" text-anchor="middle">h2</text>
+</g>
+<rect class="frame" x="40" y="70" width="470" height="470"/>
+<text class="tick" x="157.5" y="553" text-anchor="middle">0</text>
+<text class="tick" x="35" y="426.0" text-anchor="end">0</text>
+<text class="tick" x="392.5" y="553" text-anchor="middle">1</text>
+<text class="tick" x="35" y="191.0" text-anchor="end">1</text>
+<line x1="544" y1="80" x2="562" y2="80" style="stroke:var(--c0); stroke-width:2.5; stroke-linecap:round"/>
+<text class="legend" x="570" y="84">h1: votes 1 (+9.4)</text>
+<line x1="544" y1="100" x2="562" y2="100" style="stroke:var(--c1); stroke-width:2.5; stroke-linecap:round"/>
+<text class="legend" x="570" y="104">h2: votes 1 (+9.4)</text>
+<rect class="region" x="544" y="113" width="18" height="13"/>
+<text class="legend" x="570" y="124">network output &gt; 0.5 (says 1)</text>
+<circle class="pt-in" cx="553" cy="140" r="4"/>
+<text class="legend" x="570" y="144">XOR = 1</text>
+<circle class="pt-out" cx="553" cy="160" r="4"/>
+<text class="legend" x="570" y="164">XOR = 0</text>
+</svg>

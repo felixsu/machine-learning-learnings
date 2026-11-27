@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="572" height="404" viewBox="0 0 572 404" role="img" aria-labelledby="t d">
+<title id="t">Each hidden neuron is one straight line (xor, 2 hidden neurons)</title>
+<desc id="d">2 small plots, one per hidden neuron, each showing the neuron's line and the side where it fires.</desc>
+
+  <style>
+    svg { --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#8a8984;
+           --frame:#d9d8d3; --region:#e9e7e1; --c0:#2a78d6; --c1:#eb6834; --c2:#1baf7a; --c3:#eda100; --c4:#e87ba4; --c5:#008300; }
+    @media (prefers-color-scheme: dark) {
+      svg { --surface:#1a1a19; --ink:#f0efec; --ink2:#c3c2b7; --muted:#8f8e86;
+             --frame:#3a3a37; --region:#2f2f2c; --c0:#3987e5; --c1:#d95926; --c2:#199e70; --c3:#c98500; --c4:#d55181; --c5:#0ca30c; }
+    }
+    .bg { fill: var(--surface); }
+    .frame { fill: none; stroke: var(--frame); stroke-width: 1; }
+    .region { fill: var(--region); shape-rendering: crispEdges; }
+    .truth { fill: none; stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .pt-in { fill: var(--ink); stroke: var(--surface); stroke-width: 1; }
+    .pt-out { fill: var(--surface); stroke: var(--ink2); stroke-width: 1.3; }
+    .title { font: 600 15px system-ui, sans-serif; fill: var(--ink); }
+    .subtitle { font: 12px system-ui, sans-serif; fill: var(--ink2); }
+    .ptitle { font: 600 13px system-ui, sans-serif; fill: var(--ink); }
+    .psub { font: 11.5px system-ui, sans-serif; fill: var(--ink2); }
+    .tick { font: 10.5px system-ui, sans-serif; fill: var(--muted); }
+    .label { font: 600 12px system-ui, sans-serif; fill: var(--ink);
+              paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+    .legend { font: 12px system-ui, sans-serif; fill: var(--ink2); }
+  </style>
+<rect class="bg" width="572" height="404"/>
+<text class="title" x="20" y="28">Each hidden neuron is one straight line (xor, 2 hidden neurons)</text>
+<text class="subtitle" x="20" y="47">Tinted side: where the neuron fires (output &gt; 0.5). The line is where it is exactly 0.5.</text>
+<rect class="bg" x="34" y="92" width="230" height="230"/>
+<clipPath id="n0"><rect x="34" y="92" width="230" height="230"/></clipPath><g clip-path="url(#n0)">
+<polygon points="196.8,92.0 34.0,92.0 34.0,259.8" style="fill:var(--c0); fill-opacity:0.14"/>
+<circle class="pt-out" cx="91.5" cy="264.5" r="6"/>
+<circle class="pt-in" cx="91.5" cy="149.5" r="6"/>
+<circle class="pt-in" cx="206.5" cy="264.5" r="6"/>
+<circle class="pt-out" cx="206.5" cy="149.5" r="6"/>
+<line x1="34.0" y1="259.8" x2="196.8" y2="92.0" style="stroke:var(--c0); stroke-width:2.2; stroke-linecap:round"><title>h1: -6.11·x +5.93·y -3.30 = 0, votes 1 (+9.42)</title></line>
+</g>
+<rect class="frame" x="34" y="92" width="230" height="230"/>
+<text class="tick" x="91.5" y="335" text-anchor="middle">0</text>
+<text class="tick" x="29" y="268.0" text-anchor="end">0</text>
+<text class="tick" x="206.5" y="335" text-anchor="middle">1</text>
+<text class="tick" x="29" y="153.0" text-anchor="end">1</text>
+<text class="ptitle" x="34" y="70">h1: fires on the upper left side</text>
+<text class="psub" x="34" y="85">-6.11·x +5.93·y -3.30 = 0 · votes 1 (+9.42)</text>
+<rect class="bg" x="316" y="92" width="230" height="230"/>
+<clipPath id="n1"><rect x="316" y="92" width="230" height="230"/></clipPath><g clip-path="url(#n1)">
+<polygon points="378.0,322.0 546.0,322.0 546.0,159.5" style="fill:var(--c1); fill-opacity:0.14"/>
+<circle class="pt-out" cx="373.5" cy="264.5" r="6"/>
+<circle class="pt-in" cx="373.5" cy="149.5" r="6"/>
+<circle class="pt-in" cx="488.5" cy="264.5" r="6"/>
+<circle class="pt-out" cx="488.5" cy="149.5" r="6"/>
+<line x1="546.0" y1="159.5" x2="378.0" y2="322.0" style="stroke:var(--c1); stroke-width:2.2; stroke-linecap:round"><title>h2: +5.84·x -6.04·y -3.24 = 0, votes 1 (+9.44)</title></line>
+</g>
+<rect class="frame" x="316" y="92" width="230" height="230"/>
+<text class="tick" x="373.5" y="335" text-anchor="middle">0</text>
+<text class="tick" x="311" y="268.0" text-anchor="end">0</text>
+<text class="tick" x="488.5" y="335" text-anchor="middle">1</text>
+<text class="tick" x="311" y="153.0" text-anchor="end">1</text>
+<text class="ptitle" x="316" y="70">h2: fires on the lower right side</text>
+<text class="psub" x="316" y="85">+5.84·x -6.04·y -3.24 = 0 · votes 1 (+9.44)</text>
+</svg>
