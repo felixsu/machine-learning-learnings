@@ -22,10 +22,25 @@ from train_embeddings import ALICE_CKPT, ROYAL_CKPT, train_word2vec
 from word2vec import SkipGramWord2Vec, tokenize
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+# Retrain when any of these is newer than the checkpoint, so queries never use
+# vectors from an older version of the training code.
+SOURCE_FILES = [os.path.join(HERE, name) for name in ("word2vec.py", "train_embeddings.py")]
+
+
+def checkpoint_is_fresh(ckpt: str) -> bool:
+    if not os.path.isfile(ckpt):
+        return False
+    ckpt_time = os.path.getmtime(ckpt)
+    return all(os.path.getmtime(src) <= ckpt_time for src in SOURCE_FILES if os.path.isfile(src))
+
+
 def load_or_train(corpus: str):
     ckpt = ALICE_CKPT if corpus == "alice" else ROYAL_CKPT
-    if os.path.isfile(ckpt):
+    if checkpoint_is_fresh(ckpt):
         return SkipGramWord2Vec.load(ckpt)
+    if os.path.isfile(ckpt):
+        print(f"Checkpoint {os.path.basename(ckpt)} is older than the training code; retraining...")
     model, vocab, _ = train_word2vec(corpus, quiet=False)
     os.makedirs(os.path.dirname(ckpt), exist_ok=True)
     model.save(ckpt, vocab)

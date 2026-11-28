@@ -222,9 +222,12 @@ how bold the choices are:
    `python3 vanishing_gradient_demo.py --gaps 4 16 28 --no-svg`. Does `CharLSTM`
    still beat `SimpleRNN` when 28 random characters separate `(` from `)`?
 2. **Break LSTM's forget-gate bias on purpose:** inspect `self.b_gates[0:H] = 2.0`
-   in [`rnn.py`](../rnn.py). Why did our earlier calculation show that starting
-   with `b_f = 0.0` (`sigmoid(0) = 0.5`, `0.5²² = 0.0000002`) makes even an LSTM
-   forget at iteration 1 until it slowly learns to open `f[t]`?
+   in [`rnn.py`](../rnn.py). Using section 5's rule that the belt carries blame
+   back by multiplying by `f[t]` at every step, compare 22 steps with the default
+   `b_f = +2.0` (`sigmoid(2) ≈ 0.88`, `0.88²² ≈ 0.06`) against `b_f = 0.0`
+   (`sigmoid(0) = 0.5`, `0.5²² ≈ 0.0000002`). Why does a zero forget bias make
+   even an LSTM forget everything at iteration 1, until it slowly learns to
+   open `f[t]`?
 3. **Compare model capacity on *Alice*:** run
    `python3 train_char_rnn.py --hidden 24 --steps 800 --no-svg` vs
    `--hidden 96 --steps 800 --no-svg`. How much does unseen Chapter XII `bpc` drop

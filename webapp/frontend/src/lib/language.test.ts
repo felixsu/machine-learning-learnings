@@ -5,8 +5,61 @@ import {
   solveAnalogyClient,
   type DecodedEmbeddingSpace,
 } from "./embeddings";
+import rnnFixture from "./__fixtures__/rnn_forward.json";
 import { docDir, resolveLink } from "./links";
 import { sampleSequenceClient, softmaxTemp, traceSequence, type DecodedRnnModel } from "./rnn";
+
+const f64 = (rows: number[] | number[][]) => Float64Array.from((rows as number[][]).flat());
+
+function expectRows(got: (Float64Array | undefined)[], want: number[][]) {
+  expect(got).toHaveLength(want.length);
+  want.forEach((row, t) => row.forEach((v, j) => expect(got[t]![j]).toBeCloseTo(v, 12)));
+}
+
+describe("forward pass matches lesson 06a rnn.py", () => {
+  const { vocab, text, hidden } = rnnFixture;
+
+  it("matches SimpleRNN hidden states, logits and softmax to 12 decimals", () => {
+    const r = rnnFixture.rnn;
+    const model: DecodedRnnModel = {
+      arch: "rnn",
+      vocabSize: vocab.length,
+      hidden,
+      W_xh: f64(r.W_xh),
+      W_hh: f64(r.W_hh),
+      b_h: f64(r.b_h),
+      W_hy: f64(r.W_hy),
+      b_y: f64(r.b_y),
+    };
+    const steps = traceSequence(model, vocab, text);
+    expectRows(steps.map((s) => s.h), r.h);
+    expectRows(steps.map((s) => s.logits), r.logits);
+    expectRows(steps.map((s) => softmaxTemp(s.logits, 1.0)), r.probs);
+  });
+
+  it("matches CharLSTM gates, cell belt, hidden states, logits and softmax to 12 decimals", () => {
+    const l = rnnFixture.lstm;
+    const model: DecodedRnnModel = {
+      arch: "lstm",
+      vocabSize: vocab.length,
+      hidden,
+      W_x: f64(l.W_x),
+      W_h: f64(l.W_h),
+      b_gates: f64(l.b_gates),
+      W_hy: f64(l.W_hy),
+      b_y: f64(l.b_y),
+    };
+    const steps = traceSequence(model, vocab, text);
+    expectRows(steps.map((s) => s.f), l.f);
+    expectRows(steps.map((s) => s.i), l.i);
+    expectRows(steps.map((s) => s.g), l.g);
+    expectRows(steps.map((s) => s.o), l.o);
+    expectRows(steps.map((s) => s.c), l.c);
+    expectRows(steps.map((s) => s.h), l.h);
+    expectRows(steps.map((s) => s.logits), l.logits);
+    expectRows(steps.map((s) => softmaxTemp(s.logits, 1.0)), l.probs);
+  });
+});
 
 const langModules = [
   { id: "03", folder: "03-multiclass-softmax-1989" },
@@ -71,8 +124,12 @@ describe("embedding cosine similarity and parallelogram analogies (06b)", () => 
     const space: DecodedEmbeddingSpace = { vocabSize: 5, dim: 4, unitVectors: unit };
     expect(cosineBetween(space, 1, 3)).toBeGreaterThan(cosineBetween(space, 1, 4));
 
-    const nns = findNearestNeighbors(space, words, counts, 1, 2);
-    expect(nns[0].word).toBe("male" in words ? "male" : nns[0].word);
+    // king = [1,1,0,1]/√3: man shares 2 of 3 features (2/√6 ≈ 0.8165), queen 2/3,
+    // bread 1/√3, woman 1/√6. The query word itself is excluded.
+    const nns = findNearestNeighbors(space, words, counts, 1, 4);
+    expect(nns.map((n) => n.word)).toEqual(["man", "queen", "bread", "woman"]);
+    expect(nns[0].cosine).toBeCloseTo(2 / Math.sqrt(6), 12);
+    expect(nns[1].cosine).toBeCloseTo(2 / 3, 12);
 
     const ans = solveAnalogyClient(space, words, counts, 0, 1, 2, 2);
     expect(ans[0].word).toBe("queen");

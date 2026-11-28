@@ -116,7 +116,7 @@ python3 train_lenet_pytorch.py                                           # optio
    Lesson 03's `X @ W`, the exact `--trace` worked example, shift-test results,
    and exercises.
 3. [cnn.py](cnn.py) and [mnist_data.py](mnist_data.py): the complete algorithm
-   and numerical gradient check in ~330 readable lines of NumPy.
+   and numerical gradient check in ~700 heavily commented lines of NumPy.
 4. Run the scripts above and try the exercises at the end of `HOW_IT_WORKS.md`.
 
 ## The whole algorithm in 8 lines
@@ -134,6 +134,6 @@ update:    every weight -= lr * its gradient            # 5,142 shared weights t
 
 ## Next lesson
 
-[06a — Recurrent networks: learning sequences (1990–1997)](../LEARNING_PLAN.md):
+[06a — Recurrent networks: learning sequences (1990–1997)](../06a-recurrent-networks-1997/README.md):
 images live in 2D space, but language unfolds in time — giving networks memory
 to read text one character at a time.

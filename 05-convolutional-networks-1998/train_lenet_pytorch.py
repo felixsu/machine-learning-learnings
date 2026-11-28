@@ -137,7 +137,7 @@ def main():
             loss = F.cross_entropy(model(xb), yb)
             loss.backward()   # <-- automates conv2d_backward + maxpool2d_backward!
             opt.step()
-            running_loss += float(loss) * len(idx)
+            running_loss += loss.item() * len(idx)
 
         te_loss, te_acc = evaluate(model, X_test, y_test)
         elapsed = time.perf_counter() - t0

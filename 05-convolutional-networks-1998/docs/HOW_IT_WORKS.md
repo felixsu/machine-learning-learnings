@@ -354,9 +354,31 @@ exact same calculus with **autograd** (`loss.backward()`).
 
 [`train_lenet_pytorch.py`](../train_lenet_pytorch.py) implements both classic
 **LeNet-5** (`44,426` parameters: adding `120` and `84`-neuron hidden FC layers)
-and `--arch tiny` (matching `TinyLeNet` layer-for-layer). If you install PyTorch
-(`pip install torch`), you can run it on the exact same MNIST files and compare
-training speed and accuracy (~99%+) against our pure-NumPy `TinyLeNet`.
+and `--arch tiny` (matching `TinyLeNet` layer-for-layer). Install PyTorch
+(`pip install torch`) and run it on the exact same MNIST files with default
+settings (`10` epochs, `lr = 0.05`, `batch_size = 64`, `seed = 1`, on a laptop CPU):
+
+| Model | Parameters | Best epoch test acc | Epoch 10 test acc | `−3 px` | `+3 px` | Time |
+|-------|-----------:|--------------------:|------------------:|--------:|--------:|-----:|
+| PyTorch LeNet-5 (`python3 train_lenet_pytorch.py`) | `44,426` | `98.94%` (epoch 10) | **`98.94%`** | `83.92%` | `84.44%` | ~47s |
+| PyTorch `TinyLeNet` (`--arch tiny`) | `5,142` | `98.82%` (epoch 9) | **`98.46%`** | `87.03%` | `85.82%` | ~47s |
+| Our NumPy `TinyLeNet` (`train_cnn.py`, 6 epochs) | `5,142` | `98.52%` (epoch 6) | — | `83.23%` | `88.56%` | ~76s |
+
+Three things to notice:
+1. **Same architecture, same ballpark:** PyTorch's `TinyLeNet` lands within a few
+   tenths of a percent of our hand-written one. `loss.backward()` computes the
+   same gradients our `conv2d_backward` does; the small differences come from
+   PyTorch's own random initialisation and its 10 epochs instead of our 6.
+2. **`8.6×` more weights buy only ~0.4 points:** LeNet-5's extra `120 → 84`
+   hidden layers lift test accuracy to `98.94%`, but don't make shifts any
+   easier (`±3 px` stays at `84%`). Shift tolerance comes from convolution and
+   pooling, not from size.
+3. **Test accuracy wobbles between epochs** (e.g. `98.82% → 98.46%` for tiny),
+   so a single final number is noisy at this scale.
+
+*(PyTorch picks its exact numbers from its own random number generator, so a
+different PyTorch version may give slightly different figures; these come from
+PyTorch 2.15.)*
 
 ---
 
@@ -406,4 +428,4 @@ training speed and accuracy (~99%+) against our pure-NumPy `TinyLeNet`.
    `shift_images` from `mnist_data.py`, then re-run `shift_test.py`. How much
    higher does the CNN climb at `±3 px` and `±4 px`?
 
-Continue to Lesson 06a (Recurrent networks) in the [learning plan](../../LEARNING_PLAN.md).
+Continue to [Lesson 06a: Recurrent networks](../../06a-recurrent-networks-1997/docs/HOW_IT_WORKS.md) (or view the full [learning plan](../../LEARNING_PLAN.md)).
