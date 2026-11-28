@@ -152,7 +152,7 @@ flowchart LR
     F["Forget gate f[t]<br/>sigmoid (0..1)"] --> MULF
     I["Input gate i[t]<br/>sigmoid (0..1)"] --> MULI(("×"))
     G["Candidate g[t]<br/>tanh (-1..+1)"] --> MULI
-    MULF --> ADD(("+"))
+    MULF --> ADD(("#43;"))
     MULI --> ADD
     ADD --> CN(["New belt c[t]"])
     CN --> TC["tanh(c[t])"]

@@ -247,6 +247,55 @@ def train_word2vec(
     return model, vocab, history
 
 
+LABEL_CHAR_W = 7.0  # approximate width of one 11.5px monospace character
+
+
+def place_labels(points: list[tuple[float, float]], words: list[str], frame: tuple[float, float, float, float], dot_r: float = 5.0) -> list[tuple[float, float, str]]:
+    """Choose a readable spot for every word label next to its dot.
+
+    Words that keep similar company land almost on top of each other in 2D, so
+    always writing the label to the right of the dot makes labels collide. Each
+    word, in turn, tries 8 spots around its dot (right, left, above, below, then
+    the diagonals) and keeps the first one whose box stays inside `frame`
+    (x0, y0, x1, y1) and covers no earlier label and no other dot. If every
+    spot collides, the least-overlapping one wins.
+
+    Returns `(x, baseline_y, text_anchor)` for each `<text>` element.
+    """
+
+    def overlap(a, b) -> float:
+        w = min(a[2], b[2]) - max(a[0], b[0])
+        h = min(a[3], b[3]) - max(a[1], b[1])
+        return max(0.0, w) * max(0.0, h)
+
+    dots = [(cx - dot_r, cy - dot_r, cx + dot_r, cy + dot_r) for cx, cy in points]
+    taken: list[tuple[float, float, float, float]] = []
+    placed = []
+    for k, ((cx, cy), word) in enumerate(zip(points, words)):
+        tw = len(word) * LABEL_CHAR_W
+        spots = [  # (text x, baseline y, anchor)
+            (cx + 7, cy + 4, "start"), (cx - 7, cy + 4, "end"),
+            (cx, cy - 8, "middle"), (cx, cy + 16, "middle"),
+            (cx + 5, cy - 6, "start"), (cx + 5, cy + 14, "start"),
+            (cx - 5, cy - 6, "end"), (cx - 5, cy + 14, "end"),
+        ]
+        best, best_cost = None, None
+        for x, y, anchor in spots:
+            x0 = x if anchor == "start" else x - tw if anchor == "end" else x - tw / 2
+            box = (x0, y - 9, x0 + tw, y + 3)
+            inside = frame[0] <= box[0] and box[2] <= frame[2] and frame[1] <= box[1] and box[3] <= frame[3]
+            cost = (0.0 if inside else 1e6)
+            cost += sum(overlap(box, t) for t in taken)
+            cost += sum(overlap(box, d) for j, d in enumerate(dots) if j != k)
+            if best_cost is None or cost < best_cost:
+                best, best_cost = (x, y, anchor, box), cost
+            if cost == 0.0:
+                break
+        taken.append(best[3])
+        placed.append(best[:3])
+    return placed
+
+
 def write_word_map_svg(model: SkipGramWord2Vec, vocab: Vocabulary, groups: dict, title: str, out_path: str) -> None:
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     picked_words: list[str] = []
@@ -275,11 +324,11 @@ def write_word_map_svg(model: SkipGramWord2Vec, vocab: Vocabulary, groups: dict,
         f'<line class="axis" x1="{sx(0):.1f}" y1="{py}" x2="{sx(0):.1f}" y2="{py + ph}"/>',
     ]
 
-    for w, (x, y) in zip(picked_words, coords):
-        cx, cy = sx(float(x)), sy(float(y))
-        col = word_colors[w]
-        elems.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.6" fill="{col}"/>')
-        elems.append(f'<text class="lbl" x="{cx + 7:.1f}" y="{cy + 3.8:.1f}">{esc(w)}</text>')
+    points = [(sx(float(x)), sy(float(y))) for x, y in coords]
+    for (cx, cy), w in zip(points, picked_words):
+        elems.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.6" fill="{word_colors[w]}"/>')
+    for (lx, ly, anchor), w in zip(place_labels(points, picked_words, (px, py, px + pw, py + ph)), picked_words):
+        elems.append(f'<text class="lbl" x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}">{esc(w)}</text>')
 
     lx = px
     for g_name, (col, _) in groups.items():
@@ -302,7 +351,7 @@ def write_word_map_svg(model: SkipGramWord2Vec, vocab: Vocabulary, groups: dict,
   .title {{ font-size: 15px; font-weight: 700; fill: var(--ink); }}
   .sub {{ font-size: 12px; fill: var(--muted); }}
   .axis {{ stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }}
-  .lbl {{ font-size: 11.5px; font-weight: 600; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
+  .lbl {{ font-size: 11.5px; font-weight: 600; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }}
   .leg {{ font-size: 12px; fill: var(--muted); }}
 </style>
 <text class="title" x="{px}" y="26">{esc(title)}</text>
@@ -343,12 +392,13 @@ def write_analogy_svg(model: SkipGramWord2Vec, vocab: Vocabulary, out_path: str)
             x1, y1 = sx(float(pos[a][0])), sy(float(pos[a][1]))
             x2, y2 = sx(float(pos[b][0])), sy(float(pos[b][1]))
             elems.append(f'<line class="arr" x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" marker-end="url(#arrow)"/>')
-        for w in words:
-            cx, cy = sx(float(pos[w][0])), sy(float(pos[w][1]))
+        points = [(sx(float(pos[w][0])), sy(float(pos[w][1]))) for w in words]
+        for (cx, cy), w in zip(points, words):
             is_end = any(b == w for _, b in arrows)
             cls = "dst" if is_end else "src"
             elems.append(f'<circle class="{cls}" cx="{cx:.1f}" cy="{cy:.1f}" r="4.8"/>')
-            elems.append(f'<text class="lbl" x="{cx + 7:.1f}" y="{cy + 4:.1f}">{esc(w)}</text>')
+        for (lx, ly, anchor), w in zip(place_labels(points, words, (ox + 4, oy + 4, ox + pw - 4, oy + ph - 4)), words):
+            elems.append(f'<text class="lbl" x="{lx:.1f}" y="{ly:.1f}" text-anchor="{anchor}">{esc(w)}</text>')
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="Learned analogy parallelograms in 2D PCA space">
 <defs>
@@ -376,7 +426,7 @@ def write_analogy_svg(model: SkipGramWord2Vec, vocab: Vocabulary, out_path: str)
   .arr {{ stroke: var(--dst); stroke-width: 2; stroke-dasharray: 4 2; opacity: 0.85; }}
   .src {{ fill: var(--src); }}
   .dst {{ fill: var(--dst); }}
-  .lbl {{ font-size: 11.5px; font-weight: 600; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }}
+  .lbl {{ font-size: 11.5px; font-weight: 600; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; paint-order: stroke; stroke: var(--box); stroke-width: 3px; stroke-linejoin: round; }}
 </style>
 <text class="title" x="42" y="24">{esc("Analogies as parallel arrows: what Skip-Gram learns when contexts are balanced")}</text>
 <text class="sub" x="42" y="42">{esc("Subtracting 'man' and adding 'woman' walks along the dashed arrow from 'king' straight to 'queen'")}</text>
