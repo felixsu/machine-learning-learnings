@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 822 195" role="img" aria-label="LSTM cell memory and gate activations across a quoted Alice sentence">
+<style>
+  svg {
+    --surface: #fcfcfb; --ink: #0b0b0b; --muted: #52514e;
+    --pos: #2a78d6; --neg: #e34948; --gate: #1baf7a;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    svg {
+      --surface: #1a1a19; --ink: #f0efec; --muted: #c3c2b7;
+      --pos: #3987e5; --neg: #e66767; --gate: #199e70;
+    }
+  }
+  .title { font-size: 14.5px; font-weight: 700; fill: var(--ink); }
+  .sub { font-size: 11.5px; fill: var(--muted); }
+  .rlbl { font-size: 11.5px; font-weight: 600; fill: var(--muted); }
+  .ch { font-size: 11px; font-weight: 600; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pos { fill: var(--pos); }
+  .neg { fill: var(--neg); }
+  .gate { fill: var(--gate); }
+</style>
+<text class="title" x="18" y="23">Inside learned LSTM cell #62 (quote correlation |r| = 0.10): memory flips across quotes &amp; brackets</text>
+<text class="sub" x="18" y="41">Blue / Red = cell state shift Δc[t] above/below baseline   ·   Green intensity = gate openness (0..1)</text>
+<text class="rlbl" x="88" y="88" text-anchor="end">Cell c[t]</text>
+<rect class="pos" x="96.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="101.8" y="66" text-anchor="middle">&#x27;</text>
+<rect class="pos" x="109.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="114.8" y="66" text-anchor="middle">O</text>
+<rect class="pos" x="122.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="127.8" y="66" text-anchor="middle">h</text>
+<rect class="pos" x="135.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="140.8" y="66" text-anchor="middle">·</text>
+<rect class="pos" x="148.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="153.8" y="66" text-anchor="middle">d</text>
+<rect class="pos" x="161.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="166.8" y="66" text-anchor="middle">e</text>
+<rect class="pos" x="174.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.81"/>
+<text class="ch" x="179.8" y="66" text-anchor="middle">a</text>
+<rect class="pos" x="187.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.71"/>
+<text class="ch" x="192.8" y="66" text-anchor="middle">r</text>
+<rect class="pos" x="200.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.57"/>
+<text class="ch" x="205.8" y="66" text-anchor="middle">!</text>
+<rect class="pos" x="213.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.48"/>
+<text class="ch" x="218.8" y="66" text-anchor="middle">·</text>
+<rect class="pos" x="226.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.48"/>
+<text class="ch" x="231.8" y="66" text-anchor="middle">O</text>
+<rect class="pos" x="239.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.83"/>
+<text class="ch" x="244.8" y="66" text-anchor="middle">h</text>
+<rect class="pos" x="252.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="257.8" y="66" text-anchor="middle">·</text>
+<rect class="pos" x="265.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="270.8" y="66" text-anchor="middle">d</text>
+<rect class="pos" x="278.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.85"/>
+<text class="ch" x="283.8" y="66" text-anchor="middle">e</text>
+<rect class="pos" x="291.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.72"/>
+<text class="ch" x="296.8" y="66" text-anchor="middle">a</text>
+<rect class="pos" x="304.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.62"/>
+<text class="ch" x="309.8" y="66" text-anchor="middle">r</text>
+<rect class="pos" x="317.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.51"/>
+<text class="ch" x="322.8" y="66" text-anchor="middle">!</text>
+<rect class="pos" x="330.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.32"/>
+<text class="ch" x="335.8" y="66" text-anchor="middle">&#x27;</text>
+<rect class="pos" x="343.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.25"/>
+<text class="ch" x="348.8" y="66" text-anchor="middle">·</text>
+<rect class="pos" x="356.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.10"/>
+<text class="ch" x="361.8" y="66" text-anchor="middle">s</text>
+<rect class="pos" x="369.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.16"/>
+<text class="ch" x="374.8" y="66" text-anchor="middle">a</text>
+<rect class="neg" x="382.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.00"/>
+<text class="ch" x="387.8" y="66" text-anchor="middle">i</text>
+<rect class="pos" x="395.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.03"/>
+<text class="ch" x="400.8" y="66" text-anchor="middle">d</text>
+<rect class="pos" x="408.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.12"/>
+<text class="ch" x="413.8" y="66" text-anchor="middle">·</text>
+<rect class="pos" x="421.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.07"/>
+<text class="ch" x="426.8" y="66" text-anchor="middle">A</text>
+<rect class="pos" x="434.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.36"/>
+<text class="ch" x="439.8" y="66" text-anchor="middle">l</text>
+<rect class="pos" x="447.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.27"/>
+<text class="ch" x="452.8" y="66" text-anchor="middle">i</text>
+<rect class="pos" x="460.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.45"/>
+<text class="ch" x="465.8" y="66" text-anchor="middle">c</text>
+<rect class="pos" x="473.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.27"/>
+<text class="ch" x="478.8" y="66" text-anchor="middle">e</text>
+<rect class="pos" x="486.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.34"/>
+<text class="ch" x="491.8" y="66" text-anchor="middle">·</text>
+<rect class="pos" x="499.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.32"/>
+<text class="ch" x="504.8" y="66" text-anchor="middle">(</text>
+<rect class="pos" x="512.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.30"/>
+<text class="ch" x="517.8" y="66" text-anchor="middle">l</text>
+<rect class="pos" x="525.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.12"/>
+<text class="ch" x="530.8" y="66" text-anchor="middle">o</text>
+<rect class="neg" x="538.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.05"/>
+<text class="ch" x="543.8" y="66" text-anchor="middle">o</text>
+<rect class="neg" x="551.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.19"/>
+<text class="ch" x="556.8" y="66" text-anchor="middle">k</text>
+<rect class="neg" x="564.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.36"/>
+<text class="ch" x="569.8" y="66" text-anchor="middle">i</text>
+<rect class="neg" x="577.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.45"/>
+<text class="ch" x="582.8" y="66" text-anchor="middle">n</text>
+<rect class="neg" x="590.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.55"/>
+<text class="ch" x="595.8" y="66" text-anchor="middle">g</text>
+<rect class="neg" x="603.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.54"/>
+<text class="ch" x="608.8" y="66" text-anchor="middle">·</text>
+<rect class="neg" x="616.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.63"/>
+<text class="ch" x="621.8" y="66" text-anchor="middle">a</text>
+<rect class="neg" x="629.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.67"/>
+<text class="ch" x="634.8" y="66" text-anchor="middle">t</text>
+<rect class="neg" x="642.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.65"/>
+<text class="ch" x="647.8" y="66" text-anchor="middle">·</text>
+<rect class="neg" x="655.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.68"/>
+<text class="ch" x="660.8" y="66" text-anchor="middle">h</text>
+<rect class="neg" x="668.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.81"/>
+<text class="ch" x="673.8" y="66" text-anchor="middle">e</text>
+<rect class="neg" x="681.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.78"/>
+<text class="ch" x="686.8" y="66" text-anchor="middle">r</text>
+<rect class="neg" x="694.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.70"/>
+<text class="ch" x="699.8" y="66" text-anchor="middle">·</text>
+<rect class="neg" x="707.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.73"/>
+<text class="ch" x="712.8" y="66" text-anchor="middle">w</text>
+<rect class="neg" x="720.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="725.8" y="66" text-anchor="middle">a</text>
+<rect class="neg" x="733.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="738.8" y="66" text-anchor="middle">t</text>
+<rect class="neg" x="746.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.82"/>
+<text class="ch" x="751.8" y="66" text-anchor="middle">c</text>
+<rect class="neg" x="759.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<text class="ch" x="764.8" y="66" text-anchor="middle">h</text>
+<rect class="neg" x="772.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.75"/>
+<text class="ch" x="777.8" y="66" text-anchor="middle">)</text>
+<rect class="neg" x="785.0" y="72" width="11.5" height="24" rx="2" fill-opacity="0.61"/>
+<text class="ch" x="790.8" y="66" text-anchor="middle">.</text>
+<text class="rlbl" x="88" y="128" text-anchor="end">Forget f[t]</text>
+<rect class="gate" x="96.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="109.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="122.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.67"/>
+<rect class="gate" x="135.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.37"/>
+<rect class="gate" x="148.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="161.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="174.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="187.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="200.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<rect class="gate" x="213.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.87"/>
+<rect class="gate" x="226.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="239.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.40"/>
+<rect class="gate" x="252.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.32"/>
+<rect class="gate" x="265.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="278.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="291.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="304.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="317.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.87"/>
+<rect class="gate" x="330.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="343.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<rect class="gate" x="356.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="369.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="382.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="395.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="408.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="421.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="434.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.75"/>
+<rect class="gate" x="447.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="460.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="473.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="486.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.77"/>
+<rect class="gate" x="499.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="512.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="525.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="538.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="551.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="564.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="577.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="590.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="603.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="616.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="629.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="642.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="655.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="668.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="681.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="694.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.87"/>
+<rect class="gate" x="707.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="720.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="733.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="746.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.86"/>
+<rect class="gate" x="759.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="772.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.86"/>
+<rect class="gate" x="785.0" y="112" width="11.5" height="24" rx="2" fill-opacity="0.86"/>
+<text class="rlbl" x="88" y="164" text-anchor="end">Input i[t]</text>
+<rect class="gate" x="96.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="109.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.65"/>
+<rect class="gate" x="122.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.78"/>
+<rect class="gate" x="135.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.36"/>
+<rect class="gate" x="148.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.63"/>
+<rect class="gate" x="161.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.37"/>
+<rect class="gate" x="174.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="187.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.56"/>
+<rect class="gate" x="200.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.86"/>
+<rect class="gate" x="213.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.79"/>
+<rect class="gate" x="226.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.29"/>
+<rect class="gate" x="239.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.64"/>
+<rect class="gate" x="252.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.81"/>
+<rect class="gate" x="265.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.51"/>
+<rect class="gate" x="278.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.23"/>
+<rect class="gate" x="291.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="304.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.59"/>
+<rect class="gate" x="317.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.81"/>
+<rect class="gate" x="330.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="343.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.78"/>
+<rect class="gate" x="356.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.84"/>
+<rect class="gate" x="369.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.14"/>
+<rect class="gate" x="382.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.87"/>
+<rect class="gate" x="395.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.76"/>
+<rect class="gate" x="408.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.05"/>
+<rect class="gate" x="421.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.77"/>
+<rect class="gate" x="434.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.85"/>
+<rect class="gate" x="447.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.56"/>
+<rect class="gate" x="460.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="473.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="486.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.67"/>
+<rect class="gate" x="499.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.74"/>
+<rect class="gate" x="512.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.83"/>
+<rect class="gate" x="525.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="538.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="551.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.88"/>
+<rect class="gate" x="564.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="577.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="590.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.48"/>
+<rect class="gate" x="603.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.42"/>
+<rect class="gate" x="616.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.86"/>
+<rect class="gate" x="629.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="642.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.54"/>
+<rect class="gate" x="655.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.53"/>
+<rect class="gate" x="668.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="681.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="694.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="707.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.70"/>
+<rect class="gate" x="720.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.89"/>
+<rect class="gate" x="733.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.90"/>
+<rect class="gate" x="746.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.53"/>
+<rect class="gate" x="759.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.63"/>
+<rect class="gate" x="772.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.58"/>
+<rect class="gate" x="785.0" y="148" width="11.5" height="24" rx="2" fill-opacity="0.58"/>
+</svg>

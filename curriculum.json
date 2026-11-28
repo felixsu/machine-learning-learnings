@@ -54,23 +54,23 @@
     },
     {
       "id": "06a",
-      "folder": null,
+      "folder": "06a-recurrent-networks-1997",
       "title": "Recurrent networks",
       "year": "1990–1997",
-      "status": "planned",
-      "demo": null,
+      "status": "done",
+      "demo": "rnn",
       "summary": "Networks with memory read text one character at a time (RNN and LSTM).",
-      "planSection": "06a: Recurrent networks (1990–1997)"
+      "planSection": null
     },
     {
       "id": "06b",
-      "folder": null,
+      "folder": "06b-word-embeddings-2013",
       "title": "Word embeddings",
       "year": "2013",
-      "status": "planned",
-      "demo": null,
+      "status": "done",
+      "demo": "embeddings",
       "summary": "Words become vectors, so similar words sit close together (word2vec).",
-      "planSection": "06b: Word embeddings (2013)"
+      "planSection": null
     },
     {
       "id": "06c",

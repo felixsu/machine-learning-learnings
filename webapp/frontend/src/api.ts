@@ -430,6 +430,9 @@ export interface CnnTrace {
   workedStep: CnnWorkedStep;
 }
 
+export type { RnnTrace } from "./lib/rnn";
+export type { EmbeddingsTrace } from "./lib/embeddings";
+
 // ---- fetch helpers -----------------------------------------------------------
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);

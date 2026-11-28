@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" role="img" aria-label="CharLSTM training loss and evolving generated text on Alice in Wonderland">
+<style>
+  svg {
+    --surface: #fcfcfb; --card: #f6f5f2; --border: #dddcd6; --ink: #0b0b0b; --muted: #52514e;
+    --tr: #2a78d6; --te: #eb6834;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    svg {
+      --surface: #1a1a19; --card: #242422; --border: #353532; --ink: #f0efec; --muted: #c3c2b7;
+      --tr: #3987e5; --te: #d95926;
+    }
+  }
+  .title { font-size: 15px; font-weight: 700; fill: var(--ink); }
+  .sub { font-size: 12px; fill: var(--muted); }
+  .ax { font-size: 11px; fill: var(--muted); }
+  .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; }
+  .tr-line { stroke: var(--tr); stroke-width: 2.4; }
+  .te-line { stroke: var(--te); stroke-width: 2.2; stroke-dasharray: 5 3; }
+  .card { fill: var(--card); stroke: var(--border); stroke-width: 1; }
+  .card-h { font-size: 11.5px; font-weight: 600; fill: var(--muted); }
+  .mono { font-size: 11.5px; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+<text class="title" x="24" y="24">From random noise to Wonderland prose: 64-unit CharLSTM on alice.txt</text>
+<text class="sub" x="24" y="43">Blue = train cross-entropy (nats/char)   ·   Orange dashed = unseen Chapter XII test loss</text>
+<line class="grid" x1="56" y1="282.8" x2="356" y2="282.8"/>
+<text class="ax" x="50" y="286.3" text-anchor="end">1.5</text>
+<line class="grid" x1="56" y1="244.1" x2="356" y2="244.1"/>
+<text class="ax" x="50" y="247.6" text-anchor="end">2.0</text>
+<line class="grid" x1="56" y1="205.4" x2="356" y2="205.4"/>
+<text class="ax" x="50" y="208.9" text-anchor="end">2.5</text>
+<line class="grid" x1="56" y1="166.6" x2="356" y2="166.6"/>
+<text class="ax" x="50" y="170.1" text-anchor="end">3.0</text>
+<line class="grid" x1="56" y1="127.9" x2="356" y2="127.9"/>
+<text class="ax" x="50" y="131.4" text-anchor="end">3.5</text>
+<line class="grid" x1="56" y1="89.2" x2="356" y2="89.2"/>
+<text class="ax" x="50" y="92.7" text-anchor="end">4.0</text>
+<text class="ax" x="56.0" y="324" text-anchor="middle">0</text>
+<text class="ax" x="206.0" y="324" text-anchor="middle">750</text>
+<text class="ax" x="356.0" y="324" text-anchor="middle">1500</text>
+<polyline fill="none" class="tr-line" points="56.0,76.0 86.0,202.5 106.0,237.3 156.0,252.7 206.0,263.1 256.0,270.2 306.0,274.6 356.0,278.1"/>
+<polyline fill="none" class="te-line" points="56.0,75.4 86.0,225.2 106.0,242.9 156.0,255.8 206.0,262.8 256.0,262.9 306.0,269.0 356.0,271.9"/>
+<text class="ax" x="206.0" y="346" text-anchor="middle">Mini-batch training steps</text>
+<rect class="card" x="382" y="60" width="376" height="62" rx="6"/>
+<text class="card-h" x="394" y="80">Step 0 · test loss 4.18 (6.03 bits/char)</text>
+<text class="mono" x="394" y="103">Alice Uw.wGOnNW iWHlFR,N;DiEUywhYE3wV,ak_t!WR&#x27;ao[DoUVh.m...</text>
+<rect class="card" x="382" y="130" width="376" height="62" rx="6"/>
+<text class="card-h" x="394" y="150">Step 250 · test loss 2.02 (2.91 bits/char)</text>
+<text class="mono" x="394" y="173">Alice pooke, I itilad / hary to wime a dar you limce to ...</text>
+<rect class="card" x="382" y="200" width="376" height="62" rx="6"/>
+<text class="card-h" x="394" y="220">Step 750 · test loss 1.76 (2.54 bits/char)</text>
+<text class="mono" x="394" y="243">Alice all, said the Pight waices me withen whithing to i...</text>
+<rect class="card" x="382" y="270" width="376" height="62" rx="6"/>
+<text class="card-h" x="394" y="290">Step 1500 · test loss 1.64 (2.37 bits/char)</text>
+<text class="mono" x="394" y="313">Alice curtais. The March Hoone to gook was to / go the l...</text>
+</svg>

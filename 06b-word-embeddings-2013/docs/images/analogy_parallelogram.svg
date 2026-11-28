@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Learned analogy parallelograms in 2D PCA space">
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#2a78d6"/>
+  </marker>
+</defs>
+<style>
+  svg {
+    --surface: #fcfcfb; --box: #f6f5f2; --border: #dddcd6; --ink: #0b0b0b; --muted: #52514e;
+    --src: #eb6834; --dst: #2a78d6;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    svg {
+      --surface: #1a1a19; --box: #242422; --border: #353532; --ink: #f0efec; --muted: #c3c2b7;
+      --src: #d95926; --dst: #3987e5;
+    }
+  }
+  .title { font-size: 15px; font-weight: 700; fill: var(--ink); }
+  .sub { font-size: 12px; fill: var(--muted); }
+  .ph { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+  .box { fill: var(--box); stroke: var(--border); stroke-width: 1; }
+  .arr { stroke: var(--dst); stroke-width: 2; stroke-dasharray: 4 2; opacity: 0.85; }
+  .src { fill: var(--src); }
+  .dst { fill: var(--dst); }
+  .lbl { font-size: 11.5px; font-weight: 600; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+<text class="title" x="42" y="24">Analogies as parallel arrows: what Skip-Gram learns when contexts are balanced</text>
+<text class="sub" x="42" y="42">Subtracting &#x27;man&#x27; and adding &#x27;woman&#x27; walks along the dashed arrow from &#x27;king&#x27; straight to &#x27;queen&#x27;</text>
+<rect class="box" x="42" y="68" width="310" height="235" rx="6"/>
+<text class="ph" x="42" y="58">Royalty + Gender: king - man + woman = queen</text>
+<line class="arr" x1="307.0" y1="185.3" x2="213.2" y2="104.7" marker-end="url(#arrow)"/>
+<line class="arr" x1="309.9" y1="192.2" x2="205.8" y2="105.7" marker-end="url(#arrow)"/>
+<line class="arr" x1="190.9" y1="267.8" x2="62.2" y2="181.9" marker-end="url(#arrow)"/>
+<line class="arr" x1="213.5" y1="261.2" x2="73.5" y2="185.2" marker-end="url(#arrow)"/>
+<circle class="src" cx="307.0" cy="185.3" r="4.8"/>
+<text class="lbl" x="314.0" y="189.3">man</text>
+<circle class="dst" cx="213.2" cy="104.7" r="4.8"/>
+<text class="lbl" x="220.2" y="108.7">king</text>
+<circle class="src" cx="309.9" cy="192.2" r="4.8"/>
+<text class="lbl" x="316.9" y="196.2">woman</text>
+<circle class="dst" cx="205.8" cy="105.7" r="4.8"/>
+<text class="lbl" x="212.8" y="109.7">queen</text>
+<circle class="src" cx="190.9" cy="267.8" r="4.8"/>
+<text class="lbl" x="197.9" y="271.8">boy</text>
+<circle class="dst" cx="62.2" cy="181.9" r="4.8"/>
+<text class="lbl" x="69.2" y="185.9">prince</text>
+<circle class="src" cx="213.5" cy="261.2" r="4.8"/>
+<text class="lbl" x="220.5" y="265.2">girl</text>
+<circle class="dst" cx="73.5" cy="185.2" r="4.8"/>
+<text class="lbl" x="80.5" y="189.2">princess</text>
+<rect class="box" x="412" y="68" width="310" height="235" rx="6"/>
+<text class="ph" x="412" y="58">Capital + Country: paris - france + italy = rome</text>
+<line class="arr" x1="451.9" y1="154.0" x2="701.8" y2="138.3" marker-end="url(#arrow)"/>
+<line class="arr" x1="465.7" y1="237.3" x2="640.6" y2="238.2" marker-end="url(#arrow)"/>
+<line class="arr" x1="452.9" y1="154.8" x2="689.1" y2="190.5" marker-end="url(#arrow)"/>
+<circle class="src" cx="451.9" cy="154.0" r="4.8"/>
+<text class="lbl" x="458.9" y="158.0">france</text>
+<circle class="dst" cx="701.8" cy="138.3" r="4.8"/>
+<text class="lbl" x="708.8" y="142.3">paris</text>
+<circle class="src" cx="465.7" cy="237.3" r="4.8"/>
+<text class="lbl" x="472.7" y="241.3">italy</text>
+<circle class="dst" cx="640.6" cy="238.2" r="4.8"/>
+<text class="lbl" x="647.6" y="242.2">rome</text>
+<circle class="src" cx="452.9" cy="154.8" r="4.8"/>
+<text class="lbl" x="459.9" y="158.8">england</text>
+<circle class="dst" cx="689.1" cy="190.5" r="4.8"/>
+<text class="lbl" x="696.1" y="194.5">london</text>
+</svg>

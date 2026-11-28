@@ -20,14 +20,22 @@ from fastapi.responses import FileResponse, Response
 from pydantic import ValidationError
 
 from . import content
-from .demos import cnn, digits, mlp, perceptron, softmax
+from .demos import cnn, digits, embeddings, mlp, perceptron, rnn, softmax
 from .jobs import JobFailed, JobNotFound, JobNotReady, jobs
 
 app = FastAPI(title="ML history learning modules")
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # demo key (curriculum.json "demo" field) -> module with Params, trace() and optionally step_detail()
-DEMOS = {"perceptron": perceptron, "mlp": mlp, "softmax": softmax, "digits": digits, "cnn": cnn}
+DEMOS = {
+    "perceptron": perceptron,
+    "mlp": mlp,
+    "softmax": softmax,
+    "digits": digits,
+    "cnn": cnn,
+    "rnn": rnn,
+    "embeddings": embeddings,
+}
 
 
 @app.middleware("http")
@@ -168,6 +176,11 @@ def start_demo_job(module_id: str, body: dict = Body(default_factory=dict)):
             status_code=400,
             detail=f"epochs × train_size = {params.epochs * params.train_size:,} exceeds limit ({cnn.MAX_IMAGE_UPDATES:,})",
         )
+    if hasattr(demo, "validate_params"):
+        try:
+            demo.validate_params(params)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc))
     return jobs.submit(demo_key, demo, params)
 
 

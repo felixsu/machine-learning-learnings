@@ -1,0 +1,234 @@
+/* Scoped styles for Lesson 06a (Recurrent networks & LSTM) */
+
+.rnn-tablist {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scroll-snap-type: inline proximity;
+  gap: 6px;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface-1);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding-inline: 8px;
+}
+
+.rnn-tablist [role="tab"] {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  border: 0;
+  background: transparent;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rnn-tablist [role="tab"]:hover {
+  color: var(--text-primary);
+}
+
+.rnn-tablist [role="tab"][aria-selected="true"] {
+  color: var(--accent);
+}
+
+.rnn-tablist [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 3px solid var(--accent);
+}
+
+.rnn-tabpanel-inner {
+  padding-block-start: 16px;
+}
+
+.rnn-sample-box {
+  background: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font: 13.5px/1.6 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin-block-start: 8px;
+}
+
+.rnn-metrics-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  margin-block-end: 8px;
+}
+
+.rnn-metrics-strip b {
+  color: var(--text-primary);
+  font-family: var(--mono);
+}
+
+.rnn-gate-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  margin-block-end: 12px;
+}
+
+.rnn-gate-controls label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.rnn-gate-controls input[type="text"] {
+  min-inline-size: min(360px, 100%);
+  background: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.rnn-gate-controls select {
+  background: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+.rnn-char-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 10px;
+  background: var(--surface-0);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.rnn-char-cell {
+  display: grid;
+  justify-items: center;
+  min-inline-size: 26px;
+  padding: 4px 3px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: transparent;
+  font-family: var(--mono);
+}
+
+.rnn-char-cell.selected {
+  border-color: var(--text-primary);
+  outline: 2px solid var(--accent);
+}
+
+.rnn-char-glyph {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.rnn-char-val {
+  font-size: 9.5px;
+  color: var(--text-secondary);
+}
+
+.rnn-temp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-block: 10px;
+  font-size: 13.5px;
+}
+
+.rnn-temp-bar input[type="range"] {
+  accent-color: var(--accent);
+}
+
+/* Responsive data table container (modern-web-guidance responsive-table) */
+.rnn-table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.rnn-data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font: 12.5px/1.45 var(--mono);
+  --label-2: "Transition";
+  --label-3: "Memory h[t]";
+  --label-4: "p(true) before -> after";
+  --label-5: "Blame (p - 1)";
+  --label-6: "||dL/dh[t]||";
+}
+
+.rnn-data-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.rnn-data-table th {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  font: 600 12px var(--sans);
+  padding: 6px 8px;
+  text-align: left;
+  border-block-end: 1px solid var(--border);
+}
+
+.rnn-data-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface-1);
+  font-family: var(--mono);
+  color: var(--text-primary);
+}
+
+.rnn-data-table td {
+  padding: 6px 8px;
+  border-block-end: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+@container (width < 560px) {
+  .rnn-data-table,
+  .rnn-data-table thead,
+  .rnn-data-table tbody,
+  .rnn-data-table tr,
+  .rnn-data-table th,
+  .rnn-data-table td {
+    display: block;
+  }
+
+  .rnn-data-table thead {
+    display: none;
+  }
+
+  .rnn-data-table tr {
+    border-block-end: 2px solid var(--border);
+  }
+
+  .rnn-data-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--surface-2);
+  }
+
+  .rnn-data-table td:nth-child(2)::before { content: var(--label-2) ": "; color: var(--text-muted); }
+  .rnn-data-table td:nth-child(3)::before { content: var(--label-3) ": "; color: var(--text-muted); }
+  .rnn-data-table td:nth-child(4)::before { content: var(--label-4) ": "; color: var(--text-muted); }
+  .rnn-data-table td:nth-child(5)::before { content: var(--label-5) ": "; color: var(--text-muted); }
+  .rnn-data-table td:nth-child(6)::before { content: var(--label-6) ": "; color: var(--text-muted); }
+}

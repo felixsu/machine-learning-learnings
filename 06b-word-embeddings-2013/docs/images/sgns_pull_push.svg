@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 230" role="img" aria-label="Skip-Gram Negative Sampling pull and push forces">
+<style>
+  svg {
+    --surface: #fcfcfb; --card: #f6f5f2; --border: #dddcd6; --ink: #0b0b0b; --muted: #52514e;
+    --good: #2a78d6; --bad: #e34948;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    svg {
+      --surface: #1a1a19; --card: #242422; --border: #353532; --ink: #f0efec; --muted: #c3c2b7;
+      --good: #3987e5; --bad: #e66767;
+    }
+  }
+  .title { font-size: 15px; font-weight: 700; fill: var(--ink); }
+  .sub { font-size: 12px; fill: var(--muted); }
+  .box { fill: var(--card); stroke: var(--border); stroke-width: 1.2; }
+  .center { fill: var(--good); fill-opacity: 0.14; stroke: var(--good); stroke-width: 2; }
+  .word { font-size: 13px; font-weight: 700; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .meta { font-size: 11px; fill: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .pull { stroke: var(--good); stroke-width: 2.6; }
+  .push { stroke: var(--bad); stroke-width: 2; stroke-dasharray: 5 3; }
+</style>
+<text class="title" x="24" y="25">One Skip-Gram Negative Sampling update = 1 gravitational pull + K repulsive pushes</text>
+<text class="sub" x="24" y="44">Instead of normalizing softmax over all V words, SGNS updates just (1 + K) word vectors using blame = prob - target</text>
+
+<rect class="center" x="275" y="102" width="140" height="52" rx="8"/>
+<text class="word" x="345" y="125" text-anchor="middle">center: "alice"</text>
+<text class="meta" x="345" y="143" text-anchor="middle">W_in[alice] (D=24)</text>
+
+<rect class="box" x="26" y="96" width="175" height="64" rx="8"/>
+<text class="word" x="113" y="119" text-anchor="middle">+1 "rabbit"</text>
+<text class="meta" x="113" y="136" text-anchor="middle">p=0.49 -&gt; 0.50</text>
+<text class="meta" x="113" y="151" text-anchor="middle">PULL (blame -0.51)</text>
+<line class="pull" x1="272" y1="128" x2="205" y2="128"/>
+
+<rect class="box" x="495" y="64" width="198" height="54" rx="8"/>
+<text class="word" x="594" y="85" text-anchor="middle">0 "table" (noise)</text>
+<text class="meta" x="594" y="104" text-anchor="middle">PUSH (blame +0.49)</text>
+<line class="push" x1="418" y1="115" x2="492" y2="92"/>
+
+<rect class="box" x="495" y="136" width="198" height="54" rx="8"/>
+<text class="word" x="594" y="157" text-anchor="middle">0 "three" (noise)</text>
+<text class="meta" x="594" y="176" text-anchor="middle">PUSH (blame +0.50)</text>
+<line class="push" x1="418" y1="140" x2="492" y2="162"/>
+</svg>

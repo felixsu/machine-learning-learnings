@@ -116,8 +116,11 @@ update:    w_out    -= lr * (H.T @ delta_out)
            w_hidden -= lr * (X.T @ delta_hidden)
 ```
 
-## Next lesson
+## Next lessons (two parallel branches!)
 
-[04: Handwritten digit recognition (1989–1998)](../04-handwritten-digits-1998/README.md):
-take this exact 6-line `MatrixSoftmaxNetwork` and scale `15` pixels → `784`
-pixels and `3` classes → `10` digits on 60,000 real MNIST handwriting images.
+- **Vision path — [04: Handwritten digit recognition (1989–1998)](../04-handwritten-digits-1998/README.md):**
+  take this exact 6-line `MatrixSoftmaxNetwork` and scale `15` pixels → `784`
+  pixels and `3` classes → `10` digits on 60,000 real MNIST handwriting images.
+- **Language path — [06a: Recurrent networks (1990–1997)](../06a-recurrent-networks-1997/README.md):**
+  add a recurrent memory loop (`SimpleRNN` & `LSTM`) so a network can read text
+  one character at a time instead of forgetting everything after each input.

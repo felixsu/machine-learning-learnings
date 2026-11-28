@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 400" role="img" aria-label="Alice&#x27;s Adventures in Wonderland (~27,000 words): learned 24D word neighbourhoods">
+<style>
+  svg {
+    --surface: #fcfcfb; --border: #dddcd6; --ink: #0b0b0b; --muted: #52514e;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--surface);
+  }
+  @media (prefers-color-scheme: dark) {
+    svg {
+      --surface: #1a1a19; --border: #353532; --ink: #f0efec; --muted: #c3c2b7;
+    }
+  }
+  .title { font-size: 15px; font-weight: 700; fill: var(--ink); }
+  .sub { font-size: 12px; fill: var(--muted); }
+  .axis { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
+  .lbl { font-size: 11.5px; font-weight: 600; fill: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .leg { font-size: 12px; fill: var(--muted); }
+</style>
+<text class="title" x="48" y="26">Alice&#x27;s Adventures in Wonderland (~27,000 words): learned 24D word neighbourhoods</text>
+<text class="sub" x="48" y="45">2D PCA projection of unit-normalised Skip-Gram vectors — words sharing similar contexts cluster together</text>
+<line class="axis" x1="48" y1="213.0" x2="692" y2="213.0"/>
+<line class="axis" x1="370.0" y1="68" x2="370.0" y2="358"/>
+<circle cx="480.5" cy="211.7" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="487.5" y="215.5">alice</text>
+<circle cx="316.3" cy="260.6" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="323.3" y="264.4">rabbit</text>
+<circle cx="482.9" cy="243.4" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="489.9" y="247.2">queen</text>
+<circle cx="508.5" cy="248.8" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="515.5" y="252.6">king</text>
+<circle cx="668.1" cy="176.9" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="675.1" y="180.7">hatter</text>
+<circle cx="610.1" cy="143.3" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="617.1" y="147.1">hare</text>
+<circle cx="521.9" cy="136.1" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="528.9" y="139.9">dormouse</text>
+<circle cx="526.6" cy="147.8" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="533.6" y="151.6">cat</text>
+<circle cx="513.9" cy="212.7" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="520.9" y="216.5">duchess</text>
+<circle cx="386.2" cy="282.2" r="4.6" fill="#2a78d6"/>
+<text class="lbl" x="393.2" y="286.0">mouse</text>
+<circle cx="569.5" cy="272.9" r="4.6" fill="#eb6834"/>
+<text class="lbl" x="576.5" y="276.7">said</text>
+<circle cx="383.3" cy="178.1" r="4.6" fill="#eb6834"/>
+<text class="lbl" x="390.3" y="181.9">thought</text>
+<circle cx="343.4" cy="301.2" r="4.6" fill="#eb6834"/>
+<text class="lbl" x="350.4" y="305.0">cried</text>
+<circle cx="530.3" cy="290.3" r="4.6" fill="#eb6834"/>
+<text class="lbl" x="537.3" y="294.1">asked</text>
+<circle cx="566.2" cy="239.5" r="4.6" fill="#eb6834"/>
+<text class="lbl" x="573.2" y="243.3">replied</text>
+<circle cx="584.5" cy="201.3" r="4.6" fill="#eb6834"/>
+<text class="lbl" x="591.5" y="205.1">remarked</text>
+<circle cx="277.7" cy="191.4" r="4.6" fill="#eb6834"/>
+<text class="lbl" x="284.7" y="195.2">knew</text>
+<circle cx="362.0" cy="205.8" r="4.6" fill="#eb6834"/>
+<text class="lbl" x="369.0" y="209.6">looked</text>
+<circle cx="309.5" cy="255.4" r="4.6" fill="#1baf7a"/>
+<text class="lbl" x="316.5" y="259.2">two</text>
+<circle cx="245.1" cy="271.4" r="4.6" fill="#1baf7a"/>
+<text class="lbl" x="252.1" y="275.2">three</text>
+<circle cx="124.6" cy="243.7" r="4.6" fill="#1baf7a"/>
+<text class="lbl" x="131.6" y="247.5">four</text>
+<circle cx="331.3" cy="265.6" r="4.6" fill="#1baf7a"/>
+<text class="lbl" x="338.3" y="269.4">five</text>
+<circle cx="75.2" cy="202.1" r="4.6" fill="#1baf7a"/>
+<text class="lbl" x="82.2" y="205.9">little</text>
+<circle cx="160.1" cy="200.0" r="4.6" fill="#1baf7a"/>
+<text class="lbl" x="167.1" y="203.8">large</text>
+<circle cx="215.3" cy="105.8" r="4.6" fill="#1baf7a"/>
+<text class="lbl" x="222.3" y="109.6">small</text>
+<circle cx="103.8" cy="241.5" r="4.6" fill="#1baf7a"/>
+<text class="lbl" x="110.8" y="245.3">long</text>
+<circle cx="281.7" cy="118.8" r="4.6" fill="#eda100"/>
+<text class="lbl" x="288.7" y="122.6">garden</text>
+<circle cx="264.6" cy="103.2" r="4.6" fill="#eda100"/>
+<text class="lbl" x="271.6" y="107.0">door</text>
+<circle cx="196.8" cy="155.1" r="4.6" fill="#eda100"/>
+<text class="lbl" x="203.8" y="158.9">table</text>
+<circle cx="483.3" cy="190.2" r="4.6" fill="#eda100"/>
+<text class="lbl" x="490.3" y="194.0">tea</text>
+<circle cx="376.7" cy="177.1" r="4.6" fill="#eda100"/>
+<text class="lbl" x="383.7" y="180.9">head</text>
+<circle cx="301.1" cy="244.7" r="4.6" fill="#eda100"/>
+<text class="lbl" x="308.1" y="248.5">hand</text>
+<circle cx="176.6" cy="193.2" r="4.6" fill="#eda100"/>
+<text class="lbl" x="183.6" y="197.0">eyes</text>
+<circle cx="302.5" cy="330.2" r="4.6" fill="#eda100"/>
+<text class="lbl" x="309.5" y="334.0">voice</text>
+<circle cx="53" cy="384" r="4.5" fill="#2a78d6"/>
+<text class="leg" x="62" y="388">Characters</text>
+<circle cx="208" cy="384" r="4.5" fill="#eb6834"/>
+<text class="leg" x="217" y="388">Speech &amp; Mind</text>
+<circle cx="363" cy="384" r="4.5" fill="#1baf7a"/>
+<text class="leg" x="372" y="388">Numbers &amp; Size</text>
+<circle cx="518" cy="384" r="4.5" fill="#eda100"/>
+<text class="leg" x="527" y="388">Places &amp; Things</text>
+</svg>

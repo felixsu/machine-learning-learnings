@@ -25,8 +25,8 @@ weakness of the lesson before it.
 | 03 | Multi-class networks, softmax & mini-batches | 1987–1990 | ✅ done | [03-multiclass-softmax-1989](03-multiclass-softmax-1989/README.md) |
 | 04 | Handwritten digit recognition | 1989–1998 | ✅ done | [04-handwritten-digits-1998](04-handwritten-digits-1998/README.md) |
 | 05 | Convolutional neural networks | 1989–1998 | ✅ done | [05-convolutional-networks-1998](05-convolutional-networks-1998/README.md) |
-| 06a | Recurrent networks: learning sequences | 1990–1997 | ⬜ planned | `06a-recurrent-networks-1997` |
-| 06b | Word embeddings: words as numbers | 2013 | ⬜ planned | `06b-word-embeddings-2013` |
+| 06a | Recurrent networks: learning sequences | 1990–1997 | ✅ done | [06a-recurrent-networks-1997](06a-recurrent-networks-1997/README.md) |
+| 06b | Word embeddings: words as numbers | 2013 | ✅ done | [06b-word-embeddings-2013](06b-word-embeddings-2013/README.md) |
 | 06c | Attention & the Transformer | 2017 | ⬜ planned | `06c-transformer-2017` |
 
 ```mermaid
@@ -43,8 +43,8 @@ flowchart LR
 
     classDef done fill:#2e7d32,color:#ffffff,stroke:#1b5e20
     classDef todo fill:#eceff1,color:#263238,stroke:#90a4ae
-    class L01,L02,L03,L04,L05 done
-    class L06a,L06b,L06c todo
+    class L01,L02,L03,L04,L05,L06a,L06b done
+    class L06c todo
 ```
 
 What each lesson fixes:
