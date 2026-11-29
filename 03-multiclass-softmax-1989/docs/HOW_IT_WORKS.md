@@ -35,7 +35,7 @@ flowchart LR
     Z --> S["Softmax<br/>p0+p1+p2 = 1"]
 ```
 
-Total learnable numbers: `2 × 6 + 6 + 6 × 3 + 3 = 39` weights — small enough to
+Total learnable numbers: $2 \times 6 + 6 + 6 \times 3 + 3 = 39$ weights — small enough to
 inspect every single one!
 
 ---
@@ -53,23 +53,23 @@ three independent sigmoids don't talk to each other — they could output
 **Softmax** (John S. Bridle, 1989) makes the classes **compete** for a single
 `1.0` (`100%`) budget in two steps:
 
-1. **Make every score positive with `e^z`** (`e ≈ 2.718`). Raising `e` to a
-   negative number gives a small positive number (`e^(−2) = 0.135`), while bigger
-   scores get amplified (`e^(+2) = 7.389`).
-   *(Code trick: we subtract `max(z)` from every score before `exp()`. Because
-   `e^(a − m) / ∑ e^(b − m)` divides top and bottom by the exact same `e^m`, the
-   probabilities do not change at all, and `math.exp()` can never overflow!)*
-2. **Divide each `e^z` by their sum** so they add up to `1.0`.
+1. **Make every score positive with $e^z$** ($e \approx 2.718$). Raising $e$ to a
+   negative number gives a small positive number ($e^{-2} = 0.135$), while bigger
+   scores get amplified ($e^{+2} = 7.389$).
+   (Code trick: we subtract $\max(z)$ from every score before `exp()`. Because
+   $e^{a - m} / \sum e^{b - m}$ divides top and bottom by the exact same $e^m$, the
+   probabilities do not change at all, and `math.exp()` can never overflow!)
+2. **Divide each $e^z$ by their sum** so they add up to `1.0`.
 
-```txt
-probability[c] = exp(z[c] − max_z) / sum of exp(z[k] − max_z) for all classes k
+```math
+\text{probability}[c] = \frac{e^{\,z[c] - \max z}}{\sum_{k \,\in\, \text{all classes}} e^{\,z[k] - \max z}}
 ```
 
 Here are the exact numbers from `python3 train_iris.py --trace` on flower `#20`
 (a *setosa* with `petal_length = 1.5 cm, petal_width = 0.3 cm`, where
 `max_z = +0.5392` and the sum of shifted exponentials is `2.5078`):
 
-| Class `c` | Raw score `z[c]` | `exp(z[c] − 0.5392)` | `probability[c]` | `one_hot` target |
+| Class `c` | Raw score `z[c]` | $e^{z[c] - 0.5392}$ | `probability[c]` | `one_hot` target |
 |:---------:|-----------------:|---------------------:|-----------------:|:----------------:|
 | **`0` (*setosa*)** | **`+0.5392`** | **`1.0000`** | **`0.3987` (`39.9%`)** | **`1`** |
 | `1` (*versicolor*) | `+0.2975` | `0.7853` | `0.3132` (`31.3%`) | `0` |
@@ -85,15 +85,15 @@ Here are the exact numbers from `python3 train_iris.py --trace` on flower `#20`
 Cross-entropy looks at the probability `p` the network gave to the **true class**
 and takes its negative natural logarithm:
 
-```txt
-loss = −log(probability of the true class)
+```math
+\text{loss} = -\log(\text{probability of the true class})
 ```
 
-| `p` on true class | `−log(p)` | What it means |
+| `p` on true class | $-\log p$ | What it means |
 |------------------:|----------:|---------------|
 | `0.99` | `0.010` | Confident and right → tiny loss |
 | `0.3987` *(trace above)* | `0.919` | Leaning right on step 1 |
-| `0.3333` | `1.099` | Blind 1-in-3 guess (`−log(1/3)`) |
+| `0.3333` | `1.099` | Blind 1-in-3 guess: $-\log(1/3)$ |
 | `0.05` | `2.996` | Pretty sure of the wrong species |
 | `0.001` | `6.908` | 99.9% sure of the wrong answer → **huge alarm!** |
 
@@ -101,21 +101,24 @@ loss = −log(probability of the true class)
 
 Remember Lesson 02's output blame formula?
 
-```txt
-Lesson 02 (sigmoid + squared error):   delta_out = (out − target) × out × (1 − out)
-                                                    └─ error ─┘    └─ sigmoid slope ─┘
+Lesson 02 (sigmoid + squared error):
+
+```math
+\delta_{\text{out}} = \underbrace{(\text{out} - \text{target})}_{\text{error}} \times \underbrace{\text{out} \times (1 - \text{out})}_{\text{sigmoid slope}}
 ```
 
-Suppose `target = 1`, and bad starting weights gave `z = −4.5`, so
-`out = sigmoid(−4.5) = 0.0110`. The neuron is **98.9% wrong**, yet its sigmoid
-slope is `0.0110 × 0.9890 = 0.0109` — shrinking the blame by **90×** because the
+Suppose $\text{target} = 1$, and bad starting weights gave $z = -4.5$, so
+$\text{out} = \text{sigmoid}(-4.5) = 0.0110$. The neuron is **98.9% wrong**, yet its sigmoid
+slope is $0.0110 \times 0.9890 = 0.0109$ — shrinking the blame by **90×** because the
 S-curve is flat at its ends!
 
-When you pair **softmax** (`e^z / ∑ e^z`) with **cross-entropy** (`−log p`), the
-`log` undoes the `exp`, and the flat-tail slowdown **cancels out completely**:
+When you pair **softmax** ($e^z / \sum e^z$) with **cross-entropy** ($-\log p$), the
+$\log$ undoes the $\exp$, and the flat-tail slowdown **cancels out completely**:
 
-```txt
-Lesson 03 (softmax + cross-entropy):   delta_out[c] = probability[c] − target[c]
+Lesson 03 (softmax + cross-entropy):
+
+```math
+\delta_{\text{out}}[c] = \text{probability}[c] - \text{target}[c]
 ```
 
 ### Don't take calculus on faith — check the slope directly!
@@ -126,14 +129,14 @@ up by `+0.000001`, how fast does the loss go up or down?"*
 `python3 train_iris.py --trace` runs that exact nudge test on flower `#20`
 (`probs = [0.398748, 0.313151, 0.288101]`, `target = [1, 0, 0]`):
 
-| Class `c` | Measured `(loss(z + ε) − loss(z)) / ε` | Formula `prob[c] − target[c]` | Direction of weight update |
+| Class `c` | Measured $\dfrac{\text{loss}(z + \varepsilon) - \text{loss}(z)}{\varepsilon}$ | Formula $\text{prob}[c] - \text{target}[c]$ | Direction of weight update |
 |:---------:|---------------------------------------:|------------------------------:|----------------------------|
-| **`0` (*setosa*, true)** | **`−0.601251`** | **`−0.601252`** (`0.3987 − 1`) | Negative blame → **boost** *setosa*'s score! |
-| `1` (*versicolor*) | **`+0.313151`** | **`+0.313151`** (`0.3132 − 0`) | Positive blame → **push down** *versicolor*! |
-| `2` (*virginica*) | **`+0.288101`** | **`+0.288101`** (`0.2881 − 0`) | Positive blame → **push down** *virginica*! |
+| **`0` (*setosa*, true)** | **`−0.601251`** | **`−0.601252`** ($0.3987 - 1$) | Negative blame → **boost** *setosa*'s score! |
+| `1` (*versicolor*) | **`+0.313151`** | **`+0.313151`** ($0.3132 - 0$) | Positive blame → **push down** *versicolor*! |
+| `2` (*virginica*) | **`+0.288101`** | **`+0.288101`** ($0.2881 - 0$) | Positive blame → **push down** *virginica*! |
 
-Notice three lovely properties of `delta_out[c] = prob[c] − target[c]`:
-1. The three blames always **add up to `0.0`** (`−0.6013 + 0.3132 + 0.2881 = 0`):
+Notice three lovely properties of $\delta_{\text{out}}[c] = \text{prob}[c] - \text{target}[c]$:
+1. The three blames always **add up to `0.0`** ($-0.6013 + 0.3132 + 0.2881 = 0$):
    every bit of probability pulled away from wrong classes flows to the true class.
 2. If the network is `99.9%` wrong (`prob = 0.001` on `target = 1`), the blame is
    **`−0.999`** — maximum urgency, zero flat-tail stall!
@@ -229,23 +232,23 @@ Here is the 1-to-1 translation verified by `python3 compare_loops_and_matrices.p
    the middle (`(2, 4) @ (4, 4) → (2, 4)`), summing all 4 flowers automatically!
 
 Running `python3 compare_loops_and_matrices.py` confirms that plain Python loops
-and NumPy matrices agree to **`5.55 × 10⁻¹⁷`** (floating-point machine precision).
+and NumPy matrices agree to $\mathbf{5.55 \times 10^{-17}}$ (floating-point machine precision).
 
 ---
 
 ## 6. Why starting weights scale by `1 / √n_inputs`
 
 In Lesson 02 (`2` inputs), random weights between `−1` and `+1` gave sums around
-`−0.4` to `+0.4`, right in the steep middle of the sigmoid (`slope ≈ 0.24`).
+`−0.4` to `+0.4`, right in the steep middle of the sigmoid ($\text{slope} \approx 0.24$).
 
 What happens if we keep picking weights in `−1 .. +1` when a neuron receives
 **`784` pixel inputs** (Lesson 04)? Summing hundreds of random numbers acts like
-a random walk whose spread grows with **`√n_inputs`**. Run
+a random walk whose spread grows with $\boldsymbol{\sqrt{n_{\text{inputs}}}}$. Run
 `python3 weight_scaling_demo.py`:
 
 ![Average step-1 sigmoid slope for unscaled vs 1/sqrt(n) scaled weights](images/weight_scaling.svg)
 
-| Inputs `n` | Unscaled `uniform(−1, +1)` saturated % | Unscaled avg slope | `1 / √n` scale | Scaled `normal(0, 1/√n)` saturated % | Scaled avg slope |
+| Inputs $n$ | Unscaled $\text{uniform}(-1, +1)$ saturated % | Unscaled avg slope | $1 / \sqrt{n}$ scale | Scaled $\text{normal}(0, 1/\sqrt{n})$ saturated % | Scaled avg slope |
 |-----------:|---------------------------------------:|-------------------:|---------------:|-------------------------------------:|-----------------:|
 | `2` *(2D Iris)* | `0.0%` | `0.2380` | `0.7071` | `0.0%` | `0.2333` |
 | `4` *(4D Iris)* | `0.0%` | `0.2261` | `0.5000` | `0.0%` | `0.2341` |
@@ -253,7 +256,7 @@ a random walk whose spread grows with **`√n_inputs`**. Run
 | `100` *(hidden)* | `24.5%` | `0.1063` | `0.1000` | `0.0%` | `0.2323` |
 | **`784` *(MNIST)*** | **`67.1%`** | **`0.0428`** | **`0.0357`** | **`0.0%`** | **`0.2324`** |
 
-Dividing starting weights by **`√n_inputs`** (later named **Xavier / Glorot
+Dividing starting weights by $\boldsymbol{\sqrt{n_{\text{inputs}}}}$ (later named **Xavier / Glorot
 initialisation**) keeps every hidden neuron's starting slope right around
 `0.23` whether the network has `2` inputs or `784`!
 
@@ -349,11 +352,11 @@ geometry** — just 15 tiny multiplications:
 Look at **Row 1** and **Row 3**:
 - On **Row 1**, `"2"` is blank on the left (`0, 0`) and inked on the right (`1`).
   Had you drawn a `"0"`, its left-edge ink would have hit `−1.38` (a penalty!).
-  `"2"` dodges the `−1.38` trap (`0 × −1.38 = 0`) and collects **`+1.24`** on the right!
+  `"2"` dodges the `−1.38` trap ($0 \times (-1.38) = 0$) and collects **`+1.24`** on the right!
 - On **Row 3**, `"2"`'s bottom-left stroke hits **`+1.02`** while dodging `"1"`'s
   centre-column penalty (`−1.33`).
 - Adding all 15 squares gives **`+5.2778`**, plus bias `−0.2452` = **`+5.0327`**,
-  so `sigmoid(+5.0327) = 0.9935` (`h4` fires strongly!) and softmax predicts
+  so $\text{sigmoid}(+5.0327) = 0.9935$ (`h4` fires strongly!) and softmax predicts
   **digit `2` with `99.98%` confidence**!
 
 ### Bonus preview of Lesson 04: overfitting when weights outnumber examples
@@ -374,11 +377,11 @@ digit: `python3 tiny_grid_bridge.py --train-size 6 --no-svg`)?
 |------|---------|
 | **Logits (`z`)** | Raw, unnormalised weighted sums at the output layer before softmax. |
 | **One-hot target** | Encoding true class `c` out of `K` classes as `K` zeros with a single `1` at index `c`. |
-| **Softmax** | `exp(z[c]) / ∑ exp(z[k])`; turns `K` raw scores into positive probabilities that sum to `1.0`. |
-| **Cross-entropy loss** | `−log(probability of the true class)`; pairs with softmax so output blame simplifies to `prob − target`. |
+| **Softmax** | $e^{z[c]} / \sum_k e^{z[k]}$; turns `K` raw scores into positive probabilities that sum to `1.0`. |
+| **Cross-entropy loss** | $-\log(\text{probability of the true class})$; pairs with softmax so output blame simplifies to $\text{prob} - \text{target}$. |
 | **Mini-batch (`B`)** | Averaging gradients across a small slice of examples (e.g. `16`) before each weight update. |
 | **Transpose (`.T`)** | Flipping a matrix's rows and columns so inner dimensions line up during backward blame and batch summing. |
-| **Scaled (`1/√n`) initialisation** | Shrinking random starting weights by `1 / √n_inputs` so sums stay near `0` and sigmoids don't start saturated. |
+| **Scaled ($1/\sqrt{n}$) initialisation** | Shrinking random starting weights by $1 / \sqrt{n_{\text{inputs}}}$ so sums stay near `0` and sigmoids don't start saturated. |
 | **Confusion matrix** | A `K × K` grid (`row = true class`, `col = predicted class`) showing which classes get mixed up. |
 
 ---
@@ -397,9 +400,9 @@ digit: `python3 tiny_grid_bridge.py --train-size 6 --no-svg`)?
    `python3 train_zones.py --hidden 2 --no-svg`, `--hidden 4 --no-svg`, and
    `--hidden 8 --no-svg`. Why can't 2 hidden lines enclose a bullseye core *and*
    a surrounding ring?
-4. **Verify the `prob − target` cancellation on another seed:** run
+4. **Verify the $\text{prob} - \text{target}$ cancellation on another seed:** run
    `python3 train_iris.py --trace --seed 7` and compare the finite-difference
-   slope column against `prob[c] − target[c]`. Do the three blames still add up
+   slope column against $\text{prob}[c] - \text{target}[c]$. Do the three blames still add up
    to `0.0`?
 5. **Break weight scaling on purpose:** in `tiny_grid_bridge.py`, pass a larger
    hidden layer or inspect `python3 weight_scaling_demo.py`. At what input count

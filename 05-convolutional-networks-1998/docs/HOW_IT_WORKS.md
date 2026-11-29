@@ -43,18 +43,20 @@ Place that `5 × 5` window over the top-left corner of the `28 × 28` image
 (rows `0..4`, cols `0..4`). Multiply each of the `25` pixels by the matching
 weight, add them up, and add the bias:
 
-```txt
-z[row, col] = sum( image[row : row+5, col : col+5] * filter ) + bias
+```math
+z[\text{row}, \text{col}] = \sum_{i=0}^{4} \sum_{j=0}^{4} \text{image}[\text{row} + i,\ \text{col} + j] \times \text{filter}[i, j] + \text{bias}
 ```
+
+In NumPy that is `np.sum(image[row:row+5, col:col+5] * filter) + bias`.
 
 Then slide the **exact same `5 × 5` filter** one pixel to the right (`col = 1`),
 compute the next sum, and keep sliding across every row and column until you
 reach the bottom-right (`row = 23, col = 23`).
 
-- A `5 × 5` window fits across `28 − 5 + 1 = 24` rows and `24` columns.
+- A `5 × 5` window fits across $28 - 5 + 1 = 24$ rows and `24` columns.
 - The resulting `24 × 24` grid of numbers is called a **feature map**: it tells
   you *how strongly that pattern appeared at every location in the image*.
-- Because the **exact same 25 weights** are reused at all `24 × 24 = 576`
+- Because the **exact same 25 weights** are reused at all $24 \times 24 = 576$
   positions (**weight sharing**), the filter automatically detects its stroke
   **wherever** it sits!
 
@@ -80,9 +82,9 @@ automatically** from training examples!
 
 ## 3. ReLU & He initialisation: escaping flat sigmoids
 
-In Lessons 02–04, hidden neurons used the sigmoid `1 / (1 + e^(−z))`. Remember
-its weakness: when `z` is large (`+5`) or very negative (`−5`), the sigmoid
-flattens out and its slope `s(1 − s)` shrinks toward `0`, starving earlier
+In Lessons 02–04, hidden neurons used the sigmoid $1 / (1 + e^{-z})$. Remember
+its weakness: when $z$ is large ($+5$) or very negative ($-5$), the sigmoid
+flattens out and its slope $s(1 - s)$ shrinks toward `0`, starving earlier
 layers of gradient. When you stack *multiple* convolutional layers, multiplying
 several tiny sigmoid slopes together makes the first layer barely move
 (**vanishing gradients**).
@@ -90,33 +92,33 @@ several tiny sigmoid slopes together makes the first layer barely move
 Modern CNNs (since AlexNet in 2012) replace sigmoid with **ReLU** (*Rectified
 Linear Unit*):
 
-```txt
-relu(z)       = max(0, z)
-relu_slope(z) = 1  if z > 0  else  0
+```math
+\text{relu}(z) = \max(0, z) \qquad
+\text{relu\_slope}(z) = \begin{cases} 1 & \text{if } z > 0 \\ 0 & \text{otherwise} \end{cases}
 ```
 
-- **When a filter matches a stroke (`z > 0`):** the signal passes straight
+- **When a filter matches a stroke ($z \gt 0$):** the signal passes straight
   through with slope **`1`** — no saturation, no shrinking gradients!
-- **When a filter sees the wrong edge (`z ≤ 0`):** ReLU clamps it cleanly to
+- **When a filter sees the wrong edge ($z \le 0$):** ReLU clamps it cleanly to
   **`0`**, keeping feature maps sparse and easy to read (for example, in
   `hand_filters.py`, ReLU zeroes out ~70% of the vertical-edge map, leaving only
   bright strokes).
 
 ### Why He initialisation uses `√(2 / fan_in)`
 
-In Lessons 03 and 04, we scaled random starting weights by `1 / √fan_in` so the
+In Lessons 03 and 04, we scaled random starting weights by $1 / \sqrt{\text{fan-in}}$ so the
 weighted sum stayed near standard deviation `1`. With ReLU, roughly **half** of
 all activations are clamped to `0`, which cuts the signal variance in half at
 every layer. Multiplying the starting variance by `2` — **He (Kaiming)
 initialisation**:
 
-```txt
-std = sqrt(2 / fan_in)
+```math
+\text{std} = \sqrt{\frac{2}{\text{fan\_in}}}
 ```
 
-restores unit variance through ReLU! For Conv1 (`1 × 5 × 5 = 25` inputs per
-filter), `std = √(2 / 25) = 0.2828`. For Conv2 (`6 × 5 × 5 = 150` inputs per
-filter), `std = √(2 / 150) = 0.1155`.
+restores unit variance through ReLU! For Conv1 ($1 \times 5 \times 5 = 25$ inputs per
+filter), $\text{std} = \sqrt{2 / 25} = 0.2828$. For Conv2 ($6 \times 5 \times 5 = 150$ inputs per
+filter), $\text{std} = \sqrt{2 / 150} = 0.1155$.
 
 ---
 
@@ -126,9 +128,8 @@ After Conv1 + ReLU produces a `24 × 24` feature map, **2 × 2 max-pooling**
 (stride `2`) splits the map into non-overlapping `2 × 2` squares and keeps only
 the **largest number** in each square:
 
-```txt
-  [ 0.0668   0.7324 ]
-  [ 0.0000   0.8409 ]   ──►   max = 0.8409   (winner: bottom-right)
+```math
+\begin{bmatrix} 0.0668 & 0.7324 \\ 0.0000 & 0.8409 \end{bmatrix} \longrightarrow \max = 0.8409 \quad (\text{winner: bottom-right})
 ```
 
 Why is max-pooling so effective?
@@ -168,11 +169,11 @@ flowchart LR
 | Stage | Output shape | Learnable weights | Biases | Stage params | What it sees |
 |-------|--------------|------------------:|-------:|-------------:|--------------|
 | Input | `(1, 28, 28)` | 0 | 0 | 0 | Raw pixel brightnesses |
-| **Conv1 + ReLU** | `(6, 24, 24)` | `6 × 1 × 5 × 5 = 150` | `6` | **`156`** | Simple oriented edges (5×5 patch) |
+| **Conv1 + ReLU** | `(6, 24, 24)` | $6 \times 1 \times 5 \times 5 = 150$ | `6` | **`156`** | Simple oriented edges (5×5 patch) |
 | **MaxPool 1** | `(6, 12, 12)` | 0 | 0 | `0` | Edges, invariant to 1–2 px wobble |
-| **Conv2 + ReLU** | `(16, 8, 8)` | `16 × 6 × 5 × 5 = 2,400` | `16` | **`2,416`** | Combinations of edges: hooks, loops, corners (14×14 view) |
+| **Conv2 + ReLU** | `(16, 8, 8)` | $16 \times 6 \times 5 \times 5 = 2{,}400$ | `16` | **`2,416`** | Combinations of edges: hooks, loops, corners (14×14 view) |
 | **MaxPool 2** | `(16, 4, 4)` | 0 | 0 | `0` | Coarse `4 × 4` map of digit parts |
-| **FC + Softmax** | `(10,)` | `256 × 10 = 2,560` | `10` | **`2,570`** | Votes from parts to digits `0..9` |
+| **FC + Softmax** | `(10,)` | $256 \times 10 = 2{,}560$ | `10` | **`2,570`** | Votes from parts to digits `0..9` |
 | **Total** | | `5,110` | `32` | **`5,142`** | **`15.5×` fewer weights than Lesson 04's MLP (`79,510`)!** |
 
 Look closely at **Conv2**: each of its 16 filters has shape `(6, 5, 5)` — it
@@ -204,8 +205,8 @@ already learned in Lessons 03 and 04:
 ### Proving our hand-coded backprop is exact
 
 Whenever you write backpropagation by hand, you should verify it with **finite
-differences**: nudge one weight by `+ε` and `−ε` (`ε = 10⁻⁶`), measure
-`(loss(w + ε) − loss(w − ε)) / (2ε)`, and check that it agrees with our
+differences**: nudge one weight by $+\varepsilon$ and $-\varepsilon$ ($\varepsilon = 10^{-6}$), measure
+$\dfrac{\text{loss}(w + \varepsilon) - \text{loss}(w - \varepsilon)}{2\varepsilon}$, and check that it agrees with our
 analytical gradient. Running `python3 train_cnn.py --check-grad` confirms every
 single tensor matches to **10 significant digits**:
 
@@ -231,17 +232,17 @@ handwritten `1`** (image `#45002`, `76` ink pixels):
    - Multiplying the `5 × 5` patch of ink pixels (`rows 11..15, cols 13..17`) by
      Filter `#1`'s 25 He-initialised weights (`std = 0.2828`) gives:
      `sum = +0.8409`, `bias = +0.0000` → `z = +0.8409`.
-   - `ReLU(+0.8409) = 0.8409`. Across all `6 × 24 × 24 = 3,456` Conv1 outputs on
+   - $\text{ReLU}(+0.8409) = 0.8409$. Across all $6 \times 24 \times 24 = 3{,}456$ Conv1 outputs on
      this sparse `1`, `14.6%` stay positive after ReLU.
 2. **`2 × 2` Max-Pooling at Pool1 cell `(row=5, col=6)`:**
    - The `2 × 2` ReLU window is `[[0.0668, 0.7324], [0.0000, 0.8409]]` →
      `max = 0.8409`.
 3. **Conv2 + Pool2:** `16` filters of shape `(6, 5, 5)` produce `16 × 8 × 8`
-   maps (`46.8%` positive after ReLU), pooled down to `16 × 4 × 4 = 256` numbers.
+   maps (`46.8%` positive after ReLU), pooled down to $16 \times 4 \times 4 = 256$ numbers.
 4. **FC + Softmax + Cross-Entropy blame:**
    - The true digit `1` starts with raw score `z = −0.1210` → probability
      **`0.1013`** (essentially random guessing across 10 classes) → blame
-     `0.1013 − 1 = −0.8987`.
+     $0.1013 - 1 = -0.8987$.
    - The highest initial guess is digit `4` (`z = +0.1365`, prob `0.1311`, blame
      `+0.1311`).
 5. **After 1 mini-batch update (`64` images, `lr = 0.05`):**
@@ -391,11 +392,11 @@ PyTorch 2.15.)*
 | **Feature map** | The 2D grid of activations produced by sliding one filter across an image. |
 | **Weight sharing** | Reusing the exact same filter weights at every `(row, col)` position — drastically cutting parameters and detecting strokes anywhere. |
 | **Receptive field** | The patch of input pixels that affects one neuron in a feature map (grows deeper in the network: `5×5` in Conv1 → `14×14` in Conv2). |
-| **ReLU** | `max(0, z)`: passes positive activations with slope `1` and zeroes negatives, preventing flat-sigmoid vanishing gradients. |
-| **He initialisation** | Scaling starting weights by `√(2 / fan_in)` so activations stay well-scaled when ReLU zeroes half of them. |
+| **ReLU** | $\max(0, z)$: passes positive activations with slope `1` and zeroes negatives, preventing flat-sigmoid vanishing gradients. |
+| **He initialisation** | Scaling starting weights by $\sqrt{2 / \text{fan-in}}$ so activations stay well-scaled when ReLU zeroes half of them. |
 | **Max-pooling** | Replacing each `2 × 2` block with its maximum value, shrinking spatial size and absorbing small pixel shifts. |
 | **`im2col`** | Unfolding every sliding patch into matrix rows so convolution runs as one fast matrix multiply (`cols @ W_col`). |
-| **Finite-difference gradient check** | Nudging weights by `±ε` to numerically verify that hand-coded backpropagation is bug-free. |
+| **Finite-difference gradient check** | Nudging weights by $\pm\varepsilon$ to numerically verify that hand-coded backpropagation is bug-free. |
 
 ---
 
@@ -424,7 +425,7 @@ PyTorch 2.15.)*
    `--lr 0.05`, and `--lr 0.1`. Which learning rate converges smoothest without
    bouncing?
 6. **Challenge — add `±1 px` shift augmentation:** in `train_cnn.py`, try
-   randomly shifting each training mini-batch by `dx, dy ∈ {-1, 0, +1}` using
+   randomly shifting each training mini-batch by $dx, dy \in \lbrace -1, 0, +1 \rbrace$ using
    `shift_images` from `mnist_data.py`, then re-run `shift_test.py`. How much
    higher does the CNN climb at `±3 px` and `±4 px`?
 

@@ -1,9 +1,10 @@
 import { Children, isValidElement, useEffect, type ReactElement, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { Link, useLocation } from "react-router-dom";
-import remarkGfm from "remark-gfm";
+import "katex/dist/katex.min.css";
 import { useCurriculum } from "../lib/hooks";
 import { resolveLink, slugify } from "../lib/links";
+import { REHYPE_PLUGINS, REMARK_PLUGINS } from "../lib/markdownPlugins";
 import Mermaid from "./Mermaid";
 
 function textOf(node: ReactNode): string {
@@ -71,7 +72,7 @@ export default function Markdown({ markdown, baseDir }: { markdown: string; base
 
   return (
     <article className="markdown">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} components={components}>
         {markdown}
       </ReactMarkdown>
     </article>

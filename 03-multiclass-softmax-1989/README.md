@@ -76,7 +76,7 @@ python3 tiny_grid_bridge.py --train-size 6 --no-svg   # preview overfitting (100
 - **`train_iris.py --compare-losses`** starts two identical networks from a
   confidently wrong bias (`b_out = [+4.5, −4.5, −4.5]`). Lesson 02's
   `sigmoid + squared error` stays frozen at **36.7%** past epoch 40 because its
-  sigmoid slope is flat, while `softmax + cross-entropy` (`blame = prob − target`)
+  sigmoid slope is flat, while `softmax + cross-entropy` ($\text{blame} = \text{prob} - \text{target}$)
   jumps to **90.0%** by epoch 40:
 
 ![Softmax cross-entropy vs sigmoid squared error recovery curve](docs/images/softmax_vs_mse.svg)
@@ -98,9 +98,9 @@ python3 tiny_grid_bridge.py --train-size 6 --no-svg   # preview overfitting (100
 
 1. [docs/HISTORY.md](docs/HISTORY.md): why 1986 squared-error networks stalled
    and how cross-entropy (1987) and Bridle's softmax (1989) fixed them.
-2. [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): softmax, why `prob − target`
+2. [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): softmax, why $\text{prob} - \text{target}$
    cancels out, mini-batch averaging, translating `for` loops to `@` and `.T`,
-   `1/√n` weight scaling, and stepping from 2 inputs to pixel grids.
+   $1/\sqrt{n}$ weight scaling, and stepping from 2 inputs to pixel grids.
 3. [softmax_mlp.py](softmax_mlp.py) then [matrix_mlp.py](matrix_mlp.py): read
    the plain-Python loops first, then see every loop collapse into one matrix line.
 4. Run the scripts above and try the exercises at the end of `HOW_IT_WORKS.md`.

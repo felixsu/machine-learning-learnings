@@ -18,7 +18,7 @@ This sub-project builds Skip-Gram with Negative Sampling from scratch in NumPy,
 trains it on **Lewis Carroll's *Alice's Adventures in Wonderland*** (`27,354`
 words) and on a **controlled 630-sentence kingdom corpus**, and explores both
 why nearest neighbours emerge immediately and why famous analogies like
-`king − man + woman ≈ queen` depend heavily on corpus scale.
+$\text{king} - \text{man} + \text{woman} \approx \text{queen}$ depend heavily on corpus scale.
 
 ## Project structure
 
@@ -64,7 +64,7 @@ python3 explore_words.py --corpus alice --analogy man king woman  # honest look 
   differences (`3.78e-10`) and shows how **Negative Sampling** replaces an
   expensive `V`-way softmax with **1 gravitational pull** toward a real context
   word (`"rabbit"`) plus **`K` repulsive pushes** away from random noise words —
-  using Lesson 03's exact **`prob − target`** slope:
+  using Lesson 03's exact $\textbf{prob} - \textbf{target}$ slope:
 
 ![One Skip-Gram Negative Sampling step pulls positive neighbours together and pushes random noise words apart](docs/images/sgns_pull_push.svg)
 
@@ -77,7 +77,7 @@ python3 explore_words.py --corpus alice --analogy man king woman  # honest look 
 ![2D PCA map of learned 24D word vectors from Alice's Adventures in Wonderland](docs/images/alice_word_map.svg)
 
 - **Honesty about scale (`27k` words vs `6 billion` words)**: why doesn't
-  `king − man + woman` give `queen` on *Alice*? Run
+  $\text{king} - \text{man} + \text{woman}$ give `queen` on *Alice*? Run
   `python3 explore_words.py --corpus alice --analogy man king woman` and see why:
   `"woman"` appears **only 2 times** in the entire novel! On our balanced
   `royal_kingdom.txt` corpus (where `man`, `woman`, `king`, and `queen` each

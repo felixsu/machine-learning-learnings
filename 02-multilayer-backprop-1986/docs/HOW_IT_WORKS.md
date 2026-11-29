@@ -96,8 +96,8 @@ output usually doesn't change at all, so there's no clue which way to move.
 
 The **sigmoid** is an S-shaped curve that goes **smoothly** from 0 to 1:
 
-```
-sigmoid(z) = 1 / (1 + e^(−z))
+```math
+\text{sigmoid}(z) = \frac{1}{1 + e^{-z}}
 ```
 
 ```mermaid
@@ -111,15 +111,15 @@ xychart-beta
 
 | z | −6 | −4 | −2 | −1 | 0 | 1 | 2 | 4 | 6 |
 |---|----|----|----|----|---|---|---|---|---|
-| step(z) | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 |
-| sigmoid(z) | 0.002 | 0.018 | 0.119 | 0.269 | **0.5** | 0.731 | 0.881 | 0.982 | 0.998 |
-| slope = s × (1 − s) | 0.002 | 0.018 | 0.105 | 0.197 | **0.25** | 0.197 | 0.105 | 0.018 | 0.002 |
+| $\text{step}(z)$ | 0 | 0 | 0 | 0 | 1 | 1 | 1 | 1 | 1 |
+| $\text{sigmoid}(z)$ | 0.002 | 0.018 | 0.119 | 0.269 | **0.5** | 0.731 | 0.881 | 0.982 | 0.998 |
+| $\text{slope} = s \times (1 - s)$ | 0.002 | 0.018 | 0.105 | 0.197 | **0.25** | 0.197 | 0.105 | 0.018 | 0.002 |
 
 Two things make it useful:
 
 - The output is a **degree of confidence**. 0.73 means "probably 1". Now we can
   measure **how wrong** we are, not just whether we're wrong.
-- Its **slope** has a very simple formula: `slope = s × (1 − s)`, where `s` is
+- Its **slope** has a very simple formula: $\text{slope} = s \times (1 - s)$, where $s$ is
   the sigmoid's output. The slope says how much the output moves when the sum
   moves a little. It's steepest in the middle (0.25) and flat at the ends. In
   the code this is `sigmoid_slope()`.
@@ -133,8 +133,8 @@ Two things make it useful:
 
 ## 5. Idea 3: measure how wrong (the loss)
 
-```
-loss = ½ × (output − target)²
+```math
+\text{loss} = \tfrac{1}{2} \times (\text{output} - \text{target})^2
 ```
 
 | output | target | loss | meaning |
@@ -167,8 +167,8 @@ flowchart TD
 
 The rule for every weight:
 
-```
-weight = weight − learning_rate × (slope of the loss for this weight)
+```math
+\text{weight} \leftarrow \text{weight} - \text{learning\_rate} \times (\text{slope of the loss for this weight})
 ```
 
 - Slope **positive**: increasing the weight would make the loss *worse*, so **decrease** it.
@@ -205,23 +205,22 @@ This is everything `train_step()` in [`mlp.py`](../mlp.py) does:
 
 **a) Blame at the output neuron**
 
-```text
-delta_out = (out − target) × out × (1 − out)
-             └─ how wrong ─┘   └─ sigmoid slope ─┘
+```math
+\delta_{\text{out}} = \underbrace{(\text{out} - \text{target})}_{\text{how wrong}} \times \underbrace{\text{out} \times (1 - \text{out})}_{\text{sigmoid slope}}
 ```
+
+(In [`mlp.py`](../mlp.py) this is `delta_out`; the hidden blames below are `delta_h[j]`.)
 
 **b) Blame passed back to each hidden neuron j**
 
-```text
-delta_h[j] = delta_out × w_out[j] × h[j] × (1 − h[j])
-             └ blame ┘   └ how strongly ┘   └ its own slope ┘
-                          j feeds the output
+```math
+\delta_h[j] = \underbrace{\delta_{\text{out}}}_{\text{blame}} \times \underbrace{w_{\text{out}}[j]}_{\substack{\text{how strongly } j \\ \text{feeds the output}}} \times \underbrace{h[j] \times (1 - h[j])}_{\text{its own slope}}
 ```
 
 **c) Update every weight**
 
-```
-weight = weight − learning_rate × (delta of the neuron it feeds INTO) × (signal coming IN through it)
+```math
+\text{weight} \leftarrow \text{weight} - \text{learning\_rate} \times (\delta \text{ of the neuron it feeds INTO}) \times (\text{signal coming IN through it})
 ```
 
 | Weight | delta used | incoming signal |
@@ -237,10 +236,10 @@ Compare it with lesson 01:
 
 | | Update for one weight |
 |---|---|
-| Lesson 01 perceptron | `w = w + lr × (target − out) × input` |
-| Backprop, output layer | `w = w + lr × (target − out) × slope × input` |
+| Lesson 01 perceptron | $w \leftarrow w + \text{lr} \times (\text{target} - \text{out}) \times \text{input}$ |
+| Backprop, output layer | $w \leftarrow w + \text{lr} \times (\text{target} - \text{out}) \times \text{slope} \times \text{input}$ |
 
-(`− (out − target)` is the same as `+ (target − out)`.)
+($-(\text{out} - \text{target})$ is the same as $+(\text{target} - \text{out})$.)
 
 The output layer uses **the same rule** as Rosenblatt's perceptron, scaled by
 the sigmoid's slope. What backprop adds is formula **b**: a fair way to share
@@ -272,10 +271,8 @@ flowchart LR
     O -- "× (out − target)" --> L["loss"]
 ```
 
-```
-slope of loss for w_h[j][i] = (out − target) × out(1 − out) × w_out[j] × h(1 − h) × x[i]
-                            = └──────── delta_out ────────┘
-                            = └────────────────── delta_h[j] ─────────────────┘ × x[i]
+```math
+\text{slope of loss for } w_h[j][i] = \underbrace{\underbrace{(\text{out} - \text{target}) \times \text{out}\,(1 - \text{out})}_{\delta_{\text{out}}} \times w_{\text{out}}[j] \times h\,(1 - h)}_{\delta_h[j]} \times x[i]
 ```
 
 "Backpropagation" means computing these products **from the output
@@ -322,17 +319,17 @@ sequenceDiagram
     Note over H: delta_h1 = 0.0974 × 0.3032 × 0.4977 × 0.5023 = +0.0074<br/>delta_h2 = 0.0974 × 0.5774 × 0.4748 × 0.5252 = +0.0140
 ```
 
-**Updates** (`new = old − 1 × delta × incoming signal`):
+**Updates** ($\text{new} = \text{old} - 1 \times \delta \times \text{incoming signal}$):
 
-| Weight | old | − lr × delta × signal | new |
+| Weight | old | $-\text{lr} \times \delta \times \text{signal}$ | new |
 |--------|-----|----------------------|-----|
-| w_out1 (h1 → out) | +0.3032 | − 0.0974 × 0.4977 | **+0.2547** |
-| w_out2 (h2 → out) | +0.5774 | − 0.0974 × 0.4748 | **+0.5312** |
-| b_out | −0.8123 | − 0.0974 × 1 | **−0.9097** |
-| h1 weights from x1, x2 | −0.7313, +0.6949 | − 0.0074 × **0** | unchanged |
-| b_h1 | −0.0091 | − 0.0074 × 1 | **−0.0165** |
-| h2 weights from x1, x2 | +0.5275, −0.4899 | − 0.0140 × **0** | unchanged |
-| b_h2 | −0.1010 | − 0.0140 × 1 | **−0.1150** |
+| w_out1 (h1 → out) | +0.3032 | $-0.0974 \times 0.4977$ | **+0.2547** |
+| w_out2 (h2 → out) | +0.5774 | $-0.0974 \times 0.4748$ | **+0.5312** |
+| b_out | −0.8123 | $-0.0974 \times 1$ | **−0.9097** |
+| h1 weights from x1, x2 | −0.7313, +0.6949 | $-0.0074 \times \mathbf{0}$ | unchanged |
+| b_h1 | −0.0091 | $-0.0074 \times 1$ | **−0.0165** |
+| h2 weights from x1, x2 | +0.5275, −0.4899 | $-0.0140 \times \mathbf{0}$ | unchanged |
+| b_h2 | −0.1010 | $-0.0140 \times 1$ | **−0.1150** |
 
 **Result:** for the same input, the output moved from **0.4044 to 0.3698**,
 closer to the target 0.
@@ -383,10 +380,12 @@ what they taught themselves (seed 1):
 The output neuron then acts like **OR** of the two, giving "only x2, or only x1",
 which is exactly XOR. The final weights:
 
-```
-h1  = sigmoid(−6.11·x1 + 5.93·x2 − 3.30)    → on only for [0,1]
-h2  = sigmoid( 5.84·x1 − 6.04·x2 − 3.24)    → on only for [1,0]
-out = sigmoid( 9.42·h1 + 9.44·h2 − 4.66)    → on if either one is on
+```math
+\begin{aligned}
+h_1 &= \text{sigmoid}(-6.11\,x_1 + 5.93\,x_2 - 3.30) && \rightarrow \text{on only for } [0,1] \\
+h_2 &= \text{sigmoid}(\phantom{-}5.84\,x_1 - 6.04\,x_2 - 3.24) && \rightarrow \text{on only for } [1,0] \\
+\text{out} &= \text{sigmoid}(\phantom{-}9.42\,h_1 + 9.44\,h_2 - 4.66) && \rightarrow \text{on if either one is on}
+\end{aligned}
 ```
 
 That's a **different solution from the hand-built OR + NAND network** in
@@ -506,18 +505,18 @@ flowchart LR
     H1 & H2 & H3 & H4 & H5 & H6 --> OUT(("output"))
 ```
 
-That's 2 × 6 = 12 input weights + 6 hidden biases + 6 output weights + 1
+That's $2 \times 6 = 12$ input weights + 6 hidden biases + 6 output weights + 1
 output bias = **25 numbers** in total. You choose only *how many* hidden
 neurons there are. Training chooses every weight.
 
 **Why each hidden neuron is a line.** Hidden neuron j computes
 
-```text
-z = w_x·x + w_y·y + b        h = sigmoid(z)
+```math
+z = w_x\, x + w_y\, y + b \qquad h = \text{sigmoid}(z)
 ```
 
-The points where `z = 0` (so `h = 0.5`) form a **straight line**. On one side
-`z > 0` and the neuron fires, and on the other side it stays quiet. The
+The points where $z = 0$ (so $h = 0.5$) form a **straight line**. On one side
+$z \gt 0$ and the neuron fires, and on the other side it stays quiet. The
 weights `(w_x, w_y)` point towards the firing side, and the bigger they are,
 the sharper the switch from quiet to firing.
 
@@ -618,9 +617,9 @@ Continue to [lesson 03: Multi-class networks, softmax & mini-batches](../../03-m
    (New pictures are saved with the settings in the file name, e.g.
    `docs/images/circle_h3_s1_all_lines.svg`.)
 7. Feature engineering: give a **single neuron** a third input you calculate
-   yourself, `x² + y²` (the squared distance from the centre). How accurate is
+   yourself, $x^2 + y^2$ (the squared distance from the centre). How accurate is
    it now? Its weights reveal a radius. Can you work it out? (Hint: it fires
-   when `w3·(x² + y²) + b > 0`, ignoring the small x and y weights.)
+   when $w_3 (x^2 + y^2) + b \gt 0$, ignoring the small x and y weights.)
 8. Challenge: in `mlp.py`, change `NeuralNetwork` so it has **two** outputs
    (e.g. "inside" and "outside"). This is the first step towards lesson 03's
    multi-class softmax outputs (and lesson 04's 10 digit outputs).

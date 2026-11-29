@@ -53,7 +53,7 @@ What each lesson fixes:
 |--------|-------------------------------|----------------|
 | 01 | Computers needed hand-written rules | Learn weights from examples |
 | 02 | One perceptron = one straight line (no XOR) | Hidden layers + backpropagation |
-| 03 | Only yes/no outputs, slow Python loops, and flat-sigmoid stalls | Softmax probabilities, cross-entropy (`prob − target`), mini-batches, `1/√n` init & matrices |
+| 03 | Only yes/no outputs, slow Python loops, and flat-sigmoid stalls | Softmax probabilities, cross-entropy ($\text{prob} - \text{target}$), mini-batches, $1/\sqrt{n}$ init & matrices |
 | 04 | Only tiny 2D / 15-pixel tables so far | Real 28 × 28 images, 10 classes, 60,000 examples & overfitting |
 | 05 | A plain network ignores that nearby pixels belong together | Convolution: small filters that scan the image |
 | 06a | Networks have no memory of what came before | Recurrent loops that carry a hidden state |
@@ -94,6 +94,32 @@ NN-topic-year/
 - **Diagrams are Mermaid code blocks**, never ASCII art. Validate them with
   Mermaid's parser before finishing. (Terminal output samples and file trees
   stay as plain ` ```txt ` blocks.)
+- **Equations are LaTeX math**, rendered by KaTeX in the web app and by
+  GitHub. Inline formulas go between single dollar signs; display formulas go
+  in a fenced block with the language `math`:
+
+  ````md
+  The slope is $s(1 - s)$, steepest at $z = 0$.
+
+  ```math
+  \text{sigmoid}(z) = \frac{1}{1 + e^{-z}}
+  ```
+  ````
+
+  GitHub runs markdown before its math renderer, so a few rules keep both
+  renderers in agreement (`npm test` in `webapp/frontend` checks all of them):
+  - Anything with `\\` line breaks, `\,` spacing or `\_` belongs in a `math`
+    fence, which GitHub leaves untouched. In inline math GitHub drops a
+    backslash before punctuation, so use `\lbrace`/`\rbrace`, `\lt`/`\gt`,
+    `\text{fan-in}` and no thin spaces.
+  - No inline math inside *italic* text or as `(` + formula ending in `)` + `)`;
+    GitHub leaves those as raw text. Bold is fine.
+  - Plain ASCII LaTeX (`-`, `\times`, `\sqrt{}`, `\lVert x \rVert`), never `|`
+    inside math in a table (it splits the cell), and no math in headings (it
+    changes their link anchors).
+  - Value readouts (`w1 = 1`), shapes (`(6, 24, 24)`), variable names and lines
+    that mirror the Python stay as `code`, so readers can match them to the
+    scripts.
 - **Every number in the docs comes from an actual run** of the lesson's code.
   Include a worked example that matches a `--trace`-style output exactly.
 - Link back to the previous lesson and forward to the next one, and update the
@@ -142,7 +168,7 @@ with **cross-entropy loss**, making multi-class training fast and clean.
 - **Multi-class outputs & Softmax:** turn $K$ raw scores (logits) into positive
   probabilities that add up to `1.0`, while keeping 2 inputs so all 3 class
   territories can still be drawn on a 2D plane.
-- **Cross-entropy loss (`−log p`) & why blame becomes `prob − target`:** see why
+- **Cross-entropy loss ($-\log p$) & why blame becomes $\text{prob} - \text{target}$:** see why
   Lesson 02's sigmoid + squared error stalls on flat tails, and verify both
   step-by-step and numerically why softmax + cross-entropy cancels the flat
   slope out completely.
@@ -151,11 +177,11 @@ with **cross-entropy loss**, making multi-class training fast and clean.
 - **Loops → Matrices (`@` and `.T`):** run plain-Python `for` loops and NumPy
   matrix multiplications side-by-side on the exact same 39-weight network and
   confirm `< 1e-12` parity.
-- **Scaled (`1/√n`) starting weights:** watch weighted sums saturate sigmoids as
-  inputs grow from `2` to `784`, and see `1/√n` keep neurons in their active zone.
+- **Scaled ($1/\sqrt{n}$) starting weights:** watch weighted sums saturate sigmoids as
+  inputs grow from `2` to `784`, and see $1/\sqrt{n}$ keep neurons in their active zone.
 - **From 2D coordinates to unrolled pixel grids:** step gently from `2` Iris
   inputs → `4` Iris inputs → a `3 × 5` (`15`-pixel) ASCII digit grid (`0, 1, 2`)
-  so unrolling `28 × 28 = 784` MNIST pixels in Lesson 04 is immediately familiar.
+  so unrolling $28 \times 28 = 784$ MNIST pixels in Lesson 04 is immediately familiar.
 
 ---
 

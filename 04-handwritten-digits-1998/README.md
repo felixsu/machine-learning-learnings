@@ -1,7 +1,7 @@
 # 04 — Handwritten Digit Recognition (1989–1998): Real Images & MNIST
 
 [Lesson 03](../03-multiclass-softmax-1989/README.md) upgraded backpropagation with
-**softmax**, **cross-entropy loss**, **mini-batches**, **`1/√n` weight scaling**,
+**softmax**, **cross-entropy loss**, **mini-batches**, **$1/\sqrt{n}$ weight scaling**,
 and **NumPy matrices**, finishing on a tiny `3 × 5` pixel grid. Could that
 **exact same 6-line algorithm** read **messy human handwriting** from real camera
 images?

@@ -2,7 +2,7 @@
 
 This guide explains everything in [`word2vec.py`](../word2vec.py) and
 [`train_embeddings.py`](../train_embeddings.py), building directly on
-[Lesson 03](../../03-multiclass-softmax-1989/docs/HOW_IT_WORKS.md) (`prob − target`
+[Lesson 03](../../03-multiclass-softmax-1989/docs/HOW_IT_WORKS.md) ($\text{prob} - \text{target}$
 cross-entropy gradients and matrices) and
 [Lesson 06a](../../06a-recurrent-networks-1997/docs/HOW_IT_WORKS.md) (sequences
 and token vocabularies).
@@ -27,7 +27,7 @@ almost the same angle (**cosine similarity `+0.7528`**)!
 
 In Lesson 03, feeding a one-hot row `x` (`1 × V`) into a weight matrix `W_in`
 (`V × D`) computed `x @ W_in`. Because `x` is `0` everywhere except `1` at index
-`c`, multiplying by `x` throws away `V − 1` rows and returns **row `c` of `W_in`
+`c`, multiplying by `x` throws away $V - 1$ rows and returns **row `c` of `W_in`
 unchanged**:
 
 ```mermaid
@@ -69,28 +69,30 @@ How should `"alice"` score candidate context words? Give every word **two**
 - **`W_in[w]`**: used when `w` is the **center** word (`v_c`).
 - **`W_out[w]`**: used when `w` is a **candidate context** word (`u`).
 
-If we used Lesson 03's full `softmax(v_c @ W_out.T)`, every single `(center, context)`
+If we used Lesson 03's full $\text{softmax}(v_c W_{\text{out}}^{\top})$, every single `(center, context)`
 pair would compute **all `V` dot products** (for Google News, `V = 1,000,000`
 dot products *per word*!).
 
 Mikolov's **Negative Sampling** shortcut turns one slow `V`-choice question into
 **`1 + K` fast yes/no sigmoid questions** (`K = 5` by default):
 
-1. **1 positive pair** `(center, true_context)` → target `y = 1`: we want
-   `p_pos = sigmoid(v_c · u_pos)` close to **`1.0`**.
+1. **1 positive pair** `(center, true_context)` → target $y = 1$: we want
+   $p_{\text{pos}} = \text{sigmoid}(v_c \cdot u_{\text{pos}})$ close to **`1.0`**.
 2. **`K` random negative (noise) words** `(center, noise_k)` drawn from the
-   dictionary (weighted by `count^0.75` so rare words still get pushed) → target
-   `y = 0`: we want `p_neg = sigmoid(v_c · u_neg)` close to **`0.0`**.
+   dictionary (weighted by $\text{count}^{0.75}$ so rare words still get pushed) → target
+   $y = 0$: we want $p_{\text{neg}} = \text{sigmoid}(v_c \cdot u_{\text{neg}})$ close to **`0.0`**.
 
 ![One Skip-Gram Negative Sampling step pulls positive neighbours together and pushes random noise words apart](images/sgns_pull_push.svg)
 
 Look at the binary cross-entropy loss and its gradient — it is **Lesson 03's
 exact `probability − target` rule**:
 
-```txt
-loss      = -log(p_pos) - sum over k=1..K of log(1 - p_neg[k])
-blame_pos = p_pos - 1.0      <-- always negative: pulls v_c TOWARD u_pos!
-blame_neg = p_neg - 0.0      <-- always positive: pushes v_c AWAY from u_neg!
+```math
+\begin{aligned}
+\text{loss} &= -\log p_{\text{pos}} - \sum_{k=1}^{K} \log\bigl(1 - p_{\text{neg}}[k]\bigr) \\
+\text{blame}_{\text{pos}} &= p_{\text{pos}} - 1.0 && \leftarrow \text{always negative: pulls } v_c \text{ TOWARD } u_{\text{pos}} \\
+\text{blame}_{\text{neg}} &= p_{\text{neg}} - 0.0 && \leftarrow \text{always positive: pushes } v_c \text{ AWAY from } u_{\text{neg}}
+\end{aligned}
 ```
 
 ---
@@ -104,16 +106,16 @@ Run `python3 train_embeddings.py --trace` (`D = 24`, `lr = 0.15`, `seed = 1`, wi
 - **True neighbour (`y = 1`):** `"rabbit"` (`u_pos = W_out[44]`)
 - **Random noise words (`y = 0`):** `"table"`, `"three"`, `"queen"`
 
-| Role & Pair | Dot `v_c · u` (before) | `sigmoid(dot)` | Blame (`p − y`) | Force on `"alice"` | `sigmoid(dot)` (after 1 step) |
+| Role & Pair | Dot $v_c \cdot u$ (before) | $\text{sigmoid}(\text{dot})$ | Blame ($p - y$) | Force on `"alice"` | $\text{sigmoid}(\text{dot})$ (after 1 step) |
 |-------------|-----------------------:|---------------:|----------------:|--------------------|------------------------------:|
-| **+1** `("alice", "rabbit")` | `−0.0302` | **`0.4925`** | **`−0.5075`** | `+0.15 × 0.5075 × u_rabbit` (**pull closer!**) | **`0.4985`** (▲ up toward `1`) |
-| **0** `("alice", "table")` | `−0.0401` | `0.4900` | `+0.4900` | `−0.15 × 0.4900 × u_table` (push away) | `0.4813` (▼ down toward `0`) |
-| **0** `("alice", "three")` | `−0.0009` | `0.4998` | `+0.4998` | `−0.15 × 0.4998 × u_three` (push away) | `0.4927` (▼ down toward `0`) |
-| **0** `("alice", "queen")` | `+0.0241` | `0.5060` | `+0.5060` | `−0.15 × 0.5060 × u_queen` (push away) | `0.4973` (▼ down toward `0`) |
+| **+1** `("alice", "rabbit")` | `−0.0302` | **`0.4925`** | **`−0.5075`** | $+0.15 \times 0.5075 \times u_{\text{rabbit}}$ (**pull closer!**) | **`0.4985`** (▲ up toward `1`) |
+| **0** `("alice", "table")` | `−0.0401` | `0.4900` | `+0.4900` | $-0.15 \times 0.4900 \times u_{\text{table}}$ (push away) | `0.4813` (▼ down toward `0`) |
+| **0** `("alice", "three")` | `−0.0009` | `0.4998` | `+0.4998` | $-0.15 \times 0.4998 \times u_{\text{three}}$ (push away) | `0.4927` (▼ down toward `0`) |
+| **0** `("alice", "queen")` | `+0.0241` | `0.5060` | `+0.5060` | $-0.15 \times 0.5060 \times u_{\text{queen}}$ (push away) | `0.4973` (▼ down toward `0`) |
 
 - **SGNS loss on this pair:** drops from **`2.7796` → `2.7189`** in one update
-  (analytical vs finite-difference check: max difference **`3.78 × 10⁻¹⁰`**).
-- **Center-to-context cosine `cos(W_in["alice"], W_out["rabbit"])`:** jumps from **`−0.2166` → `−0.0420`** (`+0.1746` closer in one nudge)!
+  (analytical vs finite-difference check: max difference $\mathbf{3.78 \times 10^{-10}}$).
+- **Center-to-context cosine $\cos(W_{\text{in}}[\text{alice}], W_{\text{out}}[\text{rabbit}])$:** jumps from **`−0.2166` → `−0.0420`** (`+0.1746` closer in one nudge)!
 
 Now imagine repeating that tiny tug-of-war **60,000 times per epoch** across the
 whole book: whenever `"hatter"` and `"hare"` both get pulled toward `"tea"`,
@@ -128,8 +130,8 @@ Frequent words get nudged more often, which can make their arrows slightly longe
 than rare words' arrows. **Cosine similarity** ignores arrow length by dividing
 both vectors to length `1.0` first, then taking their dot product:
 
-```txt
-cosine(u, v) = (u · v) / (||u|| × ||v||)
+```math
+\text{cosine}(u, v) = \frac{u \cdot v}{\lVert u \rVert \times \lVert v \rVert}
 ```
 
 - **`+1.0`**: identical direction (synonyms / interchangeable roles)
@@ -148,7 +150,7 @@ After 16 epochs on *Alice's Adventures in Wonderland* (`2.9886` → `2.3851` los
 
 ## 6. Analogies as vector subtraction — and the honest truth about corpus scale
 
-Why did `vec("king") − vec("man") + vec("woman") ≈ vec("queen")` become the most
+Why did $\text{vec}(\text{king}) - \text{vec}(\text{man}) + \text{vec}(\text{woman}) \approx \text{vec}(\text{queen})$ become the most
 famous equation of 2013?
 
 ```mermaid
@@ -159,15 +161,15 @@ flowchart LR
 
 When `"king"` and `"queen"` share royal contexts (`palace, throne, crown, ruled`)
 while `"king"`/`"man"` share male contexts (`he, his, father`) and `"queen"`/`"woman"`
-share female contexts (`she, her, mother`), the offset `vec("king") − vec("man")`
-cancels out `+male` and leaves pure **`+royalty`**. Adding `vec("woman")` lands
-right on **`vec("queen")`**!
+share female contexts (`she, her, mother`), the offset $\text{vec}(\text{king}) - \text{vec}(\text{man})$
+cancels out `+male` and leaves pure **`+royalty`**. Adding $\text{vec}(\text{woman})$ lands
+right on $\textbf{vec}(\textbf{queen})$!
 
 ### Why corpus scale decides whether analogies work
 
 Compare our two corpora side by side:
 
-| Corpus | Total words | `"king"` / `"queen"` count | `"man"` / `"woman"` count | `king − man + woman` result |
+| Corpus | Total words | `"king"` / `"queen"` count | `"man"` / `"woman"` count | $\text{king} - \text{man} + \text{woman}$ result |
 |--------|------------:|---------------------------:|--------------------------:|-----------------------------|
 | `royal_kingdom.txt` (balanced) | `5,710` | `70` / `70` | `70` / `70` | **`#1 queen (+0.9147)`** (`paris − france + italy → #1 rome +0.79`) |
 | `alice.txt` (1 real novel) | `27,354` | `63` / `75` | **`5` / `2`** | `"woman"` isn't even in the `min_count=6` vocabulary! |
@@ -208,7 +210,7 @@ coords_2d = centered @ vt[:2].T     # project (N, 24) -> (N, 2)!
 | **Skip-Gram** | Predicting surrounding context words within `±window` tokens from a single center word. |
 | **Negative sampling (SGNS)** | Training `1` real `(center, context)` pair toward `1` and `K` random noise pairs toward `0` with binary sigmoids instead of a `V`-way softmax. |
 | **Subsampling** | Randomly skipping very common stop words (`"the"`, `"and"`) during pair creation so content words dominate training. |
-| **Cosine similarity** | `u · v / (‖u‖ ‖v‖)` — dot product of unit-normalised vectors, measuring direction (`−1 .. +1`) independent of length. |
+| **Cosine similarity** | $u \cdot v / (\lVert u \rVert \lVert v \rVert)$ — dot product of unit-normalised vectors, measuring direction (`−1 .. +1`) independent of length. |
 | **PCA (Principal Component Analysis)** | Projecting `D`-dimensional vectors onto the two flat axes of greatest spread so we can plot them in 2D. |
 
 ---

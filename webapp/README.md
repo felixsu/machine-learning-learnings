@@ -70,7 +70,8 @@ flowchart LR
   .py .csv .md`). `app/demos/*.py` turn a training run into a **trace**: the
   weights after every iteration.
 - **Frontend** (`frontend/`): React + TypeScript + Vite. `src/components/Markdown.tsx`
-  renders the lesson docs, including Mermaid. It rewrites GitHub-style relative
+  renders the lesson docs, including Mermaid diagrams and `$...$` / `$$` LaTeX
+  formulas (KaTeX, set up in `src/lib/markdownPlugins.ts`). It rewrites GitHub-style relative
   links, so `../mlp.py` opens the code viewer and `images/x.svg` loads from the API.
   `src/viz/` holds the shared visualisation components, and `src/demos/` the
   per-lesson demo pages.

@@ -31,7 +31,7 @@ at the output layer of ChatGPT and Claude today.
 ## Why 1986 squared error stalled on real tasks
 
 In Rumelhart, Hinton and Williams's 1986 *Nature* paper, output neurons used the
-smooth **sigmoid** curve paired with **squared error** `½(out − target)²`.
+smooth **sigmoid** curve paired with **squared error** $\tfrac{1}{2}(\text{out} - \text{target})^2$.
 
 Look at what happened when speech and character-recognition labs trained networks
 with 10 or 26 output classes:
@@ -39,10 +39,10 @@ with 10 or 26 output classes:
 - For any given letter (say `"A"`), 1 output target is `1` and the other 25
   targets are `0`.
 - Early in training, weights often push an output score strongly negative (say
-  `z = −5`, so `out = sigmoid(−5) = 0.0067`).
+  $z = -5$, so $\text{out} = \text{sigmoid}(-5) = 0.0067$).
 - When an `"A"` arrives (`target = 1`), the network is **99.3% wrong** — it
   should sound an alarm! Instead, Lesson 02's blame rule multiplies by the
-  sigmoid's local slope `out × (1 − out) = 0.0067 × 0.9933 ≈ 0.0066`. Because
+  sigmoid's local slope $\text{out} \times (1 - \text{out}) = 0.0067 \times 0.9933 \approx 0.0066$. Because
   the S-curve is nearly flat at its ends, the neuron barely moves!
 
 In **1987–1988**, physicists and Bell Labs researchers — including **Eric Baum &
@@ -51,11 +51,11 @@ Frank Wilczek** (1987) and **Sara Solla, Esther Levin & Michael Fleisher** (1988
 or *negative log-likelihood*, rooted in Claude Shannon's 1948 information
 theory):
 
-```txt
-loss = −log(probability assigned to the true class)
+```math
+\text{loss} = -\log(\text{probability assigned to the true class})
 ```
 
-Because `−log(p)` climbs steeply toward infinity as `p → 0`, its steepness
+Because $-\log p$ climbs steeply toward infinity as $p \to 0$, its steepness
 **cancels out** the flat tail of the exponential curve completely. A network that
 is 99.3% wrong gets a `0.993` wake-up nudge instead of `0.0066`.
 
@@ -73,7 +73,7 @@ the network from saying *"80% setosa, 70% versicolor, 60% virginica"* (210%
 total!) or *"1% for all three"*.
 
 Bridle borrowed the **Boltzmann / Gibbs distribution** from 19th-century
-statistical physics (`e^z / ∑ e^z`, also known in statistics as multinomial
+statistical physics ($e^z / \sum e^z$, also known in statistics as multinomial
 logistic regression) and, in his **1989 NIPS paper**, gave it the name every
 machine-learning engineer uses today: **softmax** — a *soft*, differentiable
 version of `argmax`:
@@ -99,11 +99,11 @@ flowchart LR
 | Year | Who | What happened |
 |------|-----|---------------|
 | 1936 | **Ronald Fisher & Edgar Anderson** | Anderson measures 150 wild irises on Quebec's Gaspé Peninsula across *setosa*, *versicolor*, and *virginica*; Fisher uses them to launch multi-class statistical classification. |
-| 1948 | **Claude Shannon** | *"A Mathematical Theory of Communication"* defines information surprise as `−log(p)` — the exact formula behind cross-entropy loss. |
+| 1948 | **Claude Shannon** | *"A Mathematical Theory of Communication"* defines information surprise as $-\log p$ — the exact formula behind cross-entropy loss. |
 | 1987–88 | **Eric Baum & Frank Wilczek; Sara Solla, Esther Levin & Michael Fleisher** | Show that training neural classifiers by minimising **cross-entropy** instead of squared error eliminates the flat-sigmoid learning stall and gives outputs a rigorous probabilistic meaning. |
 | 1989 | **John S. Bridle** | Publishes *"Training Stochastic Model Recognition Algorithms as Networks..."* at NIPS 1989 (and his 1990 NATO paper), naming the normalised exponential layer **softmax**. |
-| 1989–98 | **Yann LeCun & Léon Bottou** (Bell Labs) | Combine stochastic / **mini-batch** updates, empirical **`1/√fan_in` weight scaling**, and matrix vectorisation to train networks on tens of thousands of handwritten digits ([Lesson 04](../../04-handwritten-digits-1998/docs/HISTORY.md)). |
-| 2010 | **Xavier Glorot & Yoshua Bengio** | Publish *"Understanding the difficulty of training deep feedforward neural networks"*, proving mathematically why scaling starting weights by `1/√n` keeps activations and gradients alive across layers. |
+| 1989–98 | **Yann LeCun & Léon Bottou** (Bell Labs) | Combine stochastic / **mini-batch** updates, empirical **$1/\sqrt{\text{fan-in}}$ weight scaling**, and matrix vectorisation to train networks on tens of thousands of handwritten digits ([Lesson 04](../../04-handwritten-digits-1998/docs/HISTORY.md)). |
+| 2010 | **Xavier Glorot & Yoshua Bengio** | Publish *"Understanding the difficulty of training deep feedforward neural networks"*, proving mathematically why scaling starting weights by $1/\sqrt{n}$ keeps activations and gradients alive across layers. |
 | 2017–today | **Vaswani et al. (Transformers)** | Softmax becomes doubly central to modern AI: once inside **every attention head**, and again at the final output layer picking the next token out of ~100,000 vocabulary choices! |
 
 ---
@@ -128,5 +128,5 @@ crunch in parallel.
 ---
 
 Next: [HOW_IT_WORKS.md](HOW_IT_WORKS.md) walks through softmax, cross-entropy's
-`prob − target` cancellation, mini-batches, NumPy matrices, `1/√n` scaling, and
+$\text{prob} - \text{target}$ cancellation, mini-batches, NumPy matrices, $1/\sqrt{n}$ scaling, and
 unrolling tiny pixel grids with real numbers from this folder's code.

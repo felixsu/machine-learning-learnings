@@ -1,7 +1,7 @@
 # 06a — Recurrent Networks (1990–1997): Learning Sequences & Memory
 
 [Lesson 03](../03-multiclass-softmax-1989/README.md) taught neural networks
-**softmax probabilities**, **`prob − target` cross-entropy blame**, and **NumPy
+**softmax probabilities**, **$\text{prob} - \text{target}$ cross-entropy blame**, and **NumPy
 matrices**. From there, the history of machine learning split into two grand
 challenges: **vision** (seeing spatial shapes in images) and **language**
 (reading sequences across time).
@@ -68,7 +68,7 @@ python3 generate.py --prompt "'What a curious " # prompt your own Wonderland dia
 | **`CharLSTM` (`hidden = 64`, 1997)** | **39,431** | **100.0%** | **1.6408** | **2.37** |
 
 - **`vanishing_gradient_demo.py`** checks analytical BPTT gradients against
-  numerical finite differences to **`5.7 × 10⁻¹¹`**, then measures how much error
+  numerical finite differences to $\mathbf{5.7 \times 10^{-11}}$, then measures how much error
   signal survives **22 steps backwards in time**: `SimpleRNN` loses **99.977%**
   of its gradient (`1.0000 → 0.00023`), while `CharLSTM`'s additive cell highway
   carries **100%+** back to `t = 0` and solves 22-character bracket matching at

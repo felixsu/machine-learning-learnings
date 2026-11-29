@@ -3,7 +3,7 @@
 This guide explains everything in [`mnist_loader.py`](../mnist_loader.py) and
 [`network.py`](../network.py). It builds directly on
 [Lesson 03](../../03-multiclass-softmax-1989/docs/HOW_IT_WORKS.md): the **exact
-same** softmax probabilities, `prob − target` cross-entropy blame, `1/√n`
+same** softmax probabilities, $\text{prob} - \text{target}$ cross-entropy blame, $1/\sqrt{n}$
 weight scaling, and NumPy mini-batch matrices you used on 3 Iris species and
 `3 × 5` grids — now scaled up to **784 pixel inputs and 10 digit outputs** on
 60,000 real handwriting images.
@@ -45,7 +45,7 @@ flowchart LR
     O --> P["Probabilities for<br/>0, 1, 2, 3, 4, 5, 6, 7, 8, 9"]
 ```
 
-Total learnable numbers: `784 × 100 + 100 + 100 × 10 + 10 = 79,510` parameters.
+Total learnable numbers: $784 \times 100 + 100 + 100 \times 10 + 10 = 79{,}510$ parameters.
 
 ### Why we can't pick random weights between −1 and +1 any more
 
@@ -53,18 +53,18 @@ In Lesson 02 (`2` inputs), starting weights in `−1 .. +1` gave weighted sums
 around `−1` to `+1`, right in the steep middle of the sigmoid curve.
 
 With **784 inputs**, summing hundreds of random numbers in `−1 .. +1` produces
-sums as wild as `−15` or `+15` on the very first step! At `z = +15`,
-`sigmoid(15) = 0.9999997` and its slope `s × (1 − s)` is **`0.0000003`**. Every
+sums as wild as `−15` or `+15` on the very first step! At $z = +15$,
+$\text{sigmoid}(15) = 0.9999997$ and its slope $s \times (1 - s)$ is **`0.0000003`**. Every
 hidden neuron would start **saturated** on its flat shelf and barely learn at all.
 
 The fix in [`network.py`](../network.py) is one line (**scaled initialisation**,
 later formalised by Xavier Glorot & Yoshua Bengio):
 
-```txt
-starting weight standard deviation = 1 / √(number of incoming connections)
+```math
+\text{starting weight standard deviation} = \frac{1}{\sqrt{\text{number of incoming connections}}}
 ```
 
-For 784 inputs, `1 / √784 = 1 / 28 ≈ 0.0357`. In our `--trace` run, all 100
+For 784 inputs, $1 / \sqrt{784} = 1 / 28 \approx 0.0357$. In our `--trace` run, all 100
 hidden neurons start between **0.3918 and 0.6232** — right in the steep,
 responsive middle of the S-curve!
 
@@ -81,19 +81,19 @@ How do we turn 10 arbitrary positive and negative scores into clean
 **probabilities** that are all positive and add up to **1.0 (100%)**?
 
 **Softmax** does it in two steps:
-1. Raise `e ≈ 2.718` to each score (`e^z` is always positive, and bigger scores
-   get amplified). *(In code we subtract `max(z)` first so `e^z` can never
-   overflow — dividing afterwards cancels the constant out identically.)*
+1. Raise $e \approx 2.718$ to each score ($e^z$ is always positive, and bigger scores
+   get amplified). (In code we subtract $\max(z)$ first so $e^z$ can never
+   overflow — dividing afterwards cancels the constant out identically.)
 2. Divide each one by the sum of all ten so they add up to `1.0`.
 
-```txt
-probability[d] = e^(z[d] − max_z) / sum of e^(z[k] − max_z) for k = 0..9
+```math
+\text{probability}[d] = \frac{e^{\,z[d] - \max z}}{\sum_{k=0}^{9} e^{\,z[k] - \max z}}
 ```
 
 Here are the real numbers from `python3 train_digits.py --trace` on image
-`#45002` (true digit `1`, `max_z = +0.7896`, sum of `e^(z − max_z) = 4.0566`):
+`#45002` (true digit `1`, `max_z = +0.7896`, $\sum e^{z - \max z} = 4.0566$):
 
-| Digit `d` | Raw score `z[d]` | `e^(z[d] − 0.7896)` | `probability[d]` | Target (`one_hot`) |
+| Digit `d` | Raw score `z[d]` | $e^{z[d] - 0.7896}$ | `probability[d]` | Target (`one_hot`) |
 |:---------:|-----------------:|--------------------:|-----------------:|:------------------:|
 | 0 | −0.0545 | 0.4300 | 0.1060 (10.6%) | 0 |
 | **1** | **+0.7896** | **1.0000** | **0.2465 (24.7%)** | **1** |
@@ -117,11 +117,11 @@ measure its mistake?
 **Cross-entropy loss** looks only at the probability `p` assigned to the **true
 digit** and takes its negative natural logarithm:
 
-```txt
-loss = −log(probability of the true digit)
+```math
+\text{loss} = -\log(\text{probability of the true digit})
 ```
 
-| Probability on true digit | `−log(p)` | Meaning |
+| Probability on true digit | $-\log p$ | Meaning |
 |--------------------------:|----------:|---------|
 | `0.99` | `0.010` | Confident and right — tiny loss |
 | `0.2465` *(trace above)* | `1.400` | Leaning right, still unsure |
@@ -133,19 +133,23 @@ loss = −log(probability of the true digit)
 
 Remember Lesson 02's output blame with sigmoid + squared error?
 
-```txt
-Lesson 02 (sigmoid + squared error):   delta_out = (out − target) × out × (1 − out)
+Lesson 02 (sigmoid + squared error):
+
+```math
+\delta_{\text{out}} = (\text{out} - \text{target}) \times \text{out} \times (1 - \text{out})
 ```
 
 If Lesson 02's neuron was **confidently wrong** (`target = 1`, `out = 0.001`),
-its sigmoid slope `0.001 × 0.999 = 0.001` choked the blame down to almost zero,
+its sigmoid slope $0.001 \times 0.999 = 0.001$ choked the blame down to almost zero,
 so it stalled right when it needed to change most!
 
 When you pair **softmax** with **cross-entropy** and work through the calculus,
 the exponential and logarithm slopes **cancel each other out completely**:
 
-```txt
-Lessons 03–04 (softmax + cross-entropy):   delta_out[d] = probability[d] − target[d]
+Lessons 03–04 (softmax + cross-entropy):
+
+```math
+\delta_{\text{out}}[d] = \text{probability}[d] - \text{target}[d]
 ```
 
 Look at the table in section 3 again:
@@ -171,7 +175,7 @@ Two engineering ideas turn hours into seconds:
 
 1. **Vectorisation (matrices instead of Python `for` loops).**
    Stacking 64 images into a `(64, 784)` table `X_batch` lets `X_batch @ w_hidden`
-   compute all `64 × 784 × 100 = 5,017,600` multiplications inside compiled C
+   compute all $64 \times 784 \times 100 = 5{,}017{,}600$ multiplications inside compiled C
    code in a fraction of a millisecond. Every formula from Lesson 02 stays the
    same — just written for whole tables at once:
    - Forward: `H = sigmoid(X @ w_hidden + b_hidden)`, `P = softmax(H @ w_out + b_out)`
@@ -343,10 +347,10 @@ LeCun invented **Convolutional Neural Networks (Lesson 05)**.
 | **Logits** | The raw, unnormalised output sums `z` of the final layer before softmax. |
 | **Softmax** | Converts a vector of raw scores into positive probabilities (`0..1`) that sum to `1.0`. |
 | **One-hot vector** | Representing class `d` as a vector of zeros with a single `1` at index `d`. |
-| **Cross-entropy loss** | `−log(probability of the true class)`; punishes confident wrong answers heavily and pairs cleanly with softmax. |
+| **Cross-entropy loss** | $-\log(\text{probability of the true class})$; punishes confident wrong answers heavily and pairs cleanly with softmax. |
 | **Vectorisation** | Expressing neuron loops as matrix multiplications (`X @ W`) so hardware computes thousands of values at once. |
 | **Mini-batch** | Updating weights using the average gradient of a small slice of examples (e.g. 64) rather than 1 or all 60,000. |
-| **Scaled (Xavier) initialisation** | Scaling random starting weights by `1 / √n_inputs` so neurons don't start saturated on flat sigmoid tails. |
+| **Scaled (Xavier) initialisation** | Scaling random starting weights by $1 / \sqrt{n_{\text{inputs}}}$ so neurons don't start saturated on flat sigmoid tails. |
 | **Overfitting** | Memorising quirks of the training set so training accuracy is high while unseen test accuracy lags behind. |
 | **Confusion matrix** | A table of `true class × predicted class` counts showing exactly which classes get mixed up. |
 

@@ -61,7 +61,7 @@ timeline
 | 1957 | **J. R. Firth** | Formulates the distributional hypothesis: words that occur in similar contexts have related meanings. |
 | 1986 | **Geoffrey Hinton** | In one of the first backpropagation demonstrations, trains a small network on family trees (`Christopher = English father`); its first layer automatically organises nationality, generation, and branch into separate coordinates. |
 | 2003 | **Yoshua Bengio** et al. (Montréal) | *"A Neural Probabilistic Language Model"*: maps each word ID to a learned dense vector (`30–100` floats) before a hidden layer + full softmax. Proves dense embeddings beat n-gram tables — **but** computing a 100,000-way softmax at every word takes weeks of CPU time. |
-| 2013 (Jan & Oct) | **Tomas Mikolov, Kai Chen, Greg Corrado & Jeffrey Dean** (Google) | Strip away the slow hidden layer **entirely**! **word2vec** trains shallow 300-number vectors on **billions of words in hours on a single CPU** using **Skip-Gram** + **Negative Sampling**. Vector arithmetic (`vec("Madrid") − vec("Spain") + vec("France") ≈ vec("Paris")`) stuns the research world. |
+| 2013 (Jan & Oct) | **Tomas Mikolov, Kai Chen, Greg Corrado & Jeffrey Dean** (Google) | Strip away the slow hidden layer **entirely**! **word2vec** trains shallow 300-number vectors on **billions of words in hours on a single CPU** using **Skip-Gram** + **Negative Sampling**. Vector arithmetic such as $\text{vec}(\text{Madrid}) - \text{vec}(\text{Spain}) + \text{vec}(\text{France}) \approx \text{vec}(\text{Paris})$ stuns the research world. |
 | 2014 | **Pennington, Socher & Manning** (Stanford) | Publish **GloVe** (*Global Vectors*), showing Mikolov's Skip-Gram is implicitly factorising a log co-occurrence ratio matrix. |
 | 2016 | **Bolukbasi, Chang, Zou, Saligrama & Kalai** | *"Man is to Computer Programmer as Woman is to Homemaker?"*: prove that because embeddings faithfully mirror co-occurrences, training on news articles bakes historical gender and social biases straight into vector geometry. |
 | 2017–now | **Transformers & LLMs** | Every modern LLM (GPT, Claude, Gemini) **still begins on line 1 with a `word2vec`-style lookup table** (`token_id → dense vector`), before using self-attention ([Lesson 06c](../../LEARNING_PLAN.md)) to adapt that vector to the surrounding sentence. |
@@ -74,8 +74,8 @@ Before `word2vec`, researchers assumed that learning rich semantic relationships
 required **deep, expensive** multi-layer networks. Mikolov did the opposite:
 
 1. **Delete the hidden layer:** just multiply two `D`-number vectors directly
-   (`v_center · u_context`).
-2. **Delete the 100,000-way softmax:** instead of normalizing `e^z` over the
+   ($v_{\text{center}} \cdot u_{\text{context}}$).
+2. **Delete the 100,000-way softmax:** instead of normalizing $e^z$ over the
    entire English dictionary on every word, just ask `1` yes-question (*"Did
    `'rabbit'` appear near `'alice'`?"*) and `K = 5` no-questions (*"Did `'table'`
    appear near `'alice'`?"*).

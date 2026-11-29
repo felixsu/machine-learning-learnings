@@ -45,8 +45,8 @@ def predict(self, x):
 
 Show the perceptron an example. Compare its answer to the correct answer:
 
-```
-error = target - prediction
+```math
+\text{error} = \text{target} - \text{prediction}
 ```
 
 | target | prediction | error | meaning | what to do |
@@ -81,19 +81,22 @@ sequenceDiagram
 
 The whole correction is one formula, applied to every weight:
 
+```math
+\begin{aligned}
+\text{change in } w_i &= \text{learning\_rate} \times \text{error} \times x_i \\
+w_i &\leftarrow w_i + \text{change in } w_i \\[6pt]
+\text{bias} &\leftarrow \text{bias} + \text{learning\_rate} \times \text{error}
+\end{aligned}
 ```
-change in w_i  =  learning_rate × error × x_i
-w_i            =  w_i + change in w_i
 
-bias           =  bias + learning_rate × error      (the bias acts like an input that is always 1)
-```
+(The bias acts like an input that is always $1$.)
 
 Each of the three parts has a job:
 
 | Part | Its job | Example |
 |------|---------|---------|
 | **error** (+1, −1 or 0) | **Direction**: was the guess too low, too high or right? | guessed 1, answer 0 → error = −1 → push the sum **down** |
-| **x_i** (the input) | **Blame**: how much did this input contribute to the wrong sum? | input = 0 → it added nothing → its weight is not touched |
+| **$x_i$** (the input) | **Blame**: how much did this input contribute to the wrong sum? | input = 0 → it added nothing → its weight is not touched |
 | **learning_rate** | **Step size**: how big is each correction? | 0.1 = small careful steps, 1 = big steps |
 
 ### When does a weight go up, down, or stay the same?
@@ -114,9 +117,9 @@ flowchart TD
     MX -- "negative" --> UP2["INCREASE the weight<br/>by lr × size of x"]
 ```
 
-The same rule as a table. The sign of `error × x` decides the direction:
+The same rule as a table. The sign of $\text{error} \times x$ decides the direction:
 
-| error | input x | change = lr × error × x | the weight... |
+| error | input $x$ | $\text{change} = \text{lr} \times \text{error} \times x$ | the weight... |
 |-------|---------|------------------------|---------------|
 | 0 | anything | 0 | stays the same |
 | +1 (too low) | positive | positive | **goes UP** |
@@ -134,7 +137,7 @@ The same rule as a table. The sign of `error × x` decides the direction:
 > **Guessed too high (error −1)?** Lower them.
 > **Input was 0?** Leave that weight alone.
 
-Notice the `× x_i` in the formula. If an input was `0`, it didn't contribute to the mistake,
+Notice the $\times x_i$ in the formula. If an input was `0`, it didn't contribute to the mistake,
 so its weight isn't changed. And a **bigger input gets a bigger correction**,
 because it pushed the sum further in the wrong direction. This echoes Hebb's
 idea that connections change when they're active.
@@ -148,7 +151,7 @@ These are the first two mistakes in a default run of `python3 train_iris.py`
 was called versicolor. The sum was `+0.0099`, which is ≥ 0, so guess = 1, but the
 answer is 0. **error = −1**: the sum was too high.
 
-| | input x | before | change = 0.1 × (−1) × x | after |
+| | input $x$ | before | $\text{change} = 0.1 \times (-1) \times x$ | after |
 |---|---|---|---|---|
 | w1 (sepal) | 4.5 | +0.1394 | **−0.45** | −0.3106 |
 | w2 (petal) | 1.3 | −0.4750 | **−0.13** | −0.6050 |
@@ -161,7 +164,7 @@ was bigger (4.5 vs 1.3). It took more of the blame.
 was called setosa. The sum was `−4.7774`, so guess = 0, but the answer is 1.
 **error = +1**: the sum was too low.
 
-| | input x | before | change = 0.1 × (+1) × x | after |
+| | input $x$ | before | $\text{change} = 0.1 \times (+1) \times x$ | after |
 |---|---|---|---|---|
 | w1 (sepal) | 6.1 | −0.3106 | **+0.61** | +0.2994 |
 | w2 (petal) | 4.6 | −0.6050 | **+0.46** | −0.1450 |
@@ -174,8 +177,8 @@ number line", not "become positive".
 
 After an update, the sum for that same example changes by exactly:
 
-```
-new sum − old sum  =  learning_rate × error × (x1² + x2² + 1)
+```math
+\text{new sum} - \text{old sum} = \text{learning\_rate} \times \text{error} \times (x_1^2 + x_2^2 + 1)
 ```
 
 The bracket is a sum of squares, so it is **always positive**. That means the
@@ -191,11 +194,11 @@ flowchart LR
 
 Checked against the real updates above:
 
-| Example | old sum | lr × error × (x1² + x2² + 1) | new sum | fixed? |
+| Example | old sum | $\text{lr} \times \text{error} \times (x_1^2 + x_2^2 + 1)$ | new sum | fixed? |
 |---------|---------|------------------------------|---------|--------|
-| Iris mistake 1 | +0.0099 | 0.1 × (−1) × (4.5² + 1.3² + 1) = −2.294 | −2.2841 | ✔ now setosa |
-| Iris mistake 2 | −4.7774 | 0.1 × (+1) × (6.1² + 4.6² + 1) = +5.937 | +1.1596 | ✔ now versicolor |
-| AND, input [0,1] | 0 | 1 × (−1) × (0² + 1² + 1) = −2 | −2 | ✔ now 0 |
+| Iris mistake 1 | +0.0099 | $0.1 \times (-1) \times (4.5^2 + 1.3^2 + 1) = -2.294$ | −2.2841 | ✔ now setosa |
+| Iris mistake 2 | −4.7774 | $0.1 \times (+1) \times (6.1^2 + 4.6^2 + 1) = +5.937$ | +1.1596 | ✔ now versicolor |
+| AND, input [0,1] | 0 | $1 \times (-1) \times (0^2 + 1^2 + 1) = -2$ | −2 | ✔ now 0 |
 
 Two caveats:
 
@@ -236,7 +239,7 @@ can reproduce this exact trace with `python3 logic_gates.py --trace`.
 
 **Epoch 1**
 
-| input | sum = w1·x1 + w2·x2 + b | guess | target | action | new w1, w2, b |
+| input | $\text{sum} = w_1 x_1 + w_2 x_2 + b$ | guess | target | action | new w1, w2, b |
 |-------|-------------------------|-------|--------|--------|---------------|
 | [0,0] | 0 + 0 + 0 = 0 → ≥ 0 | 1 | 0 | wrong (error −1): b −= 1 | 0, 0, −1 |
 | [0,1] | 0 + 0 − 1 = −1 | 0 | 0 | ok | 0, 0, −1 |
@@ -261,7 +264,7 @@ Final: `w1 = 2, w2 = 1, b = −3`
 
 Check it:
 
-| x1 | x2 | 2·x1 + 1·x2 − 3 | output |
+| $x_1$ | $x_2$ | $2 x_1 + 1 x_2 - 3$ | output |
 |----|----|-----------------|--------|
 | 0 | 0 | −3 | 0 ✔ |
 | 0 | 1 | −2 | 0 ✔ |
@@ -279,7 +282,7 @@ answer. It stops at the **first** answer that makes zero mistakes.
 
 ## 4. What the perceptron is really doing: drawing a line
 
-With two inputs, the rule `w1·x1 + w2·x2 + b = 0` is the equation of a
+With two inputs, the rule $w_1 x_1 + w_2 x_2 + b = 0$ is the equation of a
 **straight line**. Everything on one side gets `1`, everything on the other
 side gets `0`.
 
@@ -290,8 +293,8 @@ When you run `python3 train_iris.py`, the ASCII plot shows exactly this line:
 the `.` region (setosa) and the blank region (versicolor), with the actual
 flowers `S` and `V` drawn on top. Here is the line from one run:
 
-```
-petal_length = 0.464 × sepal_length + 0.265
+```math
+\text{petal\_length} = 0.464 \times \text{sepal\_length} + 0.265
 ```
 
 A flower above that line is called versicolor, and one below it is called setosa.

@@ -6,7 +6,7 @@ This guide explains everything in [`rnn.py`](../rnn.py),
 [Lesson 02](../../02-multilayer-backprop-1986/docs/HOW_IT_WORKS.md) (chain-rule
 backpropagation) and
 [Lesson 03](../../03-multiclass-softmax-1989/docs/HOW_IT_WORKS.md) (softmax,
-`prob − target` cross-entropy blame, `1/√n` scaling, and NumPy matrices).
+$\text{prob} - \text{target}$ cross-entropy blame, $1/\sqrt{n}$ scaling, and NumPy matrices).
 
 ---
 
@@ -31,22 +31,26 @@ Target y[t] :   'l'     'i'     'c'     'e'
 
 ## 2. Unrolling Elman's Simple RNN across time
 
-A feed-forward network computes `h = tanh(x @ W_xh + b_h)`. If it sees `'c'`, it
+A feed-forward network computes $h = \tanh(x W_{xh} + b_h)$. If it sees `'c'`, it
 has no idea whether `'A', 'l', 'i'` came before `'c'` or `'c', 'l', 'o'` did!
 
-**`SimpleRNN`** adds one term — `h[t − 1] @ W_hh` — mixing the **previous step's
+**`SimpleRNN`** adds one term — $h[t-1] W_{hh}$ — mixing the **previous step's
 hidden vector** right into the current step:
 
-```txt
-a[t]     = W_xh[x[t]] + h[t - 1] @ W_hh + b_h      # today's letter + yesterday's memory
-h[t]     = tanh(a[t])                              # squash into -1 .. +1
-probs[t] = softmax(h[t] @ W_hy + b_y)              # 71 next-character probabilities
+```math
+\begin{aligned}
+a[t] &= W_{xh}[x[t]] + h[t-1]\, W_{hh} + b_h && \text{today's letter + yesterday's memory} \\
+h[t] &= \tanh(a[t]) && \text{squash into } -1 \dots +1 \\
+\text{probs}[t] &= \text{softmax}(h[t]\, W_{hy} + b_y) && \text{71 next-character probabilities}
+\end{aligned}
 ```
 
-*(Why `tanh` instead of Lesson 02's `sigmoid`? `sigmoid` outputs `0 .. +1`, which
+(In [`rnn.py`](../rnn.py) the matrix products are written `h_prev @ self.W_hh`, and so on.)
+
+(Why `tanh` instead of Lesson 02's `sigmoid`? `sigmoid` outputs `0 .. +1`, which
 is always positive — adding positive numbers step after step pushes sums upward.
-`tanh` is symmetric around zero (`−1 .. +1`) and has slope `1 − h²`, peaking at
-`1.0` instead of `0.25`!)*
+`tanh` is symmetric around zero (`−1 .. +1`) and has slope $1 - h^2$, peaking at
+`1.0` instead of `0.25`!)
 
 Unrolling that loop across `T = 4` letters turns one recurrent cell into a
 4-step chain sharing the **exact same weights** `(W_xh, W_hh, W_hy)` at every tick:
@@ -69,21 +73,21 @@ flowchart LR
 
 Run `python3 train_char_rnn.py --trace` (`V = 71`, `H = 16`, `SGD lr = 0.5`,
 `seed = 1`) on `"Alic" → "lice"`. Before training, all 71 characters get roughly
-`1 / 71 ≈ 0.0141` (`1.4%`), giving cross-entropy `−ln(1/71) ≈ 4.2627`:
+$1 / 71 \approx 0.0141$ (`1.4%`), giving cross-entropy $-\ln(1/71) \approx 4.2627$:
 
-| Step `t` | `x[t] → y[t]` | `h[t][0..2]` (`tanh` memory) | `p(true)` before → after | `−log p` | Output blame (`p − 1`) | `‖∂L/∂h[t]‖` |
+| Step `t` | `x[t] → y[t]` | `h[t][0..2]` (`tanh` memory) | `p(true)` before → after | $-\log p$ | Output blame ($p - 1$) | $\lVert \partial L / \partial h[t] \rVert$ |
 |:--------:|:-------------:|-----------------------------:|-------------------------:|---------:|-----------------------:|-------------:|
 | `0` | `'A' → 'l'` | `[−0.103, +0.009, +0.053]` | `0.0147 → 0.0225` | `4.2168` | `−0.9853` | `1.4350` |
 | `1` | `'l' → 'i'` | `[−0.022, −0.150, +0.156]` | `0.0125 → 0.0230` | `4.3850` | `−0.9875` | `1.3315` |
 | `2` | `'i' → 'c'` | `[−0.094, −0.217, −0.180]` | `0.0146 → 0.0256` | `4.2260` | `−0.9854` | `1.3409` |
 | `3` | `'c' → 'e'` | `[+0.245, +0.286, −0.112]` | `0.0136 → 0.0299` | `4.2996` | `−0.9864` | `0.9587` |
 
-Look at the rightmost column (`‖∂L/∂h[t]‖`)! Why does `h[0]` receive **more**
+Look at the rightmost column ($\lVert \partial L / \partial h[t] \rVert$)! Why does `h[0]` receive **more**
 total blame (`1.4350`) than `h[3]` (`0.9587`)? Because in **Backpropagation
 Through Time (BPTT)**, we walk **backwards** from `t = 3` down to `t = 0`, and at
 each step `h[t]` gets blamed from **two places**:
 
-1. Its **own immediate prediction** `probs[t] − target[t]` (`delta_out[t] @ W_hy.T`), **plus**
+1. Its **own immediate prediction** $\text{probs}[t] - \text{target}[t]$ (`delta_out[t] @ W_hy.T`), **plus**
 2. **How `h[t]` influenced every future step `t+1 .. 3`** (`dh_next @ W_hh.T`)!
 
 ```python
@@ -94,7 +98,7 @@ for t in reversed(range(T)):
 ```
 
 One SGD step drops sequence loss from **`4.2819` → `3.6868`**, and analytical BPTT
-matches finite-difference slopes to **`5.73 × 10⁻¹¹`**.
+matches finite-difference slopes to $\mathbf{5.73 \times 10^{-11}}$.
 
 ---
 
@@ -107,17 +111,17 @@ Look closely at the line `dh_next = (dh * (1 - h[t]**2)) @ W_hh.T`. Suppose ther
 is **no clue** in the middle of a sequence — for example,
 `"[badcbdabcdbadcbdabcdba]"` where only `x[0] = '['` tells you the 23rd character
 must be `']'` (not `')'` or `'}'`). To carry blame from `t = 22` back to `t = 0`,
-BPTT multiplies `22` times in a row by `(1 − h²) × W_hh.T`:
+BPTT multiplies `22` times in a row by $(1 - h^2) \times W_{hh}^{\top}$:
 
-- If the effective factor per step is **`> 1.0`** (say `1.3`), `1.3²² = 321` (and
-  `1.3¹⁰⁰ = 2.4 × 10¹¹`!) → **exploding gradients** (fixed in `rnn.py` by
+- If the effective factor per step is **`> 1.0`** (say `1.3`), $1.3^{22} = 321$ (and
+  $1.3^{100} = 2.4 \times 10^{11}$!) → **exploding gradients** (fixed in `rnn.py` by
   `clip_gradients(..., max_norm=5.0)`).
 - If the effective factor per step is **`< 1.0`** (say `0.68`, so forward activations
-  stay stable), `0.68²² = 0.0002` → **vanishing gradients**!
+  stay stable), $0.68^{22} = 0.0002$ → **vanishing gradients**!
 
 Here are the exact numbers from `python3 vanishing_gradient_demo.py`:
 
-| Steps backwards from end | `SimpleRNN` `‖∂L/∂h[t]‖` (rel.) | `CharLSTM` `‖∂L/∂c[t]‖` (rel.) |
+| Steps backwards from end | `SimpleRNN` $\lVert \partial L / \partial h[t] \rVert$ (rel.) | `CharLSTM` $\lVert \partial L / \partial c[t] \rVert$ (rel.) |
 |-------------------------:|--------------------------------:|-------------------------------:|
 | `0` (final step) | `1.000000` (100%) | `1.000000` (100%) |
 | `4` steps earlier | `0.149978` (15.0%) | `0.698090` (69.8%) |
@@ -163,11 +167,11 @@ flowchart LR
 
 | Gate / Vector | Formula | Plain-English job |
 |---------------|---------|-------------------|
-| **Forget gate `f[t]`** | `sigmoid(z_f)` (`0 .. 1`) | *"How much of `c[t−1]` should stay on the belt?"* (`1.0` = keep verbatim; `0.0` = erase — e.g. when a quote closes!). Biased to `+2.0` at start (`sigmoid(2) ≈ 0.88`) so the belt remembers by default! |
-| **Input gate `i[t]`** | `sigmoid(z_i)` (`0 .. 1`) | *"Is `x[t]` worth writing onto the belt right now?"* |
-| **Candidate `g[t]`** | `tanh(z_g)` (`−1 .. +1`) | *"What new `+` or `−` note could we write if `i[t]` opens?"* |
-| **Cell belt `c[t]`** | `f[t] * c[t−1] + i[t] * g[t]` | **Erase irrelevant old bits + add new bits.** |
-| **Output gate `o[t]`** | `sigmoid(z_o)` (`0 .. 1`) | *"Which stored notes matter for predicting the **immediate** next character?"* |
+| **Forget gate `f[t]`** | $\text{sigmoid}(z_f) \in (0, 1)$ | *"How much of `c[t−1]` should stay on the belt?"* (`1.0` = keep verbatim; `0.0` = erase — e.g. when a quote closes!). Biased to `+2.0` at start ($\text{sigmoid}(2) \approx 0.88$) so the belt remembers by default! |
+| **Input gate `i[t]`** | $\text{sigmoid}(z_i) \in (0, 1)$ | *"Is `x[t]` worth writing onto the belt right now?"* |
+| **Candidate `g[t]`** | $\tanh(z_g) \in (-1, +1)$ | *"What new `+` or `−` note could we write if `i[t]` opens?"* |
+| **Cell belt `c[t]`** | $f[t] \cdot c[t-1] + i[t] \cdot g[t]$ | **Erase irrelevant old bits + add new bits.** |
+| **Output gate `o[t]`** | $\text{sigmoid}(z_o) \in (0, 1)$ | *"Which stored notes matter for predicting the **immediate** next character?"* |
 
 And look at the backward pass along the belt in [`rnn.py`](../rnn.py):
 
@@ -175,8 +179,8 @@ And look at the backward pass along the belt in [`rnn.py`](../rnn.py):
 dc_prev = dc * f[t]     # <-- NO W_h matrix multiply, NO (1 - tanh^2) squashing!
 ```
 
-Whenever a cell sets `f[t] ≈ 0.98`, error rides straight back through 30 steps
-(`0.98³⁰ = 0.55` instead of `0.0002`!).
+Whenever a cell sets $f[t] \approx 0.98$, error rides straight back through 30 steps
+($0.98^{30} = 0.55$ instead of $0.0002$!).
 
 ![LSTM cell state and gate activations across a quoted Wonderland sentence](images/lstm_gate_heatmap.svg)
 
@@ -190,7 +194,7 @@ writes new text one character at a time: feed `"Alice "`, compute `71` softmax
 probabilities, **sample** one character, and feed that character right back in as
 `x[t + 1]`!
 
-Dividing raw logits by **`temperature`** (`T`) before `softmax(logits / T)` tunes
+Dividing raw logits by **`temperature`** ($T$) before $\text{softmax}(\text{logits} / T)$ tunes
 how bold the choices are:
 
 - **`T = 0.35` (cold / conservative):** sharpens the biggest logit (`"the"`,
@@ -207,9 +211,9 @@ how bold the choices are:
 |------|---------|
 | **Hidden state (`h[t]`)** | A vector carried forward from step `t − 1` to step `t`, acting as the network's running short-term memory. |
 | **Unrolling** | Drawing a `T`-step recurrent loop as `T` copies of the same layer side by side through time, all sharing the same weights. |
-| **BPTT (Backpropagation Through Time)** | Running the chain rule backwards from `t = T − 1` to `t = 0` and summing weight gradients across all `T` steps. |
+| **BPTT (Backpropagation Through Time)** | Running the chain rule backwards from $t = T - 1$ to $t = 0$ and summing weight gradients across all `T` steps. |
 | **Vanishing / exploding gradients** | Multiplying by `< 1` (or `> 1`) at every backward step shrinks early-step gradients to `0` (or blows them up, cured by **gradient clipping**). |
-| **Cell state (`c[t]`)** | LSTM's additive long-term conveyor belt (`f * c[t−1] + i * g`) where gradients travel backwards via `dc * f` without squashing. |
+| **Cell state (`c[t]`)** | LSTM's additive long-term conveyor belt ($f \cdot c[t-1] + i \cdot g$) where gradients travel backwards via $dc \cdot f$ without squashing. |
 | **Gate (`f, i, o`)** | A `sigmoid` layer outputting numbers in `0 .. 1` that multiplies another vector element-by-element like a dimmer switch. |
 | **Bits per character (`bpc`)** | Cross-entropy loss divided by `ln(2)` — how many yes/no questions the model needs on average to guess the next character (`6.15` random → `2.37` trained). |
 | **Temperature (`T`)** | Dividing logits by `T` before softmax to trade diversity (`T > 1`) against safety (`T < 1`) during generation. |
@@ -224,8 +228,8 @@ how bold the choices are:
 2. **Break LSTM's forget-gate bias on purpose:** inspect `self.b_gates[0:H] = 2.0`
    in [`rnn.py`](../rnn.py). Using section 5's rule that the belt carries blame
    back by multiplying by `f[t]` at every step, compare 22 steps with the default
-   `b_f = +2.0` (`sigmoid(2) ≈ 0.88`, `0.88²² ≈ 0.06`) against `b_f = 0.0`
-   (`sigmoid(0) = 0.5`, `0.5²² ≈ 0.0000002`). Why does a zero forget bias make
+   `b_f = +2.0` ($\text{sigmoid}(2) \approx 0.88$, $0.88^{22} \approx 0.06$) against `b_f = 0.0`
+   ($\text{sigmoid}(0) = 0.5$, $0.5^{22} \approx 0.0000002$). Why does a zero forget bias make
    even an LSTM forget everything at iteration 1, until it slowly learns to
    open `f[t]`?
 3. **Compare model capacity on *Alice*:** run

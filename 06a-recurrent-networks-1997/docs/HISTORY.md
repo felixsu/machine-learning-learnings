@@ -71,8 +71,8 @@ timeline
 | 1990 | **Jeffrey L. Elman** (UC San Diego) | Introduces the **Simple Recurrent Network**: hidden vector `h[t]` acts as a running summary of everything read so far. |
 | 1991 | **Sepp Hochreiter** (TU Munich, supervised by **Jürgen Schmidhuber**) | In his undergraduate diploma thesis, proves mathematically why BPTT fails past ~10 steps: multiplying by `W_hh` and squashing slopes `< 1` twenty times shrinks gradients exponentially toward zero (**vanishing gradient**) — or blows them up to `NaN` (**exploding gradient**). |
 | 1994 | **Yoshua Bengio, Patrice Simard & Paolo Frasconi** | Formalise the trade-off: any weight small enough to store a memory stably against noise simultaneously makes gradients vanish exponentially. |
-| 1997 | **Sepp Hochreiter & Jürgen Schmidhuber** | After an initial rejection from NeurIPS, publish **Long Short-Term Memory (LSTM)** in *Neural Computation*. Core insight: build a linear **Constant Error Carousel** (`c[t] = c[t−1] + …`) whose derivative backwards in time is **`1.0`**, protected by multiplicative input and output gates. |
-| 2000 | **Felix Gers, Jürgen Schmidhuber & Fred Cummins** | Realise an infinite `1.0` memory eventually clogs up when one sentence ends and a new one starts. Add the **Forget Gate** `f[t] ∈ (0, 1)` (`c[t] = f[t] · c[t−1] + i[t] · g[t]`), completing the modern 4-gate LSTM used everywhere today. |
+| 1997 | **Sepp Hochreiter & Jürgen Schmidhuber** | After an initial rejection from NeurIPS, publish **Long Short-Term Memory (LSTM)** in *Neural Computation*. Core insight: build a linear **Constant Error Carousel** ($c[t] = c[t-1] + \dots$) whose derivative backwards in time is **`1.0`**, protected by multiplicative input and output gates. |
+| 2000 | **Felix Gers, Jürgen Schmidhuber & Fred Cummins** | Realise an infinite `1.0` memory eventually clogs up when one sentence ends and a new one starts. Add the **Forget Gate** $f[t] \in (0, 1)$ ($c[t] = f[t] \cdot c[t-1] + i[t] \cdot g[t]$), completing the modern 4-gate LSTM used everywhere today. |
 | 2012–16 | **Alex Graves, Ilya Sutskever, Google Brain** | Trained on GPUs, LSTMs power Siri/Android voice dictation, handwriting recognition, and **Google Neural Machine Translation (2016)**. |
 | 2015 | **Andrej Karpathy** | Publishes `char-rnn`: a tiny character-level LSTM trained on Shakespeare, Jane Austen, Wikipedia, and Linux C source code generates shockingly plausible dialogue, indentation, and balanced brackets. |
 
@@ -92,13 +92,13 @@ Unrolling 30 time steps creates a **30-layer-deep network**! Even switching from
 `sigmoid` (max slope `0.25`) to `tanh` (max slope `1.0`, typical slope `~0.5`
 once neurons store information) and stable recurrent weights (`~0.7`), walking 22
 steps backwards multiplies the blame by `~0.68` twenty-two times:
-**`0.68²² ≈ 0.0002`**. By the time the error on `"are"` reaches `"keys"`,
+$\mathbf{0.68^{22} \approx 0.0002}$. By the time the error on `"are"` reaches `"keys"`,
 `99.98%` of the learning signal has evaporated!
 
 Hochreiter & Schmidhuber's 1997 insight was wonderfully physical: **stop forcing
 long-term memory through matrix multiplications and squashing curves at every
 tick!** Instead, lay down a straight **conveyor belt** (`c[t]`) that simply
-**adds** new notes onto old notes (`c[t] = f[t] * c[t−1] + i[t] * g[t]`). Whenever
+**adds** new notes onto old notes ($c[t] = f[t] \cdot c[t-1] + i[t] \cdot g[t]$). Whenever
 the forget switch `f[t]` stays near `1.0`, an error at `t = 30` rides that belt
 all the way back to `t = 0` almost untouched.
 
