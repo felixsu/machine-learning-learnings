@@ -75,6 +75,8 @@ flowchart LR
   links, so `../mlp.py` opens the code viewer and `images/x.svg` loads from the API.
   `src/viz/` holds the shared visualisation components, and `src/demos/` the
   per-lesson demo pages.
+- **PyTorch:** Lesson 06c trains a PyTorch model, so the backend image installs the
+  CPU-only build (from PyTorch's CPU wheel index, much smaller than the default CUDA one).
 
 ### API
 
@@ -93,7 +95,7 @@ flowchart LR
 ## Develop without Docker
 
 ```bash
-# backend (from webapp/backend)
+# backend (from webapp/backend); requirements include PyTorch for Lesson 06c's demo
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/uvicorn app.main:app --reload --port 8000
 

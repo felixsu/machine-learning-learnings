@@ -240,6 +240,6 @@ coords_2d = centered @ vt[:2].T     # project (N, 24) -> (N, 2)!
    `python3 explore_words.py --corpus alice --word march`. Why can't `word2vec`
    give `"march"` two separate vectors depending on the sentence?
 
-Next up: [Lesson 06c — Attention & the Transformer](../../LEARNING_PLAN.md), where
+Next up: [Lesson 06c — Attention & the Transformer](../../06c-transformer-2017/docs/HOW_IT_WORKS.md), where
 self-attention lets every token reshape its vector dynamically using the rest of
 the sentence!

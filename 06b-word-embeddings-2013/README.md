@@ -109,7 +109,7 @@ update:    nudge v_c toward u_pos (-lr * g_pos * u_pos) and away from u_neg
 
 ## Next lesson
 
-06c — Attention & the Transformer (2017): static word vectors give `"bank"` one
-fixed arrow whether it means a river bank or a money bank. Self-attention lets
-every token look at every other token to blend meaning in context. See
-[LEARNING_PLAN.md](../LEARNING_PLAN.md).
+[06c — Attention & the Transformer (2017)](../06c-transformer-2017/README.md):
+static word vectors give `"bank"` one fixed arrow whether it means a river bank
+or a money bank. Self-attention lets every token look at every other token to
+blend meaning in context.

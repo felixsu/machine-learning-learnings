@@ -5,6 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     CONTENT_ROOT=/content
 
 WORKDIR /srv
+# PyTorch for Lesson 06c, from the CPU-only index: the default PyPI wheel pulls ~2 GB of CUDA.
+# Its own layer, so changing requirements.txt doesn't re-download it.
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app

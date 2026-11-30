@@ -5,9 +5,10 @@ self-contained sub-project with **code, a training dataset and markdown docs**.
 Each one rebuilds a historical breakthrough from scratch and fixes the
 weakness of the lesson before it.
 
-> **To continue:** ask Claude *"build lesson 05 following LEARNING_PLAN.md"*
-> (or 06a, 06b ...). The details for each lesson are below. When a lesson is
-> finished, update its row in the progress table.
+> **All eight lessons are built.** The details of each lesson are below, and
+> [06c's README](06c-transformer-2017/README.md#the-whole-journey) recaps the
+> whole journey. To go further, pick a side quest at the end of this file and
+> build it the same way (code, data, docs, web demo).
 
 > **Web app:** every finished lesson is also available as an interactive web
 > page (History, How it works, and a demo where you step through training one
@@ -27,7 +28,7 @@ weakness of the lesson before it.
 | 05 | Convolutional neural networks | 1989–1998 | ✅ done | [05-convolutional-networks-1998](05-convolutional-networks-1998/README.md) |
 | 06a | Recurrent networks: learning sequences | 1990–1997 | ✅ done | [06a-recurrent-networks-1997](06a-recurrent-networks-1997/README.md) |
 | 06b | Word embeddings: words as numbers | 2013 | ✅ done | [06b-word-embeddings-2013](06b-word-embeddings-2013/README.md) |
-| 06c | Attention & the Transformer | 2017 | ⬜ planned | `06c-transformer-2017` |
+| 06c | Attention & the Transformer | 2017 | ✅ done | [06c-transformer-2017](06c-transformer-2017/README.md) |
 
 ```mermaid
 flowchart LR
@@ -43,8 +44,7 @@ flowchart LR
 
     classDef done fill:#2e7d32,color:#ffffff,stroke:#1b5e20
     classDef todo fill:#eceff1,color:#263238,stroke:#90a4ae
-    class L01,L02,L03,L04,L05,L06a,L06b done
-    class L06c todo
+    class L01,L02,L03,L04,L05,L06a,L06b,L06c done
 ```
 
 What each lesson fixes:
@@ -339,7 +339,7 @@ and the Transformer write.
 |--------|----------|----------------|
 | 05 | numpy-only vs PyTorch vs both | Both: small numpy CNN + PyTorch LeNet-5 |
 | 06a/06c | Which public-domain text | Something short and recognisable, the same for both |
-| 06c | Introduce PyTorch, or stay numpy-only | PyTorch, framed as "automatic backprop" |
+| 06c | Introduce PyTorch, or stay numpy-only | PyTorch, framed as "automatic backprop" (done: plus a NumPy attention head checked against it; CPU PyTorch in the web app) |
 | all | Python environment for numpy/PyTorch | A virtual environment (`python3 -m venv .venv`) at the project root, with a `requirements.txt` per lesson |
 
 ## Possible side quests (after the main path)

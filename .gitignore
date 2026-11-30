@@ -10,6 +10,7 @@ __pycache__/
 *.gz
 *-ubyte
 *.npz
+*.pt
 
 # Web app
 node_modules/

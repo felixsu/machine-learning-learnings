@@ -432,6 +432,7 @@ export interface CnnTrace {
 
 export type { RnnTrace } from "./lib/rnn";
 export type { EmbeddingsTrace } from "./lib/embeddings";
+export type { TransformerTrace } from "./lib/transformer";
 
 // ---- fetch helpers -----------------------------------------------------------
 async function request<T>(url: string, init?: RequestInit): Promise<T> {

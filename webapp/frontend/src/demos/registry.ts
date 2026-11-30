@@ -6,6 +6,7 @@ import MlpDemo from "./mlp/MlpDemo";
 import PerceptronDemo from "./perceptron/PerceptronDemo";
 import RnnDemo from "./rnn/RnnDemo";
 import SoftmaxDemo from "./softmax/SoftmaxDemo";
+import TransformerDemo from "./transformer/TransformerDemo";
 
 /**
  * Demo pages by the "demo" key in curriculum.json.
@@ -20,4 +21,5 @@ export const DEMOS: Record<string, ComponentType<{ moduleId: string }>> = {
   cnn: CnnDemo,
   rnn: RnnDemo,
   embeddings: EmbeddingsDemo,
+  transformer: TransformerDemo,
 };

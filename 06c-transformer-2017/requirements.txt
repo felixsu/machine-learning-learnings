@@ -1,0 +1,8 @@
+numpy>=1.24
+
+# This lesson introduces PyTorch: its autograd does Lesson 02's backpropagation
+# automatically. A CPU build is all a tiny GPT needs:
+#   pip install -r requirements.txt
+# On Linux, the CPU-only wheel is much smaller than the default CUDA one:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2

@@ -282,7 +282,7 @@ export function traceSequence(model: DecodedRnnModel, vocab: string[], text: str
   return steps;
 }
 
-function mulberry32(seed: number) {
+export function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
     a |= 0;

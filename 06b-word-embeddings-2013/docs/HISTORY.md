@@ -101,7 +101,7 @@ verb tenses, and gender** that nobody had programmed in!
    halfway between `"cave"` (flying mammal) and `"cricket"` (wooden club). Fixing
    that blind spot — letting surrounding words reshape `"bat"`'s vector on the
    fly — led directly to **Self-Attention and the Transformer** in
-   [Lesson 06c](../../LEARNING_PLAN.md).
+   [Lesson 06c](../../06c-transformer-2017/docs/HISTORY.md).
 
 ---
 

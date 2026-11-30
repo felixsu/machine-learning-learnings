@@ -76,6 +76,14 @@ describe("math formulas in the lesson docs", () => {
     expect(italicWithMath, "move inline math out of *italic* text").toEqual([]);
   });
 
+  // Mermaid renders node text as markdown: a label that is only "+", "-", "*" or
+  // "1." becomes a list and shows "Unsupported markdown: list". Write "#43;" for +.
+  it.each(docs)("%s: no Mermaid node label is a bare list marker", (doc: string) => {
+    const blocks = DOCS[doc].match(/^```mermaid\n[\s\S]*?^```/gm) ?? [];
+    const bare = blocks.flatMap((b) => b.match(/(\(\(|\[|\(|\{)"\s*([+*-]|\d+\.)(\s[^"]*)?"(\)\)|\]|\)|\})/g) ?? []);
+    expect(bare, 'use "#43;" instead of a bare "+"').toEqual([]);
+  });
+
   it("renders inline math and ```math fences, but leaves code spans alone", () => {
     const html = render("Slope $s(1-s)$ and `w1 = 1`.\n\n```math\n\\sigma(z) = \\frac{1}{1 + e^{-z}}\n```\n");
     expect(countFormulas(html)).toBe(2);

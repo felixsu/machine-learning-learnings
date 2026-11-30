@@ -74,13 +74,13 @@
     },
     {
       "id": "06c",
-      "folder": null,
+      "folder": "06c-transformer-2017",
       "title": "Attention & the Transformer",
       "year": "2017",
-      "status": "planned",
-      "demo": null,
+      "status": "done",
+      "demo": "transformer",
       "summary": "Every token looks at every other token: the architecture behind ChatGPT and Claude.",
-      "planSection": "06c: Attention and the Transformer (2017)"
+      "planSection": null
     }
   ]
 }

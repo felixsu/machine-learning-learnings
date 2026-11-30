@@ -65,7 +65,7 @@ const langModules = [
   { id: "03", folder: "03-multiclass-softmax-1989" },
   { id: "06a", folder: "06a-recurrent-networks-1997" },
   { id: "06b", folder: "06b-word-embeddings-2013" },
-  { id: "06c", folder: null },
+  { id: "06c", folder: "06c-transformer-2017" },
 ];
 
 describe("recurrent forward pass and sampler (06a)", () => {
@@ -137,7 +137,7 @@ describe("embedding cosine similarity and parallelogram analogies (06b)", () => 
   });
 });
 
-describe("link rewriting for 06a and 06b", () => {
+describe("link rewriting for 06a, 06b and 06c", () => {
   it("maps cross-module language links and SVGs cleanly", () => {
     const how06a = docDir("06a-recurrent-networks-1997", "docs/HOW_IT_WORKS.md");
     const how06b = docDir("06b-word-embeddings-2013", "docs/HOW_IT_WORKS.md");
@@ -151,6 +151,22 @@ describe("link rewriting for 06a and 06b", () => {
     expect(resolveLink("../../06b-word-embeddings-2013/docs/HOW_IT_WORKS.md", how06a, langModules)).toEqual({
       kind: "route",
       to: "/m/06b/how-it-works",
+    });
+
+    // 06c links back into 06a and to its own anchors and figures.
+    const how06c = docDir("06c-transformer-2017", "docs/HOW_IT_WORKS.md");
+    expect(resolveLink("../gpt.py", how06c, langModules)).toEqual({ kind: "route", to: "/m/06c/code/gpt.py" });
+    expect(resolveLink("images/long_range.svg", how06c, langModules)).toEqual({
+      kind: "asset",
+      url: "/api/modules/06c/files/docs/images/long_range.svg",
+    });
+    expect(resolveLink("../../06a-recurrent-networks-1997/docs/HOW_IT_WORKS.md", how06c, langModules)).toEqual({
+      kind: "route",
+      to: "/m/06a/how-it-works",
+    });
+    expect(resolveLink("HOW_IT_WORKS.md#10-the-long-range-bracket-test", docDir("06c-transformer-2017", "docs/HISTORY.md"), langModules)).toEqual({
+      kind: "route",
+      to: "/m/06c/how-it-works#10-the-long-range-bracket-test",
     });
   });
 });

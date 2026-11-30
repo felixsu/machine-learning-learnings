@@ -113,7 +113,7 @@ Even with LSTM's conveyor belt, two bottlenecks remained:
 2. **Sequential bottleneck:** step `t = 40` cannot even *start* computing until
    steps `0 .. 39` finish one by one, and cramming an entire book chapter into one
    fixed-size vector `c[t]` eventually blurs details — solved in 2017 when the
-   **Transformer** ([Lesson 06c](../../LEARNING_PLAN.md)) replaced recurrence
+   **Transformer** ([Lesson 06c](../../06c-transformer-2017/docs/HISTORY.md)) replaced recurrence
    with **Attention**.
 
 ---

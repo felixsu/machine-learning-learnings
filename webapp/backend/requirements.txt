@@ -2,3 +2,5 @@ fastapi==0.115.6
 uvicorn==0.32.1
 pydantic==2.10.4
 numpy==2.4.6
+# Lesson 06c's tiny GPT. The Dockerfile installs the CPU-only build of this exact version first.
+torch==2.15.0

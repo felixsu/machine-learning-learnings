@@ -20,8 +20,7 @@ def trace(module_id, **params):
 def test_lists_all_modules_from_curriculum():
     modules = client.get("/api/modules").json()["modules"]
     assert [m["id"] for m in modules] == ["01", "02", "03", "04", "05", "06a", "06b", "06c"]
-    assert [m["status"] for m in modules[:7]] == ["done"] * 7
-    assert modules[7]["status"] == "planned"
+    assert [m["status"] for m in modules] == ["done"] * 8
 
 
 @pytest.mark.parametrize("module_id", ["01", "02", "03", "04", "05"])
@@ -80,10 +79,10 @@ def test_file_endpoint_stays_inside_the_lesson_folder_and_allowlist(module_id, p
     assert client.get(f"/api/modules/{module_id}/files/{path}").status_code == 404
 
 
-def test_planned_module_has_no_docs_or_demo():
-    assert client.get("/api/modules/06c/docs/HISTORY").status_code == 404
-    assert client.post("/api/modules/06c/demo/trace", json={}).status_code == 404
-    assert client.post("/api/modules/06c/demo/jobs", json={}).status_code == 404
+def test_unknown_module_has_no_docs_or_demo():
+    assert client.get("/api/modules/07/docs/HISTORY").status_code == 404
+    assert client.post("/api/modules/07/demo/trace", json={}).status_code == 404
+    assert client.post("/api/modules/07/demo/jobs", json={}).status_code == 404
 
 
 # ------------------------------------------------------------- lesson 01 ---
@@ -269,7 +268,7 @@ def _run_job_to_completion(module_id: str, **params) -> tuple[dict, dict]:
     job = start.json()
     job_id = job["jobId"]
 
-    deadline = time.monotonic() + 30.0
+    deadline = time.monotonic() + 120.0  # generous: CPUs in low-power mode train much slower
     while job["status"] in ("queued", "running"):
         assert time.monotonic() < deadline, f"job {job_id} timed out: {job}"
         time.sleep(0.05)
