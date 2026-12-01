@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import "katex/dist/katex.min.css";
 import { useCurriculum } from "../lib/hooks";
 import { resolveLink, slugify } from "../lib/links";
+import { linkTargets } from "../lib/relations";
 import { REHYPE_PLUGINS, REMARK_PLUGINS } from "../lib/markdownPlugins";
 import Mermaid from "./Mermaid";
 
@@ -25,7 +26,7 @@ function heading(Tag: "h1" | "h2" | "h3" | "h4") {
  */
 export default function Markdown({ markdown, baseDir }: { markdown: string; baseDir: string }) {
   const curriculum = useCurriculum();
-  const modules = curriculum?.modules ?? [];
+  const modules = linkTargets(curriculum);
   const location = useLocation();
 
   // After the content renders, jump to the #anchor in the URL (if any).

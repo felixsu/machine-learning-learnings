@@ -66,6 +66,8 @@ export default function App() {
                 <Route path="/plan" element={<PlanPage />} />
                 <Route path="/m/:id" element={<Navigate to="overview" replace />} />
                 <Route path="/m/:id/:tab/*" element={<ModulePage />} />
+                <Route path="/practical/:id" element={<Navigate to="overview" replace />} />
+                <Route path="/practical/:id/:tab/*" element={<ModulePage kind="practical" />} />
                 <Route path="*" element={<p className="page-body">Page not found. <Link to="/">Go home</Link></p>} />
               </Routes>
             </main>

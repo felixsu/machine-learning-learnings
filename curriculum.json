@@ -81,6 +81,46 @@
       "demo": "transformer",
       "summary": "Every token looks at every other token: the architecture behind ChatGPT and Claude.",
       "planSection": null
+    },
+    {
+      "id": "07",
+      "folder": "07-evolution-strategies-2001",
+      "title": "Learning from a score: evolution strategies",
+      "year": "1964–2017",
+      "status": "done",
+      "demo": "evolution",
+      "summary": "No labels, only a score: mutate, rank and select. Evolution strategies and CMA-ES evolve a network that balances a pole.",
+      "planSection": null
+    }
+  ],
+  "practicals": [
+    {
+      "id": "p1",
+      "folder": "practical/p1-racing-neuroevolution",
+      "title": "Self-driving race car",
+      "year": "Practical",
+      "status": "done",
+      "demo": "racing",
+      "summary": "Drive it yourself, then watch 48 cars learn to race. A 23 → 16 → 8 → 2 network, trained only by lap progress and lap time with sep-CMA-ES.",
+      "planSection": null,
+      "builtOn": [
+        {
+          "id": "01",
+          "why": "Every neuron is the perceptron's weighted sum plus a bias, and the pedal deadzones are thresholds."
+        },
+        {
+          "id": "02",
+          "why": "Hidden layers with a squashing activation: the 23 → 16 → 8 → 2 policy network."
+        },
+        {
+          "id": "03",
+          "why": "Weight matrices, one flat parameter vector, and inputs scaled to −1…+1."
+        },
+        {
+          "id": "07",
+          "why": "The training algorithm: sep-CMA-ES learns from a score, not from labels."
+        }
+      ]
     }
   ]
 }

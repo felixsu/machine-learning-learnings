@@ -122,7 +122,7 @@ learn:      loss.backward(); optimizer.step()                   # autograd = Les
 
 ## The whole journey
 
-This is the last lesson. Eight steps took us from a single neuron to the
+This is the last lesson of the main path. Eight steps took us from a single neuron to the
 blueprint of today's language models:
 
 | Lesson | Year | What it added |
@@ -142,6 +142,10 @@ build-it-yourself style (see the side quests in
 [LEARNING_PLAN.md](../LEARNING_PLAN.md#possible-side-quests-after-the-main-path)):
 
 - **k-means clustering** and **decision trees**: learning without neurons.
+- **Learning from a score** instead of labels: that's
+  [Lesson 07: evolution strategies](../07-evolution-strategies-2001/README.md),
+  put to work in the practical example
+  [P1 Self-driving race car](../practical/p1-racing-neuroevolution/README.md).
 - **Reinforcement learning**: an agent that learns a game from rewards.
 - **Autoencoders and GANs**: networks that generate images.
 - **Scale this one up**: sub-word tokens, a bigger text and a GPU are the next

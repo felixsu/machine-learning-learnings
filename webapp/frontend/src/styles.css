@@ -170,6 +170,38 @@ a.card:hover { border-color: var(--accent); }
   .card .badge { grid-column: 2; justify-self: start; }
 }
 
+/* ---------------------------------------------------- practical examples -- */
+.practicals { margin: -24px 0 64px; }
+.section-title { font-size: 24px; margin: 0 0 6px; }
+.section-lead { color: var(--text-secondary); margin: 0; max-width: 720px; }
+.practicals .timeline { margin: 18px 0 0; }
+.mod-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mod-chip {
+  font-size: 12px; color: var(--text-secondary); background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 99px; padding: 2px 9px; white-space: nowrap;
+}
+
+/* "Built on" cards on a practical page, "Used in practice" links on a module page. */
+.built-on { margin: 0 0 18px; }
+.built-on-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 8px; }
+.built-on-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.built-on-card {
+  display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; height: 100%; box-sizing: border-box;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface-1); color: inherit; text-decoration: none;
+}
+.built-on-card:hover { border-color: var(--accent); }
+.built-on-id { grid-row: span 2; font: 700 18px/1.2 var(--mono); color: var(--accent); }
+.built-on-name { font-weight: 600; font-size: 14px; }
+.built-on-why { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+.used-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: -6px 0 14px; font-size: 14px; }
+.used-in-label { color: var(--text-muted); }
+.used-in-chip {
+  padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent);
+  text-decoration: none; font-weight: 600;
+}
+.used-in-chip:hover { text-decoration: underline; }
+
 /* ---------------------------------------------------------- module page -- */
 .module-head { padding: 28px 0 0; }
 .module-head .eyebrow { color: var(--text-muted); font-size: 14px; }

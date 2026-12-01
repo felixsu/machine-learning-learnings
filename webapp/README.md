@@ -11,8 +11,13 @@ module (see [curriculum.json](../curriculum.json) and
 | **How it works** | `docs/HOW_IT_WORKS.md`, with diagrams, images and links to the code |
 | **Demo** | Train the model in the browser and step through it one weight update at a time |
 
-Planned modules (04 onwards) appear on the home page and link to their section
-of the learning plan.
+Planned modules appear on the home page and link to their section of the
+learning plan.
+
+**Practical examples** (the `practicals` list in `curriculum.json`, folders in
+`practical/`) get their own sidebar section and three tabs: **Overview**,
+**How it works** and **Lab**. Their page shows "Built on" cards for the modules
+they use, and each of those modules shows a "Used in practice" link back.
 
 ## Run it
 
@@ -34,8 +39,15 @@ rebuild. Changes to the web app's own code need `--build`.
 The demos run the **lessons' own Python code** (`01-perceptron-1958/perceptron.py`,
 `02-multilayer-backprop-1986/mlp.py`, `03-multiclass-softmax-1989/softmax_mlp.py`,
 `04-handwritten-digits-1998/network.py`, `05-convolutional-networks-1998/cnn.py`,
-`06a-recurrent-networks-1997/rnn.py`, `06b-word-embeddings-2013/word2vec.py`),
+`06a-recurrent-networks-1997/rnn.py`, `06b-word-embeddings-2013/word2vec.py`,
+`06c-transformer-2017/gpt.py`, `07-evolution-strategies-2001/es.py`),
 so every number matches the docs and the command-line scripts.
+
+The practical example **P1 Self-driving race car** runs entirely in the
+browser: the frontend imports the example's own JavaScript engine
+(`practical/p1-racing-neuroevolution/engine/`) through the Vite alias
+`@practical`, draws the race on a canvas at 60 fps, and trains in a Web Worker
+in Turbo mode. The backend only serves its markdown and code files.
 
 - **Playback:** play, pause, step forward or back one iteration or one epoch,
   change the speed, or drag the slider. Keyboard: ← → for one step, Shift+← →
@@ -60,14 +72,15 @@ flowchart LR
     N -->|"/api"| A["backend container<br/>FastAPI :8000"]
     A -->|"reads markdown, images, data"| R[("repository<br/>mounted read-only")]
     A -->|"imports and runs"| L["perceptron.py, mlp.py<br/>(the lessons' own code)"]
+    P["practical/*/engine<br/>(JavaScript)"] -.->|"bundled at build time"| B
 ```
 
 - **No database.** The content is the repository's markdown, and a demo result
   depends only on its parameters, so the backend keeps an in-memory cache of
   recent results.
 - **Backend** (`backend/`): FastAPI. `app/content.py` serves the curriculum,
-  markdown and lesson files (only from inside a lesson folder, and only `.svg .png
-  .py .csv .md`). `app/demos/*.py` turn a training run into a **trace**: the
+  markdown and lesson files (only from inside a lesson or practical folder, and only
+  `.svg .png .py .js .json .csv .txt .md`; code is served as plain text). `app/demos/*.py` turn a training run into a **trace**: the
   weights after every iteration.
 - **Frontend** (`frontend/`): React + TypeScript + Vite. `src/components/Markdown.tsx`
   renders the lesson docs, including Mermaid diagrams and `$...$` / `$$` LaTeX
@@ -92,6 +105,19 @@ flowchart LR
 | `GET /api/modules/{id}/demo/jobs/{jobId}` | live progress (`epoch`, `batch`, `progress`, `message`) |
 | `GET /api/modules/{id}/demo/jobs/{jobId}/result` | the completed compressed trace from `/cache` |
 
+### Docker build contexts
+
+The backend image is built from `webapp/backend`. The frontend image is built
+from the **repository root** (`docker-compose.yml` sets `context: .` and
+`dockerfile: webapp/frontend/Dockerfile`), because the bundle includes code from
+`practical/`. The root `.dockerignore` sends only `webapp/frontend` and
+`practical` to that build. Without Compose:
+
+```bash
+docker build -t ml-history-frontend -f webapp/frontend/Dockerfile .   # from the repo root
+docker build -t ml-history-backend webapp/backend
+```
+
 ## Develop without Docker
 
 ```bash
@@ -108,8 +134,23 @@ Tests:
 
 ```bash
 cd webapp/backend && .venv/bin/python -m pytest   # API + numbers match the lesson docs
-cd webapp/frontend && npm test                    # link rewriting, forward pass matches Python
+cd webapp/frontend && npm test                    # link rewriting, forward pass matches Python, doc math rules
+cd practical/p1-racing-neuroevolution && npm test  # the race car's physics and training (Node.js 20+)
 ```
+
+## Adding a practical example
+
+1. Create `practical/pN-topic/` with `README.md` (including a **Built on these
+   modules** table) and `docs/HOW_IT_WORKS.md`. If it uses an idea no module
+   explains, add that module first.
+2. In `curriculum.json`, add it to `practicals` with `id` (`"pN"`), `folder`,
+   `title`, `summary`, `"status": "done"`, a `demo` key and
+   `builtOn: [{ "id": "07", "why": "..." }]`.
+3. Lab: add `src/demos/<demo>/` and register it in `src/demos/registry.ts`.
+   If the example ships its own browser code, import it through
+   `@practical/pN-topic/...` rather than copying it. If its code is Python,
+   add a trace builder in `backend/app/demos/` exactly like a lesson's.
+4. Check it in the browser in light and dark mode, and at phone width.
 
 ## Adding a new module's demo
 

@@ -15,7 +15,11 @@ services:
     restart: unless-stopped
 
   frontend:
-    build: ./webapp/frontend
+    # Built from the repo root: the bundle includes the practical examples' engine code
+    # (practical/*/engine), which the web app imports as-is. See .dockerignore.
+    build:
+      context: .
+      dockerfile: webapp/frontend/Dockerfile
     ports:
       # Only reachable from this computer. Use "8080:80" to share it on your network.
       - "127.0.0.1:8080:80"

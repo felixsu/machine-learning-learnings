@@ -1,0 +1,14 @@
+{
+  "name": "p1-racing-neuroevolution",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-driving race car: a 23 → 16 → 8 → 2 MLP policy evolved with separable CMA-ES",
+  "type": "module",
+  "scripts": {
+    "train": "node train.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

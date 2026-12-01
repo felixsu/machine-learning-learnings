@@ -2,8 +2,10 @@ import type { ComponentType } from "react";
 import CnnDemo from "./cnn/CnnDemo";
 import DigitsDemo from "./digits/DigitsDemo";
 import EmbeddingsDemo from "./embeddings/EmbeddingsDemo";
+import EvolutionDemo from "./evolution/EvolutionDemo";
 import MlpDemo from "./mlp/MlpDemo";
 import PerceptronDemo from "./perceptron/PerceptronDemo";
+import RacingDemo from "./racing/RacingDemo";
 import RnnDemo from "./rnn/RnnDemo";
 import SoftmaxDemo from "./softmax/SoftmaxDemo";
 import TransformerDemo from "./transformer/TransformerDemo";
@@ -22,4 +24,6 @@ export const DEMOS: Record<string, ComponentType<{ moduleId: string }>> = {
   rnn: RnnDemo,
   embeddings: EmbeddingsDemo,
   transformer: TransformerDemo,
+  evolution: EvolutionDemo,
+  racing: RacingDemo, // practical example P1: runs entirely in the browser
 };

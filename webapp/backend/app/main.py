@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import ValidationError
 
 from . import content
-from .demos import cnn, digits, embeddings, mlp, perceptron, rnn, softmax, transformer
+from .demos import cnn, digits, embeddings, evolution, mlp, perceptron, rnn, softmax, transformer
 from .jobs import JobFailed, JobNotFound, JobNotReady, jobs
 
 app = FastAPI(title="ML history learning modules")
@@ -36,6 +36,7 @@ DEMOS = {
     "rnn": rnn,
     "embeddings": embeddings,
     "transformer": transformer,
+    "evolution": evolution,
 }
 
 

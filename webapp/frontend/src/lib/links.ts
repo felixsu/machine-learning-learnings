@@ -4,6 +4,8 @@
 export interface ModuleRef {
   id: string;
   folder: string | null;
+  /** Route prefix of the item's pages. Default "/m/<id>"; practical examples use "/practical/<id>". */
+  base?: string;
 }
 
 export type Resolved =
@@ -54,11 +56,12 @@ export function resolveLink(href: string, baseDir: string, modules: ModuleRef[],
 
   for (const m of modules) {
     if (!m.folder) continue;
-    if (repoPath === m.folder) return { kind: "route", to: `/m/${m.id}` };
+    const base = m.base ?? `/m/${m.id}`;
+    if (repoPath === m.folder) return { kind: "route", to: base };
     if (!repoPath.startsWith(`${m.folder}/`)) continue;
     const rest = repoPath.slice(m.folder.length + 1);
-    if (TAB_FOR_DOC[rest]) return { kind: "route", to: `/m/${m.id}/${TAB_FOR_DOC[rest]}${suffix}` };
-    if (/\.(py|csv|txt)$/.test(rest)) return { kind: "route", to: `/m/${m.id}/code/${rest}` };
+    if (TAB_FOR_DOC[rest]) return { kind: "route", to: `${base}/${TAB_FOR_DOC[rest]}${suffix}` };
+    if (/\.(py|csv|txt|js|json)$/.test(rest)) return { kind: "route", to: `${base}/code/${rest}` };
     return { kind: "asset", url: `/api/modules/${m.id}/files/${rest}` };
   }
   // Any other file in the repo (e.g. webapp/README.md): show it on GitHub.

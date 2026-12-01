@@ -11,11 +11,18 @@ export interface Module {
   planSection: string | null;
 }
 
+/** A practical example: a bigger project that puts several modules to work. */
+export interface Practical extends Module {
+  /** The modules it builds on, and what it uses from each. */
+  builtOn: { id: string; why: string }[];
+}
+
 export interface Curriculum {
   title: string;
   /** Base URL for repo files that aren't part of a lesson, e.g. ".../blob/main". */
   repoUrl?: string;
   modules: Module[];
+  practicals?: Practical[];
 }
 
 export type DocName = "README" | "HISTORY" | "HOW_IT_WORKS";

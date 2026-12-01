@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useCurriculum, type ThemeSetting } from "../lib/hooks";
 import { slugify } from "../lib/links";
+import { displayId, itemBase } from "../lib/relations";
 
 const THEME_LABEL: Record<ThemeSetting, string> = { system: "◐ Auto", light: "☀ Light", dark: "☾ Dark" };
 
@@ -53,6 +54,31 @@ export default function Sidebar({ open, onClose, themeSetting, onCycleTheme }: P
             );
           })}
         </ul>
+        {!!curriculum?.practicals?.length && (
+          <>
+            <Link to="/#practical" className="side-link">
+              Practical examples
+            </Link>
+            <ul className="side-modules">
+              {curriculum.practicals.map((p) => {
+                const base = itemBase("practical", p.id);
+                const active = pathname.startsWith(`${base}/`);
+                return (
+                  <li key={p.id}>
+                    <Link
+                      to={`${base}/overview`}
+                      className={`side-module${active ? " active" : ""}`}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      <span className="side-module-id">{displayId(p.id)}</span>
+                      <span className="side-module-title">{p.title}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
         <NavLink to="/plan" className="side-link">
           Learning plan
         </NavLink>

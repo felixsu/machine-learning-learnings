@@ -19,8 +19,8 @@ def trace(module_id, **params):
 
 def test_lists_all_modules_from_curriculum():
     modules = client.get("/api/modules").json()["modules"]
-    assert [m["id"] for m in modules] == ["01", "02", "03", "04", "05", "06a", "06b", "06c"]
-    assert [m["status"] for m in modules] == ["done"] * 8
+    assert [m["id"] for m in modules] == ["01", "02", "03", "04", "05", "06a", "06b", "06c", "07"]
+    assert [m["status"] for m in modules] == ["done"] * 9
 
 
 @pytest.mark.parametrize("module_id", ["01", "02", "03", "04", "05"])
@@ -80,9 +80,49 @@ def test_file_endpoint_stays_inside_the_lesson_folder_and_allowlist(module_id, p
 
 
 def test_unknown_module_has_no_docs_or_demo():
-    assert client.get("/api/modules/07/docs/HISTORY").status_code == 404
-    assert client.post("/api/modules/07/demo/trace", json={}).status_code == 404
-    assert client.post("/api/modules/07/demo/jobs", json={}).status_code == 404
+    assert client.get("/api/modules/99/docs/HISTORY").status_code == 404
+    assert client.post("/api/modules/99/demo/trace", json={}).status_code == 404
+    assert client.post("/api/modules/99/demo/jobs", json={}).status_code == 404
+
+
+# ------------------------------------------------------- practical examples ---
+
+def test_lists_practical_examples_and_their_module_links():
+    curriculum = client.get("/api/modules").json()
+    module_ids = {m["id"] for m in curriculum["modules"]}
+    practicals = curriculum["practicals"]
+    assert [p["id"] for p in practicals] == ["p1"]
+    for practical in practicals:
+        assert practical["builtOn"], "a practical example must say which modules it builds on"
+        assert {b["id"] for b in practical["builtOn"]} <= module_ids
+        assert not module_ids & {practical["id"]}, "practical ids must not clash with module ids"
+
+
+@pytest.mark.parametrize("name", ["README", "HOW_IT_WORKS"])
+def test_serves_practical_markdown(name):
+    response = client.get(f"/api/modules/p1/docs/{name}")
+    assert response.status_code == 200
+    assert "sep-CMA-ES" in response.json()["markdown"]
+
+
+def test_serves_practical_engine_code_as_plain_text():
+    response = client.get("/api/modules/p1/files/engine/ai/trainer.js")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain")
+    assert "class SeparableCmaTrainer" in response.text
+
+
+@pytest.mark.parametrize("path", [
+    "../../curriculum.json",
+    "../../07-evolution-strategies-2001/es.py",
+    "engine/../../../LEARNING_PLAN.md",
+])
+def test_practical_file_endpoint_stays_inside_its_folder(path):
+    assert client.get(f"/api/modules/p1/files/{path}").status_code == 404
+
+
+def test_racing_demo_runs_in_the_browser_not_the_backend():
+    assert client.post("/api/modules/p1/demo/trace", json={}).status_code == 404
 
 
 # ------------------------------------------------------------- lesson 01 ---
@@ -408,3 +448,64 @@ def test_cnn_worked_step_epoch_1_and_cache_match_docs(tmp_path, monkeypatch):
 ])
 def test_cnn_rejects_invalid_or_excessive_params(body, status):
     assert client.post("/api/modules/05/demo/jobs", json=body).status_code == status
+
+
+# ------------------------------------------------------------- lesson 07 ---
+
+def test_evolution_valley_trace_matches_worked_example():
+    t = trace("07", problem="valley")
+    assert t["kind"] == "evolution_valley" and t["method"] == "sep-CMA-ES"
+    assert t["startHeight"] == 141.0
+    assert len(t["generations"]) == 60
+    g1 = t["generations"][0]
+    # docs/HOW_IT_WORKS.md section 6 (python3 train_valley.py --trace)
+    assert g1["candidates"][3] == pytest.approx([-2.3480, -1.0265], abs=1e-4)
+    assert g1["heights"][3] == pytest.approx(93.3399, abs=1e-4)
+    assert g1["mean"] == pytest.approx([-2.6879, -1.1872], abs=1e-4)
+    assert g1["meanHeight"] == pytest.approx(109.2743, abs=1e-4)
+    assert g1["sigma"] == pytest.approx(0.4952, abs=1e-4)
+    # section 7: best height 1.25e-13 after 480 scores
+    last = t["generations"][-1]
+    assert last["evaluations"] == 480
+    assert last["bestHeight"] == pytest.approx(1.25e-13, rel=0.01)
+    assert len(t["grid"]["log1pHeight"]) == t["grid"]["w"] * t["grid"]["h"]
+
+
+@pytest.mark.parametrize("method, generations, best", [
+    ("one_plus_one", 480, 1.12e-07),
+    ("rank", 60, 2.49e-03),
+])
+def test_evolution_valley_other_methods_match_docs(method, generations, best):
+    t = trace("07", problem="valley", method=method)
+    assert len(t["generations"]) == generations
+    assert t["generations"][-1]["bestHeight"] == pytest.approx(best, rel=0.01)
+
+
+def test_evolution_cartpole_trace_matches_docs():
+    t = trace("07", problem="cartpole")
+    assert t["kind"] == "evolution_cartpole" and t["nParams"] == 49
+    assert t["zeroSteps"] == [10, 8, 8, 10, 12, 8, 11, 9]
+    gens = t["generations"]
+    assert len(gens) == 30
+    # docs/HOW_IT_WORKS.md section 8 table
+    assert gens[0]["champion"] == pytest.approx(0.032, abs=5e-4)
+    first_solved = next(g for g in gens if g["balanced"] == 8)
+    assert (first_solved["generation"], first_solved["evaluations"]) == (14, 224)
+    assert next(g for g in gens if g["genMedian"] == 1.0)["generation"] == 23
+    # every new champion's runs are recorded, starting with the all-zero network
+    assert t["runs"][0]["generation"] == 0
+    assert [r["steps"] for r in t["runs"][0]["runs"]] == t["zeroSteps"]
+    solved_run = t["runs"][first_solved["runIndex"]]
+    assert all(r["steps"] == 1000 for r in solved_run["runs"])
+    assert len(solved_run["runs"][0]["x"]) == 1001
+
+
+@pytest.mark.parametrize("body", [
+    {"problem": "maze"},
+    {"method": "adam"},
+    {"popsize": 2},
+    {"generations": 5000},
+    {"stretch": 0.5},
+])
+def test_evolution_rejects_bad_params(body):
+    assert client.post("/api/modules/07/demo/trace", json=body).status_code == 422

@@ -27,6 +27,8 @@ FILE_TYPES = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".py": "text/plain; charset=utf-8",
+    ".js": "text/plain; charset=utf-8",      # practical examples' engine code, shown in the Code view
+    ".json": "text/plain; charset=utf-8",
     ".csv": "text/plain; charset=utf-8",
     ".txt": "text/plain; charset=utf-8",
     ".md": "text/markdown; charset=utf-8",
@@ -43,7 +45,9 @@ def curriculum():
 
 
 def get_module(module_id):
-    for module in curriculum()["modules"]:
+    """A history module or a practical example: they share one id space and one set of endpoints."""
+    data = curriculum()
+    for module in data["modules"] + data.get("practicals", []):
         if module["id"] == module_id:
             return module
     raise NotFound(f"unknown module {module_id!r}")

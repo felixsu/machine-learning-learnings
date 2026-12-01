@@ -5,10 +5,12 @@ self-contained sub-project with **code, a training dataset and markdown docs**.
 Each one rebuilds a historical breakthrough from scratch and fixes the
 weakness of the lesson before it.
 
-> **All eight lessons are built.** The details of each lesson are below, and
+> **All nine lessons are built.** The details of each lesson are below, and
 > [06c's README](06c-transformer-2017/README.md#the-whole-journey) recaps the
-> whole journey. To go further, pick a side quest at the end of this file and
-> build it the same way (code, data, docs, web demo).
+> main path. Lesson 07 steps off it to learn from a score instead of labels,
+> and the [practical examples](#practical-examples) put the lessons to work on
+> bigger projects. To go further, pick a side quest at the end of this file
+> and build it the same way (code, data, docs, web demo).
 
 > **Web app:** every finished lesson is also available as an interactive web
 > page (History, How it works, and a demo where you step through training one
@@ -29,6 +31,8 @@ weakness of the lesson before it.
 | 06a | Recurrent networks: learning sequences | 1990–1997 | ✅ done | [06a-recurrent-networks-1997](06a-recurrent-networks-1997/README.md) |
 | 06b | Word embeddings: words as numbers | 2013 | ✅ done | [06b-word-embeddings-2013](06b-word-embeddings-2013/README.md) |
 | 06c | Attention & the Transformer | 2017 | ✅ done | [06c-transformer-2017](06c-transformer-2017/README.md) |
+| 07 | Learning from a score: evolution strategies | 1964–2017 | ✅ done | [07-evolution-strategies-2001](07-evolution-strategies-2001/README.md) |
+| P1 | Practical: self-driving race car | – | ✅ done | [practical/p1-racing-neuroevolution](practical/p1-racing-neuroevolution/README.md) |
 
 ```mermaid
 flowchart LR
@@ -41,10 +45,16 @@ flowchart LR
     L06b --> L06c["06c Transformer<br/>2017<br/>attention"]
     L05 --> L06c
     L06c --> NOW(["Modern AI:<br/>ChatGPT, Claude"])
+    L02 --> L07["07 Evolution strategies<br/>1964–2017<br/>learning from a score"]
+    L07 --> P1[["P1 practical:<br/>self-driving race car"]]
+    L01 --> P1
+    L03 --> P1
 
     classDef done fill:#2e7d32,color:#ffffff,stroke:#1b5e20
     classDef todo fill:#eceff1,color:#263238,stroke:#90a4ae
-    class L01,L02,L03,L04,L05,L06a,L06b,L06c done
+    classDef practical fill:#1565c0,color:#ffffff,stroke:#0d47a1
+    class L01,L02,L03,L04,L05,L06a,L06b,L06c,L07 done
+    class P1 practical
 ```
 
 What each lesson fixes:
@@ -59,6 +69,7 @@ What each lesson fixes:
 | 06a | Networks have no memory of what came before | Recurrent loops that carry a hidden state |
 | 06b | Words are just IDs with no meaning | Vectors where similar words sit close together |
 | 06c | RNNs forget long-range context and are slow to train | Attention: every word looks at every other word |
+| 07 | Every lesson needs labels and a gradient | Learn from one score per run: mutate, rank, select (evolution strategies, CMA-ES) |
 
 ---
 
@@ -335,6 +346,54 @@ and the Transformer write.
 
 ---
 
+## Lesson 07: Learning from a score: evolution strategies (1964–2017)
+
+**Folder:** `07-evolution-strategies-2001`
+
+- **Story:** Rechenberg and Schwefel evolve a jointed plate in a Berlin wind
+  tunnel (1964); the 1/5 success rule (1973); neuroevolution of pole balancers
+  (Wieland, 1991); CMA-ES (Hansen & Ostermeier, 2001); separable CMA-ES (Ros &
+  Hansen, 2008); OpenAI shows ES rivals reinforcement learning (2017).
+- **Learning goals:** score vs label, and why on/off controls and crashes leave
+  no gradient; mutation and selection; log-rank weights; mirrored sampling;
+  step-size adaptation (1/5 rule, evolution path); per-weight sensitivities;
+  neuroevolution (a network's weights as one flat vector); when to prefer
+  backpropagation (cost grows with the number of weights) and why a score
+  must be graded.
+- **Build:** `(1+1)-ES`, rank-weighted ES and sep-CMA-ES in numpy; the 1983
+  cart-pole; a `4 → 8 → 1` tanh policy; Lesson 02's XOR network trained by
+  evolution.
+- **Why it's here:** it is the training method of the first practical example,
+  and none of lessons 01–06c covers learning without labels.
+
+---
+
+## Practical examples
+
+Bigger projects that put several lessons to work on one problem. They live in
+`practical/pN-topic/` and appear in the web app's sidebar under **Practical
+examples**, with Overview, How it works and an interactive **Lab**.
+
+| # | Example | Built on | Folder |
+|---|---------|----------|--------|
+| P1 | Self-driving race car: a `23 → 16 → 8 → 2` network learns to race with sep-CMA-ES | 01, 02, 03, 07 | [practical/p1-racing-neuroevolution](practical/p1-racing-neuroevolution/README.md) |
+
+**Conventions for a practical example**
+- `README.md` with a **Built on these modules** table, and
+  `docs/HOW_IT_WORKS.md` (same writing, math and Mermaid rules as the lessons,
+  numbers from real runs, exercises at the end).
+- **Every concept it uses must be explained by a module.** If one isn't, add the
+  module first (that is how Lesson 07 came about).
+- Its entry in `curriculum.json` goes under `practicals`, with a `builtOn`
+  list of `{ "id", "why" }`. The web app shows these as "Built on" cards on the
+  example and "Used in practice" links on each module.
+- The code may be in any language that suits the project. P1 is plain
+  JavaScript (no dependencies) so the same engine runs in the terminal
+  (`npm run train`, `npm test`) and in the browser, where the web app imports
+  it unchanged through the `@practical` alias.
+
+---
+
 ## Open decisions (settle when starting each lesson)
 
 | Lesson | Decision | Recommendation |
@@ -350,4 +409,6 @@ These are not in the main path, but they're part of the history and fun to build
 - **k-means clustering** (1957/1967): learning without labels.
 - **Decision trees** (ID3, 1986): a completely different, non-neural way to learn rules.
 - **Reinforcement learning:** TD-Gammon (1992) and Q-learning; teach an agent to play a tiny game.
+  Lesson 07 covers the other score-only approach (evolution); this would add
+  the one that assigns credit to individual actions.
 - **Autoencoders / GANs** (2014): networks that *generate* images.

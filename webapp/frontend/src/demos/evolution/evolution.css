@@ -1,0 +1,27 @@
+/* Lesson 07 demo: the valley's search cloud and the cart-pole. */
+
+.valley-wrap { position: relative; width: 100%; max-width: 520px; margin: 0 auto; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-0); }
+.valley-bg, .valley-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.valley-bg { image-rendering: auto; }
+.valley-grid { stroke: var(--border); stroke-dasharray: 2 4; }
+.valley-path { fill: none; stroke: var(--text-primary); stroke-width: 1.4; opacity: 0.65; }
+.valley-sigma { fill: color-mix(in srgb, var(--c1) 14%, transparent); stroke: var(--c1); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.valley-child { fill: var(--surface-1); stroke: var(--text-secondary); stroke-width: 1.4; }
+.valley-parent { fill: var(--c1); stroke: var(--surface-1); stroke-width: 1; }
+.valley-mean { fill: var(--text-primary); stroke: var(--surface-1); stroke-width: 2; }
+.valley-star { font-size: 16px; fill: var(--c3); }
+.valley-axes { position: absolute; right: 6px; bottom: 4px; display: flex; gap: 10px; font: 11px var(--mono); color: var(--text-muted); }
+
+.cart-canvas { display: block; width: 100%; height: 200px; border-radius: 8px; border: 1px solid var(--border); }
+.cart-starts { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
+.cart-start {
+  display: grid; gap: 1px; justify-items: center; padding: 4px 0; cursor: pointer;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--surface-0); font: 600 13px var(--sans);
+}
+.cart-start small { font: 10.5px var(--mono); color: var(--bad); }
+.cart-start.ok small { color: var(--good); }
+.cart-start.active { border-color: var(--accent); background: var(--accent-soft); }
+
+.score-strip { display: flex; align-items: flex-end; gap: 2px; height: 90px; padding: 4px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-0); }
+.score-strip span { flex: 1; min-width: 2px; background: var(--c1); border-radius: 2px 2px 0 0; opacity: 0.85; }
+.score-strip span.ok { background: var(--good); }

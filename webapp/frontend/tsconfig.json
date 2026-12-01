@@ -13,7 +13,10 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "allowJs": true,
+    "checkJs": false,
+    "paths": { "@practical/*": ["../../practical/*"] }
   },
   "include": ["src"]
 }

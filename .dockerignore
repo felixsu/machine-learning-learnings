@@ -1,0 +1,8 @@
+# Only the frontend image is built from the repo root (docker-compose.yml);
+# the backend's context is webapp/backend. Send just what the frontend build needs.
+*
+!webapp/frontend
+!practical
+**/node_modules
+**/dist
+**/.DS_Store

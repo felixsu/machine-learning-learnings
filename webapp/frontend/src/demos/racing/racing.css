@@ -1,0 +1,142 @@
+/* P1 Self-driving race car Lab. Colours come from the web app's tokens
+   (src/styles.css), so light and dark themes work; the track itself stays dark. */
+
+.racing [hidden] { display: none !important; }
+.racing .mono { font-family: var(--mono); }
+.racing kbd {
+  font: 600 12px var(--mono); padding: 1px 5px; border-radius: 4px;
+  border: 1px solid var(--border); background: var(--surface-2);
+}
+.racing h3 { margin: 0 0 6px; font-size: 15px; }
+.racing .controls-card { display: grid; gap: 10px; }
+.racing .controls-card .hint { margin: 0; }
+.racing .tag.info { background: var(--accent-soft); color: var(--accent); }
+.racing .btn.pause { background: var(--c3); border-color: var(--c3); color: #1d1600; font-weight: 600; }
+.racing .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.racing .up { color: var(--good); }
+.racing .down { color: var(--bad); }
+.racing .warn, .racing .record { color: var(--c3); font-weight: 600; }
+
+/* Drive / Train / Brain switch */
+.racing-views {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px;
+  padding: 4px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-1);
+  max-width: 560px;
+}
+.racing-views button {
+  display: grid; gap: 1px; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent;
+  cursor: pointer; text-align: left; color: var(--text-secondary);
+}
+.racing-views button b { font-size: 15px; color: var(--text-primary); }
+.racing-views button span { font-size: 12px; }
+.racing-views button:hover { background: var(--surface-2); }
+.racing-views button.active { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.racing-views button.active b { color: var(--accent); }
+
+/* Touch / click driving pads */
+.control-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.control-pad {
+  display: grid; gap: 2px; justify-items: center; padding: 10px 4px; min-height: 56px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface-0);
+  cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.pads-below { display: none; margin-top: 8px; }
+@media (max-width: 960px) {
+  /* One column: the controls scroll with the page, and the pads sit right under the track. */
+  .racing .controls { position: static; }
+  .pads-side { display: none; }
+  .pads-below { display: grid; }
+}
+.control-pad .pad-key { font: 600 11px var(--mono); color: var(--text-muted); }
+.control-pad .pad-name { font-size: 13px; font-weight: 600; }
+.control-pad.is-active { background: var(--accent-soft); border-color: var(--accent); }
+.control-pad.pad-accel.is-active { background: color-mix(in srgb, var(--good) 18%, transparent); border-color: var(--good); }
+.control-pad.pad-brake.is-active { background: color-mix(in srgb, var(--bad) 18%, transparent); border-color: var(--bad); }
+
+/* Telemetry */
+.telemetry { display: grid; gap: 10px; }
+.telemetry-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.telemetry-stage { font-size: 14px; color: var(--text-secondary); }
+.telemetry-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 760px) { .telemetry-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tel-item { display: grid; gap: 2px; min-width: 0; }
+.tel-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.tel-val { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tel-accent { color: var(--accent); }
+.telemetry-kpis {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 8px; border-top: 1px solid var(--border);
+  font-size: 13.5px; color: var(--text-secondary);
+}
+.telemetry-kpis b { color: var(--text-primary); font-family: var(--mono); }
+
+/* The track */
+.racing-stage { padding: 8px; }
+.canvas-frame { position: relative; border-radius: 8px; overflow: hidden; background: #132d1e; }
+.canvas-frame canvas, .mini-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 1100 / 720; }
+.launch-banner {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  padding: 6px 14px; border-radius: 99px; font-size: 14px; white-space: nowrap;
+  background: rgb(15 23 42 / 0.82); color: #f8fafc; pointer-events: none;
+}
+.launch-banner kbd { background: rgb(255 255 255 / 0.12); border-color: rgb(255 255 255 / 0.3); color: #f8fafc; }
+.result-card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(360px, calc(100% - 24px)); box-sizing: border-box; display: grid; gap: 6px; justify-items: start;
+  padding: 16px 18px; border-radius: var(--radius); background: var(--surface-1); border: 1px solid var(--border);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+.result-card h3 { font-size: 20px; margin: 2px 0 0; }
+.result-card p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+.result-card .result-best { font-family: var(--mono); font-size: 13px; }
+.result-card .btn { margin-top: 6px; }
+@media (max-width: 520px) {
+  .launch-banner { font-size: 12px; bottom: 8px; }
+  .result-card { padding: 10px 12px; gap: 3px; }
+  .result-card h3 { font-size: 16px; }
+  .result-card p:not(.result-best) { display: none; }
+}
+
+.line-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--text-secondary); }
+.line-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { display: inline-block; width: 16px; height: 0; border-top: 3px solid; border-radius: 2px; }
+.sw-accel { border-color: #10b981; }
+.sw-coast { border-color: #f59e0b; }
+.sw-brake { border-color: #ef4444; }
+.sw-prev { border-top-style: dashed; border-color: var(--text-muted); }
+
+/* Training analytics */
+.racing-chart canvas { display: block; width: 100%; height: 230px; border-radius: 6px; }
+.table-scroll { max-height: 300px; overflow: auto; }
+.gen-table td.muted-cell { color: var(--text-muted); font-family: var(--sans); white-space: normal; }
+.row-btn {
+  font: 600 12px var(--sans); padding: 2px 8px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary);
+}
+.row-btn:hover { border-color: var(--accent); }
+
+/* Brain */
+.brain { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .brain { grid-template-columns: minmax(0, 1fr); } }
+.brain h3 { margin-top: 12px; }
+.brain h3:first-child { margin-top: 0; }
+.mini-stage { border-radius: 8px; overflow: hidden; background: #132d1e; margin-bottom: 10px; }
+.feat-list { display: grid; gap: 2px; }
+.feat-row { display: grid; grid-template-columns: 44px 76px minmax(0, 1fr) 46px; gap: 6px; align-items: center; font-size: 12px; }
+.feat-idx { color: var(--text-muted); }
+.feat-code { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feat-bar { position: relative; height: 9px; border-radius: 3px; background: var(--surface-2); }
+.feat-bar::after { content: ""; position: absolute; left: 50%; top: -1px; bottom: -1px; width: 1px; background: var(--border); }
+.feat-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--pos); }
+.feat-bar i.neg { background: var(--neg); }
+.feat-val { text-align: right; }
+.net-canvas { display: block; width: 100%; height: 340px; border-radius: 6px; cursor: pointer; }
+@media (max-width: 520px) { .net-canvas { height: 300px; } }
+.neuron-math { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-0); }
+.neuron-math .line { white-space: normal; }
+.neuron-math .term { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+.gauges { display: grid; gap: 12px; }
+.gauge-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+.gauge-track { position: relative; height: 12px; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 22%, transparent), var(--surface-2) 50%, color-mix(in srgb, var(--good) 22%, transparent)); }
+.gauge-dead { position: absolute; top: 0; bottom: 0; background: var(--border); opacity: 0.9; }
+.gauge-needle { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--text-primary); }
+.gauge-scale { position: relative; display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 3px; }

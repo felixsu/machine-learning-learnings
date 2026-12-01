@@ -10,7 +10,13 @@ import { REMARK_PLUGINS } from "./markdownPlugins";
 // Vite loads the docs as raw text (paths are relative to this file).
 const REPO = "../../../../";
 const raw = import.meta.glob(
-  ["../../../../LEARNING_PLAN.md", "../../../../0*/README.md", "../../../../0*/docs/{HISTORY,HOW_IT_WORKS}.md"],
+  [
+    "../../../../LEARNING_PLAN.md",
+    "../../../../0*/README.md",
+    "../../../../0*/docs/{HISTORY,HOW_IT_WORKS}.md",
+    "../../../../practical/*/README.md",
+    "../../../../practical/*/docs/HOW_IT_WORKS.md",
+  ],
   { query: "?raw", import: "default", eager: true },
 ) as Record<string, string>;
 const DOCS: Record<string, string> = Object.fromEntries(
@@ -34,8 +40,9 @@ function render(markdown: string): string {
 const countFormulas = (html: string) => (html.match(/class="katex"/g) ?? []).length;
 
 describe("math formulas in the lesson docs", () => {
-  it("finds the lessons", () => {
-    expect(lessonDirs.length).toBeGreaterThanOrEqual(7);
+  it("finds the lessons and the practical examples", () => {
+    expect(lessonDirs.length).toBeGreaterThanOrEqual(9);
+    expect(docs.filter((d) => d.startsWith("practical/")).length).toBeGreaterThanOrEqual(2);
   });
 
   it.each(docs)("%s: every formula renders with KaTeX", (doc: string) => {
