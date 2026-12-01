@@ -23,6 +23,8 @@ export interface Curriculum {
   repoUrl?: string;
   modules: Module[];
   practicals?: Practical[];
+  /** Set by the server: on the public site, heavy demos only serve runs trained in advance. */
+  site?: { publicMode: boolean; pretrained: Record<string, string[]> };
 }
 
 export type DocName = "README" | "HISTORY" | "HOW_IT_WORKS";

@@ -526,3 +526,52 @@ def test_evolution_cartpole_trace_matches_docs():
 ])
 def test_evolution_rejects_bad_params(body):
     assert client.post("/api/modules/07/demo/trace", json=body).status_code == 422
+
+
+# ------------------------------------------------------------ public mode ---
+
+def test_public_mode_is_off_by_default():
+    site = client.get("/api/modules").json()["site"]
+    assert site == {"publicMode": False, "pretrained": {}}
+
+
+def test_pretrained_runs_are_valid_settings_of_real_demos():
+    from app import public
+    from app.main import DEMOS
+
+    for demo_key, runs in public.PRETRAINED.items():
+        assert runs, demo_key
+        for label, body in runs:
+            DEMOS[demo_key].Params.model_validate(body)  # raises if the page's settings drifted
+            assert label
+
+
+def test_public_mode_serves_cached_runs_and_refuses_new_training(monkeypatch, tmp_path):
+    from app import public
+
+    monkeypatch.setenv("CACHE_DIR", str(tmp_path))
+    monkeypatch.setattr(public, "PUBLIC_MODE", True)
+    site = client.get("/api/modules").json()["site"]
+    assert site["publicMode"] is True
+    assert site["pretrained"]["embeddings"] == ["Alice in Wonderland", "Royal & everyday stories"]
+
+    royal = dict(public.PRETRAINED["embeddings"][1][1])
+    refused = client.post("/api/modules/06b/demo/jobs", json=royal)
+    assert refused.status_code == 403
+    assert "turned off on the public site" in refused.json()["detail"]
+
+    # Once the run is in the cache (as `python -m app.warm` leaves it), it is served.
+    monkeypatch.setattr(public, "PUBLIC_MODE", False)
+    status = client.post("/api/modules/06b/demo/jobs", json=royal).json()
+    for _ in range(300):
+        if status["status"] not in ("queued", "running"):
+            break
+        time.sleep(0.1)
+        status = client.get(f"/api/modules/06b/demo/jobs/{status['jobId']}").json()
+    assert status["status"] == "done"
+    monkeypatch.setattr(public, "PUBLIC_MODE", True)
+    served = client.post("/api/modules/06b/demo/jobs", json=royal)
+    assert served.status_code == 200 and served.json()["cached"] is True
+
+    # Light lessons stay live.
+    assert client.post("/api/modules/01/demo/trace", json={"seed": 77}).status_code == 200

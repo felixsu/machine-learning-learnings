@@ -652,3 +652,10 @@ progress.job-progress::-moz-progress-bar {
   font-size: 13.5px; color: var(--text-secondary);
 }
 .telemetry-kpis b { color: var(--text-primary); font-family: var(--mono); }
+
+/* Public site: heavy demos only serve runs trained in advance (backend PUBLIC_MODE). */
+.pretrained-note {
+  margin: 0; padding: 8px 10px; border-radius: 6px; font-size: 12.5px; line-height: 1.45;
+  background: var(--accent-soft); color: var(--text-secondary); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.pretrained-note b { color: var(--accent); }

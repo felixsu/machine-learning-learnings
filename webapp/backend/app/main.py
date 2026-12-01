@@ -9,6 +9,8 @@ lessons (03+).
 TODO(security): Authentication, session cookies, CSRF tokens, and per-user
 rate-limiting/RBAC are intentionally omitted because this service is a local,
 stateless, read-only textbook viewer with no user accounts, secrets, or PII.
+On the public site (PUBLIC_MODE=1, see public.py) heavy training is turned off
+and the host's nginx rate-limits /api/ per client IP.
 """
 
 import json
@@ -19,7 +21,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from pydantic import ValidationError
 
-from . import content
+from . import content, public
 from .demos import cnn, digits, embeddings, evolution, mlp, perceptron, rnn, softmax, transformer
 from .jobs import JobFailed, JobNotFound, JobNotReady, jobs
 
@@ -93,7 +95,8 @@ def health():
 
 @app.get("/api/modules")
 def list_modules():
-    return content.curriculum()
+    # "site" tells the frontend whether this is the public site (see public.py).
+    return {**content.curriculum(), "site": public.site_info()}
 
 
 @app.get("/api/modules/{module_id}")
@@ -183,6 +186,9 @@ def start_demo_job(module_id: str, body: dict = Body(default_factory=dict)):
             demo.validate_params(params)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc))
+    if public.PUBLIC_MODE and not jobs.is_cached(demo_key, demo, params):
+        # The public site only serves runs trained in advance (python -m app.warm).
+        raise HTTPException(status_code=403, detail=public.locked_message(demo_key))
     return jobs.submit(demo_key, demo, params)
 
 

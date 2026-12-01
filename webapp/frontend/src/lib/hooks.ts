@@ -26,6 +26,9 @@ export function useAsync<T>(load: () => Promise<T>, deps: unknown[]): Async<T> {
 }
 
 export const CurriculumContext = createContext<Curriculum | null>(null);
+
+/** On the public site: the labels of the runs this demo has pre-trained (null = training is live). */
+export const PretrainedContext = createContext<string[] | null>(null);
 export const useCurriculum = () => useContext(CurriculumContext);
 
 // ---- theme ---------------------------------------------------------------------

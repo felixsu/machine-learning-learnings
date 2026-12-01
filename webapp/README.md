@@ -125,6 +125,40 @@ docker build -t ml-history-frontend -f webapp/frontend/Dockerfile .   # from the
 docker build -t ml-history-backend webapp/backend
 ```
 
+## The public site
+
+[ml-learnings.lixionary.com](https://ml-learnings.lixionary.com) runs on a
+small shared VPS, so it starts in **public mode** (`docker-compose.public.yml`
+on top of `docker-compose.yml`):
+
+| Demo | Where it trains | On the public site |
+|------|-----------------|--------------------|
+| Practical examples P1, P2 | the visitor's browser | fully live |
+| Lessons 01, 02, 03, 07 | the server, under a second | fully live |
+| Lessons 04, 05, 06a, 06b, 06c | the server, 2–30 s and up to ~1 GB | only the runs trained in advance |
+
+With `PUBLIC_MODE=1`, the heavy demos serve the runs listed in
+`webapp/backend/app/public.py` (each page's starting settings and the variants
+its main switch offers) and answer any other settings with a 403 and a short
+explanation, which the page shows next to its controls. Everything a visitor
+does with a loaded run (stepping, charts, drawing a digit, generating text)
+happens in the browser.
+
+Deploy or update (on the server, in `/app/ml-learnings`):
+
+```bash
+git pull --ff-only
+docker compose -f docker-compose.yml -f docker-compose.public.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.public.yml exec backend python -m app.warm
+```
+
+`app.warm` trains the pre-built runs one at a time (a few minutes) and skips the
+ones already cached, so re-running it after a pull only retrains lessons whose
+code changed. The containers are capped at 2 GB / 2 CPUs (backend) and 128 MB
+(frontend). The frontend listens on `127.0.0.1:9450`; the host's nginx
+terminates HTTPS for the subdomain, proxies to it, and rate-limits `/api/` per
+visitor.
+
 ## Develop without Docker
 
 ```bash

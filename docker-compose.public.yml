@@ -1,0 +1,26 @@
+# The public site, ml-learnings.lixionary.com, on a small shared VPS.
+# Layered on top of docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.public.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.public.yml exec backend python -m app.warm
+#
+# PUBLIC_MODE=1 turns off training with new settings for the heavy demos
+# (Lessons 04–06c); they serve the runs `app.warm` trained in advance (see
+# webapp/backend/app/public.py). The host's nginx terminates HTTPS and proxies
+# the subdomain to 127.0.0.1:9450.
+name: ml-learnings
+
+services:
+  backend:
+    environment:
+      PUBLIC_MODE: "1"
+    # Caps so a busy day can't starve the other apps on the server. app.warm
+    # needs the most (training the pre-built runs, one at a time).
+    mem_limit: 2g
+    cpus: 2
+
+  frontend:
+    ports: !override
+      - "127.0.0.1:9450:80"
+    mem_limit: 128m
+    cpus: 0.5

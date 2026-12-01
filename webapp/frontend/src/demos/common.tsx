@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { PretrainedContext } from "../lib/hooks";
 
 /** Left-hand controls panel shared by the demos. */
 export function ControlsPanel({
@@ -16,6 +17,7 @@ export function ControlsPanel({
   loading: boolean;
   error: string | null;
 }) {
+  const pretrained = useContext(PretrainedContext);
   return (
     <aside className="controls">
       <form
@@ -31,6 +33,12 @@ export function ControlsPanel({
           <p className="hint">{hint}</p>
         </div>
         {children}
+        {pretrained && (
+          <p className="pretrained-note">
+            <b>Online version:</b> this lesson shows runs trained in advance ({pretrained.join("; ")}). Training with other settings is
+            turned off here; run the app on your own computer to train with any settings.
+          </p>
+        )}
         <button className="btn primary" type="submit" disabled={loading}>
           {loading ? "Training…" : "Train"}
         </button>

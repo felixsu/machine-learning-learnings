@@ -99,6 +99,10 @@ class JobManager:
         self._lock = threading.Lock()
         self._jobs: dict[str, dict] = {}
 
+    def is_cached(self, demo_key: str, demo_module, params) -> bool:
+        """True if this exact run is already in the persistent cache."""
+        return _trace_file(compute_job_id(demo_key, demo_module, params.model_dump_json())).is_file()
+
     def submit(self, demo_key: str, demo_module, params) -> dict:
         params_json = params.model_dump_json()
         job_id = compute_job_id(demo_key, demo_module, params_json)

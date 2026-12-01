@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { api, type DocName, type Module, type Practical } from "../api";
 import Markdown from "../components/Markdown";
 import { DEMOS } from "../demos/registry";
-import { useAsync, useCurriculum } from "../lib/hooks";
+import { PretrainedContext, useAsync, useCurriculum } from "../lib/hooks";
 import { docDir } from "../lib/links";
 import { builtOnModules, displayId, itemBase, practicalsUsing, type ItemKind } from "../lib/relations";
 
@@ -129,10 +129,16 @@ function UsedInPractice({ moduleId }: { moduleId: string }) {
 }
 
 function TabContent({ module, kind, tabs, tab, rest }: { module: Module; kind: ItemKind; tabs: Tab[]; tab: string; rest: string }) {
+  const site = useCurriculum()?.site;
   if (tab === "code") return <CodeView module={module} kind={kind} path={rest} />;
   if (tab === DEMO_TAB[kind]) {
     const Demo = module.demo ? DEMOS[module.demo] : undefined;
-    return Demo ? <Demo moduleId={module.id} /> : <p>This {kind} has no demo yet.</p>;
+    if (!Demo) return <p>This {kind} has no demo yet.</p>;
+    return (
+      <PretrainedContext.Provider value={(module.demo && site?.publicMode && site.pretrained[module.demo]) || null}>
+        <Demo moduleId={module.id} />
+      </PretrainedContext.Provider>
+    );
   }
   const t = tabs.find((x) => x.tab === tab && x.doc);
   if (!t?.doc || !t.path) return <p>Unknown tab.</p>;
