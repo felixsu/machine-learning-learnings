@@ -1,4 +1,5 @@
-import { Link, NavLink, useParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { api, type DocName, type Module } from "../api";
 import Markdown from "../components/Markdown";
 import { DEMOS } from "../demos/registry";
@@ -16,6 +17,21 @@ export default function ModulePage() {
   const { id = "", tab = "overview", "*": rest = "" } = useParams();
   const curriculum = useCurriculum();
   const module = curriculum?.modules.find((m) => m.id === id);
+  const { hash } = useLocation();
+  const headRef = useRef<HTMLDivElement>(null);
+  const prevTab = useRef(tab);
+
+  // Switching tabs while scrolled down: jump back to where the sticky tab strip sits,
+  // so the new tab starts at its top instead of mid-page.
+  useEffect(() => {
+    if (prevTab.current === tab) return;
+    prevTab.current = tab;
+    const head = headRef.current;
+    if (!head || hash) return;
+    const headerH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h")) || 0;
+    const top = head.getBoundingClientRect().bottom + window.scrollY - headerH;
+    if (window.scrollY > top) window.scrollTo({ top });
+  }, [tab, hash]);
 
   if (!curriculum) return <p className="page-body status-line">Loading…</p>;
   if (!module) return <p className="page-body">Unknown module. <Link to="/">Back to all modules</Link></p>;
@@ -29,12 +45,14 @@ export default function ModulePage() {
 
   return (
     <>
-      <div className="module-head">
+      <div className="module-head" ref={headRef}>
         <div className="eyebrow">
           Module {module.id} · {module.year}
         </div>
         <h1>{module.title}</h1>
-        <nav className="tabs">
+      </div>
+      <div className="module-tabs">
+        <nav className="tabs" aria-label="Module sections">
           {TABS.map((t) => (
             <NavLink key={t.tab} to={`/m/${id}/${t.tab}`} className={() => (t.tab === tab ? "active" : "")}>
               {t.label}
