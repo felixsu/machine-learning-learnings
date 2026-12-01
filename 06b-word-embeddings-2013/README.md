@@ -28,13 +28,14 @@ $\text{king} - \text{man} + \text{woman} \approx \text{queen}$ depend heavily on
 ├── requirements.txt           ← numpy
 ├── word2vec.py                ← Skip-Gram + Negative Sampling, cosine, analogies & 5-line SVD PCA
 ├── make_royal_corpus.py       ← generates data/royal_kingdom.txt (balanced royal/capital contexts)
-├── train_embeddings.py        ← trains on Alice & Royal corpora, --trace step + writes SVGs
+├── train_embeddings.py        ← trains on Alice & Royal corpora, --trace step, --shuffle, --dim-sweep + SVGs
+├── count_vectors.py           ← word vectors with no training: count table + PPMI + SVD (the 1990 way)
 ├── explore_words.py           ← query nearest neighbours, cosine pairs & analogies from CLI
 ├── data/
 │   └── royal_kingdom.txt      ← 630 readable sentences (5,710 words); Alice shared from ../06a
 └── docs/
-    ├── HISTORY.md             ← Firth (1957), Bengio (2003), Mikolov's word2vec (2013) & bias
-    ├── HOW_IT_WORKS.md        ← lookup tables, negative sampling, cosine, scale & exercises
+    ├── HISTORY.md             ← Firth & Osgood (1957), LSA (1990), word2vec (2013), Levy & Goldberg, bias
+    ├── HOW_IT_WORKS.md        ← lookup tables, negative sampling, where vectors come from, choosing D
     └── images/                ← light/dark SVG word maps, analogy arrows & pull/push diagram
 ```
 
@@ -56,6 +57,10 @@ python3 explore_words.py --word alice                           # dense 24D vect
 python3 explore_words.py --pair hatter hare                     # cosine +0.7528 (vs 0.0000 one-hot)
 python3 explore_words.py --corpus royal --analogy man king woman  # -> #1 queen (+0.9147)!
 python3 explore_words.py --corpus alice --analogy man king woman  # honest look at small-corpus limits!
+
+python3 count_vectors.py                                        # same vectors by counting, no training
+python3 train_embeddings.py --corpus alice --shuffle            # shuffle the words: the meaning vanishes
+python3 train_embeddings.py --dim-sweep                         # how many numbers per word? (~1 min)
 ```
 
 ## What you'll see
@@ -86,15 +91,27 @@ python3 explore_words.py --corpus alice --analogy man king woman  # honest look 
 
 ![Parallel analogy arrows learned on balanced royal and capital-city sentences](docs/images/analogy_parallelogram.svg)
 
+- **Where the numbers come from**: every vector starts as random noise
+  (`rabbit → drink, idea, speak`). `count_vectors.py` builds vectors with **no
+  training at all**, by counting which words appear near each other and
+  compressing the table with SVD, and gets nearly the same answer
+  (`rabbit → white`, `hatter ↔ hare +0.7539` vs word2vec's `+0.7528`).
+  `--shuffle` keeps every word but destroys the sentences, and `hatter ↔ hare`
+  falls to `+0.2519`, below the average pair: the vectors come *only* from the
+  company words keep. `--dim-sweep` shows why the number of dimensions is a
+  choice (24 here, 768 in BERT) and why bigger is not always better.
+
 ## Reading order
 
-1. [docs/HISTORY.md](docs/HISTORY.md): from Firth's 1957 linguistics to Bengio
+1. [docs/HISTORY.md](docs/HISTORY.md): from Firth's 1957 linguistics and
+   Osgood's hand-rated word scales, through counting (LSA, 1990), to Bengio
    (2003), Mikolov's 2013 `word2vec` breakthrough, GloVe, and bias in vectors.
 2. [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md): why lookup tables equal
    one-hot matrix multiplies, negative sampling math, cosine similarity, vector
-   arithmetic, why corpus scale matters, and 5-line SVD PCA.
-3. [word2vec.py](word2vec.py) and [train_embeddings.py](train_embeddings.py):
-   read the algorithm top to bottom, then try the exercises in `HOW_IT_WORKS.md`.
+   arithmetic, why corpus scale matters, where the vector's numbers come from
+   (counting vs predicting, the shuffled book), how to choose `D`, and 5-line SVD PCA.
+3. [word2vec.py](word2vec.py), [train_embeddings.py](train_embeddings.py) and
+   [count_vectors.py](count_vectors.py): read the algorithm top to bottom, then try the exercises in `HOW_IT_WORKS.md`.
 
 ## The whole algorithm in 6 lines
 

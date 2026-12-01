@@ -1,7 +1,8 @@
 # How Word Embeddings Work (`word2vec` Skip-Gram with Negative Sampling)
 
-This guide explains everything in [`word2vec.py`](../word2vec.py) and
-[`train_embeddings.py`](../train_embeddings.py), building directly on
+This guide explains everything in [`word2vec.py`](../word2vec.py),
+[`train_embeddings.py`](../train_embeddings.py) and
+[`count_vectors.py`](../count_vectors.py), building directly on
 [Lesson 03](../../03-multiclass-softmax-1989/docs/HOW_IT_WORKS.md) ($\text{prob} - \text{target}$
 cross-entropy gradients and matrices) and
 [Lesson 06a](../../06a-recurrent-networks-1997/docs/HOW_IT_WORKS.md) (sequences
@@ -155,8 +156,8 @@ famous equation of 2013?
 
 ```mermaid
 flowchart LR
-    M["vec('man')<br/>(+human, +male, +village)"] -- "+ (royalty − village)" --> K["vec('king')<br/>(+human, +male, +royalty)"]
-    W["vec('woman')<br/>(+human, +female, +village)"] -- "+ (royalty − village)" --> Q["vec('queen')<br/>(+human, +female, +royalty)"]
+    M["vec('man')<br/>(+human, +male, +village)"] -- "#43; (royalty − village)" --> K["vec('king')<br/>(+human, +male, +royalty)"]
+    W["vec('woman')<br/>(+human, +female, +village)"] -- "#43; (royalty − village)" --> Q["vec('queen')<br/>(+human, +female, +royalty)"]
 ```
 
 When `"king"` and `"queen"` share royal contexts (`palace, throne, crown, ruled`)
@@ -185,7 +186,216 @@ from kilobytes to **gigabytes of text** became a central theme of modern AI.
 
 ---
 
-## 7. Seeing 24 dimensions on a flat screen: PCA in 5 lines of NumPy
+## 7. Where do the numbers come from? From random noise to meaning
+
+Nobody writes a single number of a word vector. `SkipGramWord2Vec.__init__` fills
+`W_in` and `W_out` with **small random numbers**, and training is only allowed to
+nudge them (section 4). Run `python3 train_embeddings.py --corpus alice` and it
+prints the same words at three moments:
+
+| Moment | `rabbit`'s nearest words | `cos(hatter, hare)` | Average cos between any two words |
+|--------|--------------------------|--------------------:|----------------------------------:|
+| Before training (random) | drink, idea, speak, old, an | `+0.1767` | `+0.0002` |
+| After epoch 1 | nonsense, gloves, have, sir, because (all about `+0.85`) | `+0.7917` | **`+0.8104`** |
+| After epoch 16 | **white (`+0.90`), gloves (`+0.70`), fan (`+0.69`)** | **`+0.7528`** | `+0.2689` |
+
+Two things happen, in this order:
+
+1. **Epoch 1: everything moves the same way.** Every word gets pulled toward the
+   same common context words, so all 596 vectors first swing toward one shared
+   direction. *Every* pair looks similar
+   (average `+0.81`), so `hatter ↔ hare = +0.79` means nothing yet: it is
+   actually *below* average.
+2. **Epochs 2–16: words separate by their own company.** The shared direction
+   fades (average drops to `+0.27`) while pairs with the same specific neighbours
+   stay close. Now `hatter ↔ hare = +0.75` stands far above the crowd.
+
+> **A cosine only means something compared with the average.** `+0.75` is
+> impressive when random pairs sit at `+0.27`, and meaningless when they sit at `+0.81`.
+
+### Why words with the same company end up in the same place
+
+`"hatter"` (56 times in the book) and `"hare"` (31 times) appear within 3 words
+of each other only **2 times**. They don't need to be together; they need the
+same *neighbours*. Their strongest shared contexts (from `count_vectors.py`,
+section 8) are `said`, `bread`, `watch`, `tea`, `interrupted`, `added` and `march`:
+
+```mermaid
+flowchart LR
+    H["W_in['hatter']"] --> TEA["W_out['tea']"]
+    H --> INT["W_out['interrupted']"]
+    H --> WATCH["W_out['watch']"]
+    H --> MARCH["W_out['march']"]
+    R["W_in['hare']"] --> TEA
+    R --> INT
+    R --> WATCH
+    R --> MARCH
+```
+
+Every positive pair pulls `W_in['hatter']` toward those context vectors, and
+every positive pair pulls `W_in['hare']` toward the *same* vectors. Two points
+dragged toward the same targets thousands of times end up close together. The
+vector is never designed: it is simply **the position that best satisfies all of
+the word's pairs at once**.
+
+---
+
+## 8. The same vectors without a neural network: counting + SVD
+
+Section 7 says a word's vector summarises its neighbours. Then we should be able
+to build vectors by **counting the neighbours directly**, with no training at
+all. That is how word vectors were made before word2vec (Latent Semantic
+Analysis, 1990, see [HISTORY.md](HISTORY.md)), and
+[`count_vectors.py`](../count_vectors.py) does it in three steps on the same
+text, vocabulary and `±3` window:
+
+```mermaid
+flowchart TB
+    TXT["Alice text<br/>27,354 words"] --> CNT["Step 1: count table C<br/>596 × 596"]
+    CNT --> PPMI["Step 2: PPMI<br/>observed ÷ expected"]
+    PPMI --> SVD["Step 3: SVD keeps<br/>24 directions"]
+    TXT --> PAIRS["Sliding-window pairs<br/>and 5 noise words"]
+    PAIRS --> SGNS["word2vec training<br/>16 epochs"]
+    SVD --> VEC["596 × 24 word vectors<br/>(nearly the same neighbours)"]
+    SGNS --> VEC
+```
+
+1. **Count.** `C[w, c]` = how often `c` appears within 3 words of `w`: a
+   `596 × 596 = 355,216`-cell table with `46,216` non-zero cells (`142,326` word
+   pairs). The row for `"rabbit"` starts `the 54, white 24, a 15, was 10, in 9`.
+2. **Reweight with PPMI.** Raw counts are dominated by `"the"`, which sits next to
+   everything. **Pointwise mutual information** asks *"how much more often than
+   chance?"*:
+
+   ```math
+   \text{PMI}(w, c) = \log \frac{P(w, c)}{P(w)\, P(c)}
+   ```
+
+   `P(w, c)` is how often the pair was seen; `P(w) × P(c)` is how often it
+   would be seen if words were scattered at random. Negative values are set to
+   `0` (**Positive** PMI). Now `"rabbit"`'s row starts
+   `white 3.86, interrupted 2.28, read 2.13`, and `"the"` drops out.
+3. **Compress with SVD.** Singular Value Decomposition (the same tool as the PCA
+   in section 11) keeps the 24 strongest directions of the table. Every word
+   becomes 24 numbers.
+
+The result is remarkably close to the trained vectors:
+
+| | Counting + SVD (no training) | word2vec (16 epochs) |
+|---|---|---|
+| `rabbit` → | white (`+0.87`), in, hastily | white (`+0.90`), gloves, fan |
+| `queen` → | duchess (`+0.75`), croquet, the | hearts (`+0.79`), shouted, croquet |
+| `three` → | gardeners (`+0.81`), were, two | gardeners (`+0.83`), soldiers, two |
+| `cos(hatter, hare)` | `+0.7539` | `+0.7528` |
+| Royal analogies right at #1 (`--corpus royal`) | 5 / 6 | 6 / 6 (seed 1) |
+
+This is no coincidence. **Levy & Goldberg (2014)** proved that when Skip-Gram
+with `K` negative samples is trained to its best possible loss, every dot
+product settles at the PMI of that pair minus a constant:
+
+```math
+v_w \cdot u_c = \text{PMI}(w, c) - \log K
+```
+
+So word2vec is a fast, streaming way of **compressing the PMI table**: it never
+stores the 355,216 cells, it just sees one pair at a time.
+
+### Why compression creates meaning
+
+The count table has `46,216` non-zero cells; the vectors keep only
+`596 × 24 = 14,304` numbers. They cannot store every word's row separately, so **words
+whose rows look alike are forced to share coordinates**. That forced sharing is
+exactly what puts `hatter` next to `hare`.
+
+---
+
+## 9. Only the company words keep: the shuffled-book test
+
+Does word2vec use anything besides which words appear near each other? Its only
+input is the sequence of word IDs: no dictionary, no grammar, no labels. We can
+test that directly. `--shuffle` keeps the same words with the same counts, but
+puts them in random order, destroying every sentence:
+
+```bash
+python3 train_embeddings.py --corpus alice --shuffle   # trains, saves nothing
+```
+
+| | Real book | Shuffled book |
+|---|---|---|
+| `rabbit` → | white, gloves, fan | whole, feet, hair |
+| `three` → | gardeners, soldiers, two | draw, golden, wonder |
+| `cos(hatter, hare)` | **`+0.7528`** | `+0.2519` |
+| Average cos between any two words | `+0.2689` | `+0.3091` |
+| Final SGNS loss | `2.3851` | `2.5522` (nothing left to predict) |
+
+In the shuffled book, `hatter ↔ hare` falls **below** the average pair. Take the
+sentences away and the meaning goes with them. Three consequences:
+
+- **"Meaning" here means "used in similar places".** `"queen"` lands next to
+  `"hearts"`, `"shouted"` and `"croquet"` because of *this* book's Queen of
+  Hearts, not because of anything true about queens in general.
+- **Vectors copy the text, including its biases.** If a corpus mostly puts
+  `"nurse"` near `"she"`, the vectors will too (Bolukbasi et al., 2016, in
+  [HISTORY.md](HISTORY.md)).
+- **People still choose the settings**, and those change what "similar" means.
+  With a `±1` window, `count_vectors.py --window 1` puts `"rabbit"` next to
+  `"hatter"`, `"gryphon"` and `"king"`: words that fill the same *slot*
+  (`"the ___ said"`) rather than the same *topic* (exercise 6).
+
+---
+
+## 10. How many numbers per word? Choosing `D` (and where 768 comes from)
+
+First a vocabulary note: a "768-dimensional embedding" is **one vector of 768
+numbers per word** (or token), not 768 vectors. Here each word has `D = 24`.
+
+`D` is **not measured, it is chosen**, just like the number of hidden neurons in
+Lessons 02–04. `python3 train_embeddings.py --dim-sweep` trains the royal corpus
+at seven sizes, three seeds each (about a minute):
+
+| `D` | Weights (`2 × V × D`) | Final loss (avg) | Analogies right at #1 (seeds 1, 2, 3) | `cos(king, queen)` (avg) |
+|----:|---------:|-----------:|--------------------------|------:|
+| 2 | 544 | 2.4664 | 1, 0, 1 | `+0.9956` |
+| 4 | 1,088 | 2.2331 | 2, 3, 3 | `+0.9894` |
+| 8 | 2,176 | 2.0174 | 4, 4, 5 | `+0.9966` |
+| 16 | 4,352 | 1.8408 | 4, 4, 4 | `+0.9948` |
+| **24** | 6,528 | 1.7904 | **6, 4, 5** | `+0.9652` |
+| 64 | 17,408 | 1.7611 | 3, 3, 3 | `+0.8063` |
+| 256 | 69,632 | 1.7604 | 3, 3, 3 | `+0.7992` |
+
+- **Too small (`D = 2, 4`):** there is no room to keep royalty, gender, capitals
+  and woodland animals in separate directions, so they pile on top of each other.
+- **Too big for the text (`D = 64, 256`):** the loss keeps improving, but the
+  analogies get *worse*. With so much room, each word can record its own quirks
+  instead of sharing general directions like *male → female*. A better loss is
+  not the same as better vectors: the loss measures fitting this corpus.
+- **The sweet spot grows with the data.** 5,710 words like `D = 8–24`; billions of
+  words support a few hundred. People find it the same way as here: try sizes
+  and measure on a task.
+
+Sizes used in practice:
+
+| Model | Numbers per token | Why that size |
+|-------|-----------------:|---------------|
+| This lesson | 24 | ~30,000 words of text |
+| [Lesson 06c](../../06c-transformer-2017/README.md)'s tiny GPT | 64 | 4 heads × 16 |
+| LSA (1990s) | ~300 | Landauer & Dumais (1997) found synonym tests peaked near 300 |
+| word2vec Google News (2013) | 300 | a few hundred works well on billions of words |
+| BERT-base, GPT-2 small (2018–19) | 768 | 12 attention heads × 64 numbers each |
+| BERT-large | 1,024 | 16 heads × 64 |
+| GPT-3 175B (2020) | 12,288 | 96 heads × 128 |
+
+In a Transformer the size also has to split evenly across attention heads, which
+is where 768 = 12 × 64 comes from. Bigger `D` costs memory and compute in
+every layer, so it grows together with the amount of text and computing power.
+
+> **The 24 coordinates have no names.** Rotate every vector by the same angle and
+> every cosine, neighbour and analogy stays identical. Meaning lives in the
+> **distances and directions** between words, never in "number #7".
+
+---
+
+## 11. Seeing 24 dimensions on a flat screen: PCA in 5 lines of NumPy
 
 How did we draw 24-number vectors on a 2D chart without inventing positions by
 hand? **Principal Component Analysis (PCA)** finds the two perpendicular 24D
@@ -200,7 +410,7 @@ coords_2d = centered @ vt[:2].T     # project (N, 24) -> (N, 2)!
 
 ---
 
-## 8. Key terms you just learned
+## 12. Key terms you just learned
 
 | Term | Meaning |
 |------|---------|
@@ -211,17 +421,20 @@ coords_2d = centered @ vt[:2].T     # project (N, 24) -> (N, 2)!
 | **Negative sampling (SGNS)** | Training `1` real `(center, context)` pair toward `1` and `K` random noise pairs toward `0` with binary sigmoids instead of a `V`-way softmax. |
 | **Subsampling** | Randomly skipping very common stop words (`"the"`, `"and"`) during pair creation so content words dominate training. |
 | **Cosine similarity** | $u \cdot v / (\lVert u \rVert \lVert v \rVert)$ — dot product of unit-normalised vectors, measuring direction (`−1 .. +1`) independent of length. |
+| **PMI / PPMI** | $\log$ of how much more often two words appear together than chance would predict; PPMI sets negative values to `0`. |
+| **Count + SVD vectors (LSA)** | Word vectors made without training: count neighbours, reweight with PPMI, keep the strongest SVD directions. Skip-Gram learns (almost) the same thing. |
+| **Embedding dimension `D`** | How many numbers each word gets (24 here, 768 in BERT-base). Chosen by the designer, not measured. |
 | **PCA (Principal Component Analysis)** | Projecting `D`-dimensional vectors onto the two flat axes of greatest spread so we can plot them in 2D. |
 
 ---
 
-## 9. Exercises
+## 13. Exercises
 
 1. **Shrink and grow the embedding dimension `D`:** run
-   `python3 train_embeddings.py --corpus royal --dim 4 --no-svg` vs `--dim 24 --no-svg`.
-   At `--dim 4`, how many of the 6 royal and capital analogies still land on `#1`?
-   Why is 4 dimensions too cramped to keep royalty, age, gender, countries, and
-   woodland animals all separate?
+   `python3 train_embeddings.py --dim-sweep`. Why is 4 dimensions too cramped to
+   keep royalty, age, gender, countries, and woodland animals all separate? And
+   why do `D = 64` and `D = 256` reach a *lower* loss than `D = 24` but solve
+   fewer analogies?
 2. **Narrow vs wide context windows:** run
    `python3 train_embeddings.py --corpus alice --window 1 --no-svg` vs
    `--window 6 --no-svg`. Which window makes `"said"` cluster tighter with other
@@ -239,6 +452,17 @@ coords_2d = centered @ vt[:2].T     # project (N, 24) -> (N, 2)!
    `"march"` appears both in `"the March Hare"` and as a verb (`"march!"`). Run
    `python3 explore_words.py --corpus alice --word march`. Why can't `word2vec`
    give `"march"` two separate vectors depending on the sentence?
+
+6. **Same slot vs same topic:** run `python3 count_vectors.py --window 1` and
+   compare with `python3 count_vectors.py`. With a `±1` window, `"rabbit"`'s
+   neighbours become `hatter`, `gryphon`, `king`; with `±3` it is `white`. What
+   do the `±1` neighbours have in common? (Hint: what word usually comes right
+   before and after them?)
+7. **Don't trust a cosine without the average:** run
+   `python3 train_embeddings.py --corpus alice --shuffle` and read the
+   `after epoch 1` line. `cos(hatter, hare)` is `+0.8606` even though the book
+   is shuffled. Why doesn't that prove anything? Compare it with the average
+   cosine on the same line, and with the final numbers.
 
 Next up: [Lesson 06c — Attention & the Transformer](../../06c-transformer-2017/docs/HOW_IT_WORKS.md), where
 self-attention lets every token reshape its vector dynamically using the rest of

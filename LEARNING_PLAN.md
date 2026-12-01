@@ -306,7 +306,9 @@ and the Transformer write.
   neighbours" will work, but grand analogies may not). The docs should explain
   why the famous examples needed billions of words.
 - **Experiments:** nearest words to a query word; a 2-D projection of word
-  vectors as an ASCII scatter plot; simple analogies.
+  vectors as an ASCII scatter plot; simple analogies; where the vectors come
+  from (random start, the same vectors by counting + SVD, a shuffled-book
+  control) and how the number of dimensions is chosen.
 - **Dependencies:** numpy.
 
 ### 06c: Attention and the Transformer (2017)

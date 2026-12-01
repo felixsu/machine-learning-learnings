@@ -17,7 +17,7 @@ The perceptron copies this:
 flowchart LR
     X1(["x1 (input)"]) -- "× w1" --> SUM
     X2(["x2 (input)"]) -- "× w2" --> SUM
-    B(["bias b"]) -- "+ b" --> SUM
+    B(["bias b"]) -- "#43; b" --> SUM
     SUM(("Σ<br/>weighted<br/>sum")) --> STEP{"step function:<br/>sum ≥ 0 ?"}
     STEP -- yes --> FIRE["output 1<br/>(neuron fires)"]
     STEP -- no --> SILENT["output 0<br/>(stays silent)"]

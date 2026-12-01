@@ -76,12 +76,16 @@ describe("math formulas in the lesson docs", () => {
     expect(italicWithMath, "move inline math out of *italic* text").toEqual([]);
   });
 
-  // Mermaid renders node text as markdown: a label that is only "+", "-", "*" or
-  // "1." becomes a list and shows "Unsupported markdown: list". Write "#43;" for +.
-  it.each(docs)("%s: no Mermaid node label is a bare list marker", (doc: string) => {
+  // Mermaid renders node and edge text as markdown: a label that is only, or
+  // starts with, "+ ", "- ", "* " or "1. " becomes a list and shows
+  // "Unsupported markdown: list". Write "#43;" for +.
+  it.each(docs)("%s: no Mermaid label starts with a list marker", (doc: string) => {
     const blocks = DOCS[doc].match(/^```mermaid\n[\s\S]*?^```/gm) ?? [];
-    const bare = blocks.flatMap((b) => b.match(/(\(\(|\[|\(|\{)"\s*([+*-]|\d+\.)(\s[^"]*)?"(\)\)|\]|\)|\})/g) ?? []);
-    expect(bare, 'use "#43;" instead of a bare "+"').toEqual([]);
+    const bad = blocks.flatMap((b) => [
+      ...(b.match(/"\s*([+*-]|\d+\.)(\s[^"]*)?"/g) ?? []), // "quoted" node or edge label
+      ...(b.match(/\|\s*([+*-]|\d+\.)(\s[^|]*)?\|/g) ?? []), // -->|edge label|
+    ]);
+    expect(bad, 'use "#43;" instead of a leading "+"').toEqual([]);
   });
 
   it("renders inline math and ```math fences, but leaves code spans alone", () => {

@@ -17,6 +17,8 @@ Usage:
     python3 train_embeddings.py --trace         # worked single-step SGNS + slope check
     python3 train_embeddings.py --corpus alice  # train on Alice only
     python3 train_embeddings.py --corpus royal  # train on Royal Kingdom only
+    python3 train_embeddings.py --corpus alice --shuffle  # same words, sentences destroyed
+    python3 train_embeddings.py --dim-sweep     # how many numbers per word? (royal, D=2..256)
 """
 
 from __future__ import annotations
@@ -213,14 +215,23 @@ def train_word2vec(
     seed: int = 1,
     quiet: bool = False,
     on_epoch=None,
+    shuffle: bool = False,
+    on_start=None,
 ) -> tuple[SkipGramWord2Vec, Vocabulary, list[dict]]:
     tokens, vocab = load_corpus_tokens(corpus)
+    if shuffle:
+        # Same words with the same counts, but in random order: every sentence
+        # (and so every real "company a word keeps") is destroyed.
+        tokens = list(tokens)
+        np.random.default_rng(seed).shuffle(tokens)
     raw_ids = vocab.encode_tokens(tokens)
     def_epochs, def_lr, dynamic, subsample_t = DEFAULTS[corpus]
     epochs = def_epochs if epochs is None else epochs
     lr = def_lr if lr is None else lr
 
     model = SkipGramWord2Vec(vocab.size, dim=dim, seed=seed)
+    if on_start:
+        on_start(model, vocab)
     rng = np.random.default_rng(seed)
     history: list[dict] = []
 
@@ -491,6 +502,74 @@ def write_pull_push_svg(ws: dict, out_path: str) -> None:
         f.write(svg)
 
 
+START_QUERIES = {
+    "alice": (["rabbit", "queen", "three"], ("hatter", "hare")),
+    "royal": (["king", "paris"], ("king", "queen")),
+}
+
+
+def average_cosine(model: SkipGramWord2Vec) -> float:
+    """Mean cosine between all pairs of different words (0 = spread out, 1 = all the same)."""
+    u = model.unit_embeddings()
+    sims = u @ u.T
+    n = len(u)
+    return float((sims.sum() - np.trace(sims)) / (n * (n - 1)))
+
+
+def report_random_start(corpus: str, model: SkipGramWord2Vec, vocab: Vocabulary) -> None:
+    """Neighbours before any training: the vectors are just random numbers."""
+    words, (a, b) = START_QUERIES[corpus]
+    print(f"Before training (random vectors), nearest neighbours are noise:")
+    for q in words:
+        nns = model.nearest_neighbors(vocab, q, top_k=5)
+        print(f"  {q:<10} -> " + ", ".join(f"{w} ({s:+.2f})" for w, s in nns))
+    print(f"  cos({a}, {b}) = {model.cosine_similarity(vocab, a, b):+.4f} | average cos between any two words = {average_cosine(model):+.4f}")
+
+
+def report_after_epoch_one(corpus: str, epoch: int, model: SkipGramWord2Vec, vocab: Vocabulary) -> None:
+    """After one pass, every vector has first moved the same way (shared "common word" direction)."""
+    if epoch != 1:
+        return
+    words, (a, b) = START_QUERIES[corpus]
+    nns = model.nearest_neighbors(vocab, words[0], top_k=5)
+    print(f"  after epoch 1: {words[0]} -> " + ", ".join(f"{w} ({s:+.2f})" for w, s in nns)
+          + f" | cos({a}, {b}) = {model.cosine_similarity(vocab, a, b):+.4f} | average cos = {average_cosine(model):+.4f}")
+
+
+ROYAL_ANALOGY_TESTS = [
+    ("man", "king", "woman", "queen"),
+    ("woman", "queen", "man", "king"),
+    ("boy", "prince", "girl", "princess"),
+    ("france", "paris", "italy", "rome"),
+    ("france", "paris", "england", "london"),
+    ("italy", "rome", "england", "london"),
+]
+SWEEP_DIMS = [2, 4, 8, 16, 24, 64, 256]
+
+
+def run_dim_sweep(seeds: tuple[int, ...] = (1, 2, 3), dims: list[int] = SWEEP_DIMS) -> list[dict]:
+    """Train the royal corpus at several sizes D (3 seeds each) and count rank-#1 analogies."""
+    print("=== How many numbers per word? Royal corpus, D = " + ", ".join(map(str, dims))
+          + f", seeds {', '.join(map(str, seeds))} ===")
+    print(f"  {'D':>4} | {'params':>7} | {'final loss':>10} | analogies #1 (of {len(ROYAL_ANALOGY_TESTS)}) per seed | cos(king, queen)")
+    rows = []
+    for d in dims:
+        hits, losses, kq = [], [], []
+        for seed in seeds:
+            model, vocab, hist = train_word2vec("royal", dim=d, seed=seed, quiet=True)
+            hits.append(sum(model.analogy(vocab, a, b, c, top_k=1)[0][0] == want for a, b, c, want in ROYAL_ANALOGY_TESTS))
+            losses.append(hist[-1]["loss"])
+            kq.append(model.cosine_similarity(vocab, "king", "queen"))
+        row = {"dim": d, "params": model.parameter_count, "loss": float(np.mean(losses)),
+               "hits": hits, "kingQueen": float(np.mean(kq))}
+        rows.append(row)
+        per_seed = ", ".join(map(str, hits))
+        print(f"  {d:>4} | {row['params']:>7,} | {row['loss']:>10.4f} | {per_seed:<9} (avg {np.mean(hits):.1f})"
+              f"{'':>9} | {row['kingQueen']:+.4f}")
+    print("  (final loss and cos are averages over the seeds)")
+    return rows
+
+
 def report_corpus_results(corpus: str, model: SkipGramWord2Vec, vocab: Vocabulary) -> None:
     if corpus == "alice":
         queries = ["alice", "rabbit", "queen", "said", "three", "little"]
@@ -512,7 +591,7 @@ def report_corpus_results(corpus: str, model: SkipGramWord2Vec, vocab: Vocabular
         ]
         scatter_words = ["king", "queen", "prince", "princess", "man", "woman", "boy", "girl", "paris", "france", "rome", "italy", "fox", "wolf"]
 
-    print(f"\nNearest neighbours on {corpus.upper()} (V={vocab.size} words, D={model.dim}):")
+    print(f"\nNearest neighbours on {corpus.upper()} (V={vocab.size} words, D={model.dim}; average cos between any two words {average_cosine(model):+.4f}):")
     for q in queries:
         if q in vocab.word_to_ix:
             nns = model.nearest_neighbors(vocab, q, top_k=5)
@@ -544,7 +623,13 @@ def main():
     parser.add_argument("--seed", type=int, default=1, help="Random seed (default: 1)")
     parser.add_argument("--trace", action="store_true", help="Print worked single-step SGNS trace and exit")
     parser.add_argument("--no-svg", action="store_true", help="Skip generating SVG figures")
+    parser.add_argument("--shuffle", action="store_true", help="Shuffle the words first (destroys all sentences); saves nothing")
+    parser.add_argument("--dim-sweep", action="store_true", help="Train royal at D = 2..256 (seeds 1-3) and compare analogies, then exit")
     args = parser.parse_args()
+
+    if args.dim_sweep:
+        run_dim_sweep()
+        return
 
     if args.trace:
         diff = verify_sgns_gradients()
@@ -556,7 +641,9 @@ def main():
     corpora = ["royal", "alice"] if args.corpus == "both" else [args.corpus]
     for c_name in corpora:
         ep = args.epochs if args.epochs is not None else DEFAULTS[c_name][0]
-        print(f"=== Training SkipGramWord2Vec on {c_name.upper()} (D={args.dim}, window={args.window}, K={args.negatives}, epochs={ep}) ===")
+        seen_vocab: dict = {}
+        shuffled = " on SHUFFLED words" if args.shuffle else ""
+        print(f"=== Training SkipGramWord2Vec on {c_name.upper()}{shuffled} (D={args.dim}, window={args.window}, K={args.negatives}, epochs={ep}) ===")
         model, vocab, _ = train_word2vec(
             c_name,
             dim=args.dim,
@@ -565,7 +652,16 @@ def main():
             epochs=ep,
             lr=args.lr,
             seed=args.seed,
+            shuffle=args.shuffle,
+            on_start=lambda m, v, c=c_name: (seen_vocab.update(v=v), report_random_start(c, m, v)),
+            on_epoch=lambda e, _loss, m, c=c_name: report_after_epoch_one(c, e, m, seen_vocab["v"]),
         )
+        if args.shuffle:
+            report_corpus_results(c_name, model, vocab)
+            a, b = START_QUERIES[c_name][1]
+            print(f"  cos({a}, {b}) = {model.cosine_similarity(vocab, a, b):+.4f}")
+            print("(Shuffled run: nothing saved.)\n")
+            continue
         ckpt = ROYAL_CKPT if c_name == "royal" else ALICE_CKPT
         os.makedirs(os.path.dirname(ckpt), exist_ok=True)
         model.save(ckpt, vocab)
