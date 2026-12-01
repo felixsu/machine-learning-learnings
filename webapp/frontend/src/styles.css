@@ -620,3 +620,35 @@ progress.job-progress::-moz-progress-bar {
   gap: 8px;
 }
 .cnn-chart-stack { display: grid; gap: 16px; }
+
+/* Practical examples' Lab: the view switch (Drive / Train / Brain, Train / Step / Use) */
+.lab-views {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 16px;
+  padding: 4px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-1);
+  max-width: 560px;
+}
+.lab-views button {
+  display: grid; gap: 1px; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent;
+  cursor: pointer; text-align: left; color: var(--text-secondary);
+}
+.lab-views button b { font-size: 15px; color: var(--text-primary); }
+.lab-views button span { font-size: 12px; }
+.lab-views button:hover { background: var(--surface-2); }
+.lab-views button.active { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.lab-views button.active b { color: var(--accent); }
+
+/* Practical examples' Lab: the live readout strip above the stage */
+.telemetry { display: grid; gap: 10px; }
+.telemetry-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.telemetry-stage { font-size: 14px; color: var(--text-secondary); }
+.telemetry-strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 760px) { .telemetry-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tel-item { display: grid; gap: 2px; min-width: 0; }
+.tel-label { font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.tel-val { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tel-accent { color: var(--accent); }
+.telemetry-kpis {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 8px; border-top: 1px solid var(--border);
+  font-size: 13.5px; color: var(--text-secondary);
+}
+.telemetry-kpis b { color: var(--text-primary); font-family: var(--mono); }

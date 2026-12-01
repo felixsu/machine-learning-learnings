@@ -3,6 +3,7 @@ import CnnDemo from "./cnn/CnnDemo";
 import DigitsDemo from "./digits/DigitsDemo";
 import EmbeddingsDemo from "./embeddings/EmbeddingsDemo";
 import EvolutionDemo from "./evolution/EvolutionDemo";
+import MeaningDemo from "./meaning/MeaningDemo";
 import MlpDemo from "./mlp/MlpDemo";
 import PerceptronDemo from "./perceptron/PerceptronDemo";
 import RacingDemo from "./racing/RacingDemo";
@@ -26,4 +27,5 @@ export const DEMOS: Record<string, ComponentType<{ moduleId: string }>> = {
   transformer: TransformerDemo,
   evolution: EvolutionDemo,
   racing: RacingDemo, // practical example P1: runs entirely in the browser
+  meaning: MeaningDemo, // practical example P2: runs entirely in the browser
 };

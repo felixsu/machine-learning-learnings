@@ -121,6 +121,30 @@
           "why": "The training algorithm: sep-CMA-ES learns from a score, not from labels."
         }
       ]
+    },
+    {
+      "id": "p2",
+      "folder": "practical/p2-meaning-map",
+      "title": "Meaning map: word vectors, live",
+      "year": "Practical",
+      "status": "done",
+      "demo": "meaning",
+      "summary": "Paste any text and watch every word drift from a random spot to its place on a 2D map while word2vec trains, then search by meaning, solve analogies and play hot-or-cold.",
+      "planSection": null,
+      "builtOn": [
+        {
+          "id": "02",
+          "why": "Gradient descent: every update nudges the vectors downhill on the loss, using sigmoid and the chain rule."
+        },
+        {
+          "id": "03",
+          "why": "A word's vector is a row of a weight matrix (one-hot × matrix = lookup), and the blame is softmax's p − y."
+        },
+        {
+          "id": "06b",
+          "why": "The training method itself: Skip-Gram with negative sampling, frequent-word thinning, cosine similarity, analogies and PCA."
+        }
+      ]
     }
   ]
 }

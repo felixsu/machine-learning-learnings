@@ -91,7 +91,7 @@ def test_lists_practical_examples_and_their_module_links():
     curriculum = client.get("/api/modules").json()
     module_ids = {m["id"] for m in curriculum["modules"]}
     practicals = curriculum["practicals"]
-    assert [p["id"] for p in practicals] == ["p1"]
+    assert [p["id"] for p in practicals] == ["p1", "p2"]
     for practical in practicals:
         assert practical["builtOn"], "a practical example must say which modules it builds on"
         assert {b["id"] for b in practical["builtOn"]} <= module_ids
@@ -123,6 +123,23 @@ def test_practical_file_endpoint_stays_inside_its_folder(path):
 
 def test_racing_demo_runs_in_the_browser_not_the_backend():
     assert client.post("/api/modules/p1/demo/trace", json={}).status_code == 404
+
+
+@pytest.mark.parametrize("name", ["README", "HOW_IT_WORKS"])
+def test_serves_meaning_map_markdown(name):
+    response = client.get(f"/api/modules/p2/docs/{name}")
+    assert response.status_code == 200
+    assert "word2vec" in response.json()["markdown"]
+
+
+def test_serves_meaning_map_engine_and_corpus_as_plain_text():
+    code = client.get("/api/modules/p2/files/engine/word2vec.js")
+    assert code.status_code == 200
+    assert "class Word2VecTrainer" in code.text
+    corpus = client.get("/api/modules/p2/files/corpora/royal_kingdom.txt")
+    assert corpus.status_code == 200
+    assert corpus.headers["content-type"].startswith("text/plain")
+    assert client.post("/api/modules/p2/demo/trace", json={}).status_code == 404
 
 
 # ------------------------------------------------------------- lesson 01 ---

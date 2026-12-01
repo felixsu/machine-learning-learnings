@@ -1,0 +1,14 @@
+{
+  "name": "p2-meaning-map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meaning map: word2vec (Skip-Gram with Negative Sampling) learns word vectors from any text, live",
+  "type": "module",
+  "scripts": {
+    "train": "node train.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

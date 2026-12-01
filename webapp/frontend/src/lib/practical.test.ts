@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Curriculum } from "../api";
+import { PRESETS, PRESET_TEXT, Word2VecTrainer, coloredWords, cosine, groupScore, nearestNeighbours, unitVectors } from "../demos/meaning/engine";
 import { SeparableCmaTrainer } from "../demos/racing/engine";
 import { docDir, resolveLink } from "./links";
 import { builtOnModules, displayId, itemBase, linkTargets, practicalsUsing } from "./relations";
@@ -11,6 +12,7 @@ const curriculum = Object.values(
 )[0] as Curriculum;
 const targets = linkTargets(curriculum);
 const p1 = curriculum.practicals!.find((p) => p.id === "p1")!;
+const p2 = curriculum.practicals!.find((p) => p.id === "p2")!;
 
 describe("practical examples in the curriculum", () => {
   it("lists P1 with the modules it builds on, all of which exist", () => {
@@ -18,9 +20,15 @@ describe("practical examples in the curriculum", () => {
     expect(p1.builtOn.every((b) => b.why.length > 20)).toBe(true);
   });
 
+  it("lists P2 with the modules it builds on", () => {
+    expect(builtOnModules(curriculum, p2).map((m) => m.id)).toEqual(["02", "03", "06b"]);
+    expect(p2.demo).toBe("meaning");
+  });
+
   it("links each module back to the practical examples that use it", () => {
     expect(practicalsUsing(curriculum, "07").map((p) => p.id)).toEqual(["p1"]);
-    expect(practicalsUsing(curriculum, "02").map((p) => p.id)).toEqual(["p1"]);
+    expect(practicalsUsing(curriculum, "02").map((p) => p.id)).toEqual(["p1", "p2"]);
+    expect(practicalsUsing(curriculum, "06b").map((p) => p.id)).toEqual(["p2"]);
     expect(practicalsUsing(curriculum, "05")).toEqual([]);
   });
 
@@ -66,5 +74,28 @@ describe("the web app runs the practical example's own engine", () => {
     expect(summary.bestProgressPct.toFixed(1)).toBe("17.2");
     expect(summary.solvedCount).toBe(0);
     expect(summary.sigma.toFixed(3)).toBe("0.280");
+  });
+});
+
+describe("the web app runs P2's own word2vec engine", () => {
+  it("reproduces `npm run train` on the royal stories (docs: epoch 1 loss 2.5804, king → queen)", async () => {
+    const text = await PRESET_TEXT.royal();
+    const t = new Word2VecTrainer(text, PRESETS.royal.options);
+    // The browser trains in uneven chunks (one per animation frame): the result must not depend on them.
+    for (const n of [1, 999, 5_000, 17, 40_000]) t.trainPairs(n);
+    t.trainEpochs();
+    expect(t.vocab.size).toBe(136);
+    expect(t.history[0].loss.toFixed(4)).toBe("2.5804");
+    expect(t.history[29].loss.toFixed(4)).toBe("1.7892");
+    const unit = unitVectors(t.model.Win, t.vocab.size, 24);
+    const [best] = nearestNeighbours(unit, t.vocab.size, 24, t.vocab.id("king"), 1);
+    expect(t.vocab.words[best.id]).toBe("queen");
+    const { ids, groups } = coloredWords(PRESETS.royal, t.vocab);
+    expect(groupScore(ids, groups, (i: number, j: number) => cosine(unit, 24, i, j)).right).toBe(28);
+  });
+
+  it("bundles Alice for the browser (06b's 596-word vocabulary)", async () => {
+    const t = new Word2VecTrainer(await PRESET_TEXT.alice(), PRESETS.alice.options);
+    expect(t.vocab.size).toBe(596);
   });
 });

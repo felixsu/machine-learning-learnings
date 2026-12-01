@@ -47,7 +47,7 @@ export default function RacingDemo() {
 
   return (
     <div className="racing">
-      <div className="racing-views" role="tablist" aria-label="Lab views">
+      <div className="lab-views" role="tablist" aria-label="Lab views">
         {VIEWS.map((v) => (
           <button
             key={v.id}

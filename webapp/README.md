@@ -49,6 +49,13 @@ browser: the frontend imports the example's own JavaScript engine
 `@practical`, draws the race on a canvas at 60 fps, and trains in a Web Worker
 in Turbo mode. The backend only serves its markdown and code files.
 
+**P2 Meaning map** works the same way: the frontend imports
+`practical/p2-meaning-map/engine/` (word2vec, the live PCA map, search and
+analogies) and loads its two texts on demand with Vite's `?raw` imports.
+Training runs on the main thread in small chunks between animation frames
+(a full run is about a million pairs, under a second of work), so the map can
+redraw after every chunk. Pasted text never leaves the browser.
+
 - **Playback:** play, pause, step forward or back one iteration or one epoch,
   change the speed, or drag the slider. Keyboard: ← → for one step, Shift+← →
   for an epoch, Space to play or pause.
@@ -136,6 +143,7 @@ Tests:
 cd webapp/backend && .venv/bin/python -m pytest   # API + numbers match the lesson docs
 cd webapp/frontend && npm test                    # link rewriting, forward pass matches Python, doc math rules
 cd practical/p1-racing-neuroevolution && npm test  # the race car's physics and training (Node.js 20+)
+cd practical/p2-meaning-map && npm test             # word2vec, the live map and the docs' numbers
 ```
 
 ## Adding a practical example

@@ -33,6 +33,7 @@ weakness of the lesson before it.
 | 06c | Attention & the Transformer | 2017 | ✅ done | [06c-transformer-2017](06c-transformer-2017/README.md) |
 | 07 | Learning from a score: evolution strategies | 1964–2017 | ✅ done | [07-evolution-strategies-2001](07-evolution-strategies-2001/README.md) |
 | P1 | Practical: self-driving race car | – | ✅ done | [practical/p1-racing-neuroevolution](practical/p1-racing-neuroevolution/README.md) |
+| P2 | Practical: meaning map, word vectors live | – | ✅ done | [practical/p2-meaning-map](practical/p2-meaning-map/README.md) |
 
 ```mermaid
 flowchart LR
@@ -49,12 +50,15 @@ flowchart LR
     L07 --> P1[["P1 practical:<br/>self-driving race car"]]
     L01 --> P1
     L03 --> P1
+    L06b --> P2[["P2 practical:<br/>meaning map"]]
+    L02 --> P2
+    L03 --> P2
 
     classDef done fill:#2e7d32,color:#ffffff,stroke:#1b5e20
     classDef todo fill:#eceff1,color:#263238,stroke:#90a4ae
     classDef practical fill:#1565c0,color:#ffffff,stroke:#0d47a1
     class L01,L02,L03,L04,L05,L06a,L06b,L06c,L07 done
-    class P1 practical
+    class P1,P2 practical
 ```
 
 What each lesson fixes:
@@ -377,6 +381,7 @@ examples**, with Overview, How it works and an interactive **Lab**.
 | # | Example | Built on | Folder |
 |---|---------|----------|--------|
 | P1 | Self-driving race car: a `23 → 16 → 8 → 2` network learns to race with sep-CMA-ES | 01, 02, 03, 07 | [practical/p1-racing-neuroevolution](practical/p1-racing-neuroevolution/README.md) |
+| P2 | Meaning map: word2vec learns word vectors from any text while every word moves on a live 2D map; then search, analogies and hot-or-cold | 02, 03, 06b | [practical/p2-meaning-map](practical/p2-meaning-map/README.md) |
 
 **Conventions for a practical example**
 - `README.md` with a **Built on these modules** table, and
@@ -387,10 +392,13 @@ examples**, with Overview, How it works and an interactive **Lab**.
 - Its entry in `curriculum.json` goes under `practicals`, with a `builtOn`
   list of `{ "id", "why" }`. The web app shows these as "Built on" cards on the
   example and "Used in practice" links on each module.
-- The code may be in any language that suits the project. P1 is plain
+- The code may be in any language that suits the project. P1 and P2 are plain
   JavaScript (no dependencies) so the same engine runs in the terminal
   (`npm run train`, `npm test`) and in the browser, where the web app imports
   it unchanged through the `@practical` alias.
+- A practical example may re-implement a module's algorithm in its own language
+  (P2's `word2vec.js` is Lesson 06b's `word2vec.py` in JavaScript), as long as
+  its docs compare the two and its numbers come from its own runs.
 
 ---
 

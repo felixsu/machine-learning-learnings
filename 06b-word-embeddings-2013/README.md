@@ -124,6 +124,13 @@ blame:     g_pos = p_pos - 1.0;    g_neg = p_neg     # Lesson 03's (prob - targe
 update:    nudge v_c toward u_pos (-lr * g_pos * u_pos) and away from u_neg
 ```
 
+## Put it to work
+
+[P2 — Meaning map](../practical/p2-meaning-map/README.md): the same
+algorithm in JavaScript, running live in the web app. Watch every word drift
+from a random spot to its place on the map, step through single updates, and
+train on any text you paste in.
+
 ## Next lesson
 
 [06c — Attention & the Transformer (2017)](../06c-transformer-2017/README.md):
